@@ -33,11 +33,15 @@ namespace CG_Dashboard
                 pnlProductStock.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bar_Item_Management.aspx?bar=Officers");
                 pnlPurchases.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bar_Purchase_Management.aspx?bar=Officers");
                 pnlStockAdjustment.Visible = pnlPurchases.Visible;
-                pnlSettlement.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bar_Settlement_Recovery.aspx?bar=Officers");
+                bool canAccessSettlement = PermissionManager.CanAccessUrlForCurrentUser("Bar_Settlement_Recovery.aspx?bar=Officers");
+                pnlCashPayment.Visible = canAccessSettlement;
+                pnlIndividualConsumption.Visible = canAccessSettlement || PermissionManager.CanAccessUrlForCurrentUser("Bar_Reports.aspx?bar=Officers");
                 pnlReports.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bar_Reports.aspx?bar=Officers");
+                pnlAdminUser.Visible = canAccessSettlement &&
+                    (AccessControlService.IsAdministratorForCurrentUser() || PermissionManager.CanPerformActionsForCurrentUser("Bar_Settlement_Recovery.aspx?bar=Officers"));
 
-                pnlNoLinks.Visible = !(pnlPOS.Visible || pnlProductStock.Visible || pnlPurchases.Visible ||
-                                       pnlStockAdjustment.Visible || pnlSettlement.Visible || pnlReports.Visible);
+                pnlNoLinks.Visible = !(pnlPOS.Visible || pnlCashPayment.Visible || pnlProductStock.Visible || pnlPurchases.Visible ||
+                                       pnlStockAdjustment.Visible || pnlIndividualConsumption.Visible || pnlReports.Visible || pnlAdminUser.Visible);
             }
         }
     }

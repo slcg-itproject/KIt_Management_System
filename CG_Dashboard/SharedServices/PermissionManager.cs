@@ -278,6 +278,66 @@ namespace CG_Dashboard
             catch { return false; }
         }
 
+        public static bool VerifyActiveUserPassword(string nic, string loginId, string enteredPassword, out string errorMessage)
+        {
+            errorMessage = null;
+            string cleanNic = (nic ?? "").Trim();
+            string cleanLogin = (loginId ?? "").Trim();
+            if (string.IsNullOrEmpty(cleanNic))
+            {
+                errorMessage = "Session expired. Please log in again.";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(enteredPassword))
+            {
+                errorMessage = "Please enter your account password to confirm.";
+                return false;
+            }
+
+            try
+            {
+                using (var conn = new SqlConnection(ConnStr))
+                {
+                    conn.Open();
+                    string sql = !string.IsNullOrEmpty(cleanLogin)
+                        ? @"SELECT TOP 1 UPassword FROM dbo.Member_Sign_Up
+                            WHERE U_Status = 'Active'
+                              AND LTRIM(RTRIM(NIC_Number)) = @nic
+                              AND LTRIM(RTRIM(Login_ID)) = @login"
+                        : @"SELECT TOP 1 UPassword FROM dbo.Member_Sign_Up
+                            WHERE U_Status = 'Active'
+                              AND LTRIM(RTRIM(NIC_Number)) = @nic";
+
+                    using (var cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@nic", cleanNic);
+                        if (!string.IsNullOrEmpty(cleanLogin))
+                            cmd.Parameters.AddWithValue("@login", cleanLogin);
+
+                        object res = cmd.ExecuteScalar();
+                        if (res == null || res == DBNull.Value)
+                        {
+                            errorMessage = "Active user account could not be verified.";
+                            return false;
+                        }
+
+                        string dbPwd = Convert.ToString(res);
+                        if (!string.Equals(dbPwd.Trim(), enteredPassword.Trim(), StringComparison.Ordinal))
+                        {
+                            errorMessage = "Incorrect password for the logged-in user.";
+                            return false;
+                        }
+                        return true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = "Password verification failed: " + ex.Message;
+                return false;
+            }
+        }
+
         private static string NormalizePath(string href)
         {
             if (string.IsNullOrEmpty(href)) return null;

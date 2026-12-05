@@ -488,5 +488,240 @@ namespace CG_Dashboard
 
             return sb.ToString();
         }
+
+        private class RecoveryReceiptData
+        {
+            public long RecoveryID { get; set; }
+            public string ReceiptNo { get; set; }
+            public DateTime CreatedDate { get; set; }
+            public string PaymentType { get; set; }
+            public string CustomerNIC { get; set; }
+            public string CustomerOfficialNo { get; set; }
+            public string CustomerName { get; set; }
+            public decimal AmountReceived { get; set; }
+            public decimal RemainingPending { get; set; }
+            public string Remarks { get; set; }
+            public string OperatorLoginID { get; set; }
+            public string StationName { get; set; }
+            public string BarTitle { get; set; }
+            public bool IsReprint { get; set; }
+        }
+
+        private static RecoveryReceiptData LoadRecoveryReceiptData(long recoveryId, bool isReprint)
+        {
+            using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+            {
+                conn.Open();
+                string sql = @"
+                    SELECT TOP 1
+                        r.RecoveryID,
+                        r.RecoveryReceiptNo,
+                        r.CustomerNIC,
+                        ISNULL(r.CustomerOfficialNo, '') AS CustomerOfficialNo,
+                        r.PaymentType,
+                        r.AmountReceived,
+                        ISNULL(r.Remarks, '') AS Remarks,
+                        ISNULL(r.OperatorLoginID, '') AS OperatorLoginID,
+                        r.CreatedDate,
+                        l.StationName,
+                        ISNULL((SELECT TOP 1 b.CustomerName FROM dbo.Bar_Monthly_Bills b WHERE b.CustomerNIC = r.CustomerNIC ORDER BY b.BillID DESC), '') AS CustomerName,
+                        ISNULL((SELECT SUM(b.PendingRecoveryBalance) FROM dbo.Bar_Monthly_Bills b WHERE b.CustomerNIC = r.CustomerNIC), 0) AS RemainingPending
+                    FROM dbo.Bar_Recoveries r
+                    INNER JOIN dbo.Bar_Locations l ON r.ProcessingLocationID = l.LocationID
+                    WHERE r.RecoveryID = @id";
+
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", recoveryId);
+                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    {
+                        if (!rdr.Read()) return null;
+
+                        string activeSystem = BarDatabaseHelper.GetActiveBarSystem();
+                        return new RecoveryReceiptData
+                        {
+                            RecoveryID = recoveryId,
+                            ReceiptNo = rdr["RecoveryReceiptNo"].ToString(),
+                            CreatedDate = Convert.ToDateTime(rdr["CreatedDate"]),
+                            PaymentType = rdr["PaymentType"]?.ToString() ?? "Cash",
+                            CustomerNIC = rdr["CustomerNIC"]?.ToString() ?? "",
+                            CustomerOfficialNo = rdr["CustomerOfficialNo"]?.ToString() ?? "",
+                            CustomerName = rdr["CustomerName"]?.ToString() ?? "",
+                            AmountReceived = Convert.ToDecimal(rdr["AmountReceived"]),
+                            RemainingPending = Convert.ToDecimal(rdr["RemainingPending"]),
+                            Remarks = rdr["Remarks"]?.ToString() ?? "",
+                            OperatorLoginID = rdr["OperatorLoginID"]?.ToString() ?? "",
+                            StationName = rdr["StationName"]?.ToString() ?? "SLCG ROHANA",
+                            BarTitle = (activeSystem == BarDatabaseHelper.SystemSeniorSailors)
+                                ? "SENIOR SAILORS' WARDROOM BAR"
+                                : "OFFICERS' WARDROOM BAR",
+                            IsReprint = isReprint
+                        };
+                    }
+                }
+            }
+        }
+
+        public static bool PrintRecoveryReceiptDirect(long recoveryId, string targetPrinter, string paperWidth, bool isReprint, out string message, out string receiptNo)
+        {
+            receiptNo = "";
+            message = "";
+
+            try
+            {
+                RecoveryReceiptData data = LoadRecoveryReceiptData(recoveryId, isReprint);
+                if (data == null)
+                {
+                    message = $"Recovery receipt #{recoveryId} could not be loaded from database.";
+                    return false;
+                }
+
+                receiptNo = data.ReceiptNo;
+
+                string resolvedPrinter = targetPrinter;
+                if (string.IsNullOrWhiteSpace(resolvedPrinter))
+                {
+                    try
+                    {
+                        resolvedPrinter = new PrinterSettings().PrinterName;
+                    }
+                    catch { }
+                }
+
+                if (string.IsNullOrWhiteSpace(resolvedPrinter))
+                {
+                    message = "No POS printer is configured or selected.";
+                    return false;
+                }
+
+                PrintDocument pd = new PrintDocument();
+                pd.PrinterSettings.PrinterName = resolvedPrinter;
+
+                if (!pd.PrinterSettings.IsValid)
+                {
+                    message = $"Selected printer '{resolvedPrinter}' is offline or not installed on this system.";
+                    return false;
+                }
+
+                pd.PrintController = new StandardPrintController();
+
+                bool is58mm = string.Equals(paperWidth, "58mm", StringComparison.OrdinalIgnoreCase);
+                string rollSearch = is58mm ? "58" : "80";
+
+                foreach (PaperSize ps in pd.PrinterSettings.PaperSizes)
+                {
+                    if (ps.PaperName.IndexOf(rollSearch, StringComparison.OrdinalIgnoreCase) >= 0 &&
+                        ps.PaperName.IndexOf("Roll", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        pd.DefaultPageSettings.PaperSize = ps;
+                        break;
+                    }
+                }
+
+                pd.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
+                pd.OriginAtMargins = false;
+
+                pd.PrintPage += (sender, e) =>
+                {
+                    RenderRecoveryReceiptOnGraphics(e.Graphics, data, is58mm);
+                    e.HasMorePages = false;
+                };
+
+                pd.Print();
+                message = $"Payment receipt {data.ReceiptNo} sent directly to printer '{resolvedPrinter}'.";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                message = $"Direct printing failed on '{targetPrinter}': {ex.Message}";
+                return false;
+            }
+        }
+
+        private static void RenderRecoveryReceiptOnGraphics(Graphics g, RecoveryReceiptData data, bool is58mm)
+        {
+            float clipWidth = g.VisibleClipBounds.Width;
+            float left = is58mm ? 4f : 5f;
+            float rightBuffer = is58mm ? 8f : 12f;
+            float totalWidth = (clipWidth > 150f && clipWidth < 400f)
+                ? (clipWidth - left - rightBuffer)
+                : (is58mm ? 188f : 267f);
+
+            float y = 8f;
+
+            using (Font fOrg = new Font("Arial", is58mm ? 8.5f : 9.5f, FontStyle.Bold))
+            using (Font fTitle = new Font("Arial", is58mm ? 8.0f : 9.0f, FontStyle.Bold))
+            using (Font fRegular = new Font("Arial", is58mm ? 7.0f : 8.0f, FontStyle.Regular))
+            using (Font fSmall = new Font("Arial", is58mm ? 6.5f : 7.0f, FontStyle.Regular))
+            using (Font fWatermark = new Font("Arial", is58mm ? 7.0f : 7.5f, FontStyle.Bold))
+            using (Pen penDashed = new Pen(Color.Black, 1f) { DashStyle = DashStyle.Dash })
+            using (StringFormat sfCenter = new StringFormat { Alignment = StringAlignment.Center })
+            using (StringFormat sfRight = new StringFormat { Alignment = StringAlignment.Far, FormatFlags = StringFormatFlags.NoWrap })
+            {
+                g.DrawString("SRI LANKA COAST GUARD", fOrg, Brushes.Black, new RectangleF(left, y, totalWidth, 16), sfCenter);
+                y += 16;
+                g.DrawString(data.BarTitle, fTitle, Brushes.Black, new RectangleF(left, y, totalWidth, 15), sfCenter);
+                y += 15;
+                g.DrawString($"STATION: {data.StationName}", fRegular, Brushes.Black, new RectangleF(left, y, totalWidth, 14), sfCenter);
+                y += 15;
+                g.DrawString("DIRECT RECOVERY / PAYMENT RECEIPT", fWatermark, Brushes.Black, new RectangleF(left, y, totalWidth, 14), sfCenter);
+                y += 15;
+
+                if (data.IsReprint)
+                {
+                    g.DrawString("*** REPRINT / DUPLICATE ***", fWatermark, Brushes.Black, new RectangleF(left, y, totalWidth, 14), sfCenter);
+                    y += 14;
+                }
+
+                g.DrawLine(penDashed, left, y, left + totalWidth, y);
+                y += 5;
+
+                g.DrawString($"Receipt No : {data.ReceiptNo}", fRegular, Brushes.Black, left, y);
+                y += 13;
+                g.DrawString($"Date       : {data.CreatedDate:yyyy-MM-dd HH:mm}", fRegular, Brushes.Black, left, y);
+                y += 13;
+                g.DrawString($"Pay Method : {data.PaymentType}", fRegular, Brushes.Black, left, y);
+                y += 13;
+                if (!string.IsNullOrEmpty(data.CustomerOfficialNo))
+                {
+                    g.DrawString($"Official No: {data.CustomerOfficialNo}", fRegular, Brushes.Black, left, y);
+                    y += 13;
+                }
+                if (!string.IsNullOrEmpty(data.CustomerName))
+                {
+                    g.DrawString($"Member     : {data.CustomerName}", fRegular, Brushes.Black, new RectangleF(left, y, totalWidth, 24));
+                    y += (data.CustomerName.Length > (is58mm ? 22 : 30) ? 24 : 14);
+                }
+
+                g.DrawLine(penDashed, left, y, left + totalWidth, y);
+                y += 6;
+
+                g.DrawString("AMOUNT PAID:", fTitle, Brushes.Black, left, y);
+                g.DrawString($"Rs. {data.AmountReceived:N2}", fOrg, Brushes.Black, new RectangleF(left, y, totalWidth, 18), sfRight);
+                y += 18;
+
+                g.DrawString("Remaining Balance:", fRegular, Brushes.Black, left, y);
+                g.DrawString($"Rs. {data.RemainingPending:N2}", fTitle, Brushes.Black, new RectangleF(left, y, totalWidth, 14), sfRight);
+                y += 15;
+
+                if (!string.IsNullOrWhiteSpace(data.Remarks))
+                {
+                    g.DrawString($"Remarks: {data.Remarks}", fSmall, Brushes.Black, new RectangleF(left, y, totalWidth, 22));
+                    y += 18;
+                }
+
+                g.DrawLine(penDashed, left, y, left + totalWidth, y);
+                y += 12;
+
+                g.DrawLine(Pens.Black, left, y + 10, left + (is58mm ? 100f : 130f), y + 10);
+                y += 12;
+                g.DrawString("Member Signature", fSmall, Brushes.Black, left, y);
+                y += 12;
+                g.DrawString($"Issued By: {data.OperatorLoginID}", fSmall, Brushes.Black, left, y);
+                y += 14;
+                g.DrawString("*** THANK YOU ***", fTitle, Brushes.Black, new RectangleF(left, y, totalWidth, 14), sfCenter);
+                y += 30;
+            }
+        }
     }
 }

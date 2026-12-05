@@ -22,6 +22,12 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblPageTitle;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblPageSubtitle;
+        protected global::System.Web.UI.WebControls.HyperLink hlBackToAdminFromRecovery;
+        protected global::System.Web.UI.WebControls.HyperLink hlBackFromReportsHub;
+        protected global::System.Web.UI.WebControls.HyperLink hlBackToReportsHub;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl ulReportTabs;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl liTabMonthlyRecovery;
 
         /// <summary>
         /// lblCurrentStation control.
@@ -60,6 +66,97 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Label lblMessage;
 
         /// <summary>
+        /// pnlReportsHub control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlReportsHub;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoDailyTransactionReport;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoAccountReports;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoIndConsumptionRanking;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoCommonAnalysis;
+
+        /// <summary>
+        /// pnlCommonAnalysis control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlCommonAnalysis;
+        protected global::System.Web.UI.WebControls.TextBox txtAnaFromDate;
+        protected global::System.Web.UI.WebControls.TextBox txtAnaToDate;
+        protected global::System.Web.UI.WebControls.DropDownList ddlAnaStation;
+        protected global::System.Web.UI.WebControls.LinkButton btnLoadCommonAnalysis;
+        protected global::System.Web.UI.WebControls.Label lblAnaTotalRevenue;
+        protected global::System.Web.UI.WebControls.Label lblAnaTotalCost;
+        protected global::System.Web.UI.WebControls.Label lblAnaProfitMargin;
+        protected global::System.Web.UI.WebControls.Label lblAnaPaySplit;
+        protected global::System.Web.UI.WebControls.Label lblAnaLowStockCount;
+        protected global::System.Web.UI.WebControls.Literal litAnaItemTypes;
+        protected global::System.Web.UI.WebControls.Literal litAnaTopItems;
+        protected global::System.Web.UI.WebControls.Literal litAnaDailyTrend;
+        protected global::System.Web.UI.WebControls.Literal litAnaStockAlerts;
+
+        /// <summary>
+        /// pnlIndConsumptionAnalysis control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlIndConsumptionAnalysis;
+        protected global::System.Web.UI.WebControls.TextBox txtIndFromDate;
+        protected global::System.Web.UI.WebControls.TextBox txtIndToDate;
+        protected global::System.Web.UI.WebControls.DropDownList ddlIndStation;
+        protected global::System.Web.UI.WebControls.DropDownList ddlIndPayType;
+        protected global::System.Web.UI.WebControls.TextBox txtIndSearch;
+        protected global::System.Web.UI.WebControls.LinkButton btnLoadIndConsumption;
+        protected global::System.Web.UI.WebControls.LinkButton btnExportIndConsumptionExcel;
+        protected global::System.Web.UI.WebControls.Label lblIndTotalConsumption;
+        protected global::System.Web.UI.WebControls.Label lblIndCreditTotal;
+        protected global::System.Web.UI.WebControls.Label lblIndCashTotal;
+        protected global::System.Web.UI.WebControls.Label lblIndMemberCount;
+        protected global::System.Web.UI.WebControls.Label lblIndTopConsumer;
+        protected global::System.Web.UI.WebControls.Literal litChartItemTypes;
+        protected global::System.Web.UI.WebControls.Literal litChartTopItems;
+        protected global::System.Web.UI.WebControls.GridView gvIndConsumptionRanking;
+        protected global::System.Web.UI.WebControls.Panel pnlIndConsumptionDetailModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseIndDetailModal;
+        protected global::System.Web.UI.WebControls.Label lblIndDetName;
+        protected global::System.Web.UI.WebControls.Label lblIndDetRank;
+        protected global::System.Web.UI.WebControls.Label lblIndDetOffNo;
+        protected global::System.Web.UI.WebControls.Label lblIndDetStation;
+        protected global::System.Web.UI.WebControls.Label lblIndDetPeriod;
+        protected global::System.Web.UI.WebControls.Label lblIndDetCredit;
+        protected global::System.Web.UI.WebControls.Label lblIndDetCash;
+        protected global::System.Web.UI.WebControls.Label lblIndDetTotal;
+        protected global::System.Web.UI.WebControls.GridView gvIndPersonItems;
+        protected global::System.Web.UI.WebControls.GridView gvIndPersonBills;
+
+        /// <summary>
+        /// pnlDailyTransactionReport control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlDailyTransactionReport;
+        protected global::System.Web.UI.WebControls.TextBox txtDailyFromDate;
+        protected global::System.Web.UI.WebControls.TextBox txtDailyToDate;
+        protected global::System.Web.UI.WebControls.DropDownList ddlDailyStation;
+        protected global::System.Web.UI.WebControls.DropDownList ddlDailyTransType;
+        protected global::System.Web.UI.WebControls.TextBox txtDailySearch;
+        protected global::System.Web.UI.WebControls.LinkButton btnLoadDailyTransactionReport;
+        protected global::System.Web.UI.WebControls.LinkButton btnExportDailyTransactionsExcel;
+        protected global::System.Web.UI.WebControls.Label lblDailyPosCredit;
+        protected global::System.Web.UI.WebControls.Label lblDailyPosCash;
+        protected global::System.Web.UI.WebControls.Label lblDailyRecoveryTotal;
+        protected global::System.Web.UI.WebControls.Label lblDailyCashBookNet;
+        protected global::System.Web.UI.WebControls.Label lblDailyTransCount;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divDailySalesSection;
+        protected global::System.Web.UI.WebControls.Label lblDailySalesItemCount;
+        protected global::System.Web.UI.WebControls.GridView gvDailyTransactionReport;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divDailyOtherSection;
+        protected global::System.Web.UI.WebControls.Label lblDailyOtherCount;
+        protected global::System.Web.UI.WebControls.GridView gvDailyOtherTransactions;
+
+        /// <summary>
+        /// tabBtnMonthlyRecovery control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton tabBtnMonthlyRecovery;
+
+        /// <summary>
         /// tabBtnCrossAccount control.
         /// </summary>
         /// <remarks>
@@ -67,15 +164,6 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.LinkButton tabBtnCrossAccount;
-
-        /// <summary>
-        /// tabBtnDailySales control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton tabBtnDailySales;
 
         /// <summary>
         /// tabBtnCashBook control.
@@ -96,13 +184,174 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.LinkButton tabBtnProfitLoss;
 
         /// <summary>
-        /// tabBtnMemberStatement control.
+        /// pnlMonthlyRecovery control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton tabBtnMemberStatement;
+        protected global::System.Web.UI.WebControls.Panel pnlMonthlyRecovery;
+
+        /// <summary>
+        /// txtRecoveryMonth control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtRecoveryMonth;
+
+        /// <summary>
+        /// ddlPreviousRecoveryMonth control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlPreviousRecoveryMonth;
+
+        /// <summary>
+        /// ddlRecoveryStation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlRecoveryStation;
+
+        /// <summary>
+        /// txtRecoverySearch control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtRecoverySearch;
+        protected global::System.Web.UI.WebControls.Label lblRecoveryBatchStatus;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divVoidRecoveryBtnCol;
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenVoidRecoveryBatch;
+
+        /// <summary>
+        /// btnViewMonthlyRecovery control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnViewMonthlyRecovery;
+
+        /// <summary>
+        /// btnGenerateMonthlyRecovery control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnGenerateMonthlyRecovery;
+
+        /// <summary>
+        /// btnExportMonthlyRecoveryExcel control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.LinkButton btnExportMonthlyRecoveryExcel;
+
+        /// <summary>
+        /// lblRecTotalMonthlyRecovery control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRecTotalMonthlyRecovery;
+
+        /// <summary>
+        /// lblRecTotalCashPayment control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRecTotalCashPayment;
+
+        /// <summary>
+        /// lblRecTotalMessSub control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRecTotalMessSub;
+
+        /// <summary>
+        /// lblRecTotalPrevPending control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRecTotalPrevPending;
+
+        /// <summary>
+        /// lblRecGrandTotalDeduction control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRecGrandTotalDeduction;
+
+        /// <summary>
+        /// lblRecMemberCount control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblRecMemberCount;
+
+        /// <summary>
+        /// gvMonthlyRecovery control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvMonthlyRecovery;
+
+        /// <summary>
+        /// pnlRecoveryMemberModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlRecoveryMemberModal;
+        protected global::System.Web.UI.WebControls.Label lblModalRecMonth;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseRecoveryMemberModal;
+        protected global::System.Web.UI.WebControls.Label lblModalRecName;
+        protected global::System.Web.UI.WebControls.Label lblModalRecRank;
+        protected global::System.Web.UI.WebControls.Label lblModalRecOffNo;
+        protected global::System.Web.UI.WebControls.Label lblModalRecStation;
+        protected global::System.Web.UI.WebControls.Label lblModalRecMonthly;
+        protected global::System.Web.UI.WebControls.Label lblModalRecCash;
+        protected global::System.Web.UI.WebControls.Label lblModalRecMessSub;
+        protected global::System.Web.UI.WebControls.Label lblModalRecPrev;
+        protected global::System.Web.UI.WebControls.Label lblModalRecTotalDeduct;
+        protected global::System.Web.UI.WebControls.GridView gvRecMemberPosBills;
+        protected global::System.Web.UI.WebControls.GridView gvRecMemberCashReceipts;
+
+        /// <summary>
+        /// pnlVoidRecoveryBatchModal control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlVoidRecoveryBatchModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCancelVoidRecoveryBatchTop;
+        protected global::System.Web.UI.WebControls.Label lblVoidBatchMonth;
+        protected global::System.Web.UI.WebControls.Label lblVoidBatchStation;
+        protected global::System.Web.UI.WebControls.HiddenField hdnVoidBatchLocId;
+        protected global::System.Web.UI.WebControls.Label lblVoidBatchError;
+        protected global::System.Web.UI.WebControls.TextBox txtVoidBatchReason;
+        protected global::System.Web.UI.WebControls.TextBox txtVoidBatchPassword;
+        protected global::System.Web.UI.WebControls.LinkButton btnCancelVoidRecoveryBatch;
+        protected global::System.Web.UI.WebControls.LinkButton btnConfirmVoidRecoveryBatch;
 
         /// <summary>
         /// pnlCrossAccount control.
@@ -193,96 +442,6 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvCrossAccount;
-
-        /// <summary>
-        /// pnlDailySales control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlDailySales;
-
-        /// <summary>
-        /// txtSalesFromDate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtSalesFromDate;
-
-        /// <summary>
-        /// txtSalesToDate control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtSalesToDate;
-
-        /// <summary>
-        /// ddlSalesTypeFilter control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlSalesTypeFilter;
-
-        /// <summary>
-        /// btnFilterDailySales control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnFilterDailySales;
-
-        /// <summary>
-        /// lblDailyTotalSales control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblDailyTotalSales;
-
-        /// <summary>
-        /// lblDailyAccountSales control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblDailyAccountSales;
-
-        /// <summary>
-        /// lblDailyCashSales control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblDailyCashSales;
-
-        /// <summary>
-        /// btnExportDailySalesExcel control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnExportDailySalesExcel;
-
-        /// <summary>
-        /// gvDailySales control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView gvDailySales;
 
         /// <summary>
         /// pnlCashBook control.
@@ -382,70 +541,5 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblPLNetSurplus;
-
-        /// <summary>
-        /// pnlMemberStatement control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlMemberStatement;
-
-        /// <summary>
-        /// txtMemberStatementSearch control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtMemberStatementSearch;
-
-        /// <summary>
-        /// btnSearchMemberStatement control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.LinkButton btnSearchMemberStatement;
-
-        /// <summary>
-        /// ddlMemberStatementResults control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlMemberStatementResults;
-
-        /// <summary>
-        /// divMemberStatementDetails control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divMemberStatementDetails;
-
-        /// <summary>
-        /// lblStatementMemberTitle control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblStatementMemberTitle;
-
-        protected global::System.Web.UI.WebControls.Label lblStatementTotal;
-
-        /// <summary>
-        /// gvMemberStatement control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.GridView gvMemberStatement;
     }
 }

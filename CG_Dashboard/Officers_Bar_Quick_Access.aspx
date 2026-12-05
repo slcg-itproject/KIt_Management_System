@@ -30,10 +30,13 @@
             box-shadow: 0 4px 10px rgba(15, 49, 73, 0.12);
         }
         .speed-icon-pos { background: linear-gradient(135deg, #135a7c, #1d7ca8); color: #ffffff !important; }
+        .speed-icon-cashpay { background: linear-gradient(135deg, #0d9488, #14b8a6); color: #ffffff !important; }
         .speed-icon-stock { background: linear-gradient(135deg, #198754, #25a56a); color: #ffffff !important; }
         .speed-icon-purchases { background: linear-gradient(135deg, #0e8aa1, #17b0cb); color: #ffffff !important; }
         .speed-icon-adjust { background: linear-gradient(135deg, #dc2626, #f97316); color: #ffffff !important; }
         .speed-icon-bills { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #152f43 !important; }
+        .speed-icon-consumption { background: linear-gradient(135deg, #6f42c1, #8b5cf6); color: #ffffff !important; }
+        .speed-icon-admin { background: linear-gradient(135deg, #b45309, #d97706); color: #ffffff !important; }
         .speed-icon-reports { background: linear-gradient(135deg, #1e293b, #334155); color: #ffffff !important; }
         .speed-icon-auth { background: linear-gradient(135deg, #4b5563, #6b7280); color: #ffffff !important; }
     </style>
@@ -75,6 +78,27 @@
                         <div>
                             <span class="btn btn-primary btn-block font-weight-bold w-100">
                                 <i class="fas fa-arrow-right mr-1"></i> Open Daily POS Sale
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlCashPayment" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
+                <a href="Bar_Settlement_Recovery.aspx?bar=Officers&mode=cash" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="speed-access-header">
+                            <span class="speed-access-icon speed-icon-cashpay">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </span>
+                            <div>
+                                <h5 class="card-title font-weight-bold mb-1">Cash Payment</h5>
+                                <p class="card-text text-muted small mb-0">Open Individual Recovery or record direct Cash Payment / Receive entries.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #0d9488; border-color: #0d9488;">
+                                <i class="fas fa-arrow-right mr-1"></i> Open Cash Payment
                             </span>
                         </div>
                     </div>
@@ -144,21 +168,21 @@
                 </a>
             </asp:Panel>
 
-            <asp:Panel ID="pnlSettlement" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
-                <a href="Bar_Settlement_Recovery.aspx?bar=Officers" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+            <asp:Panel ID="pnlIndividualConsumption" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
+                <a href="Bar_Settlement_Recovery.aspx?bar=Officers&mode=consumption" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
                     <div class="card-body d-flex flex-column justify-content-between p-4">
                         <div class="speed-access-header">
-                            <span class="speed-access-icon speed-icon-bills">
-                                <i class="fas fa-file-invoice-dollar"></i>
+                            <span class="speed-access-icon speed-icon-consumption">
+                                <i class="fas fa-glass-cheers"></i>
                             </span>
                             <div>
-                                <h5 class="card-title font-weight-bold mb-1">Monthly Bills &amp; Recovery</h5>
-                                <p class="card-text text-muted small mb-0">Review monthly member consumption bills, settlements, and recoveries.</p>
+                                <h5 class="card-title font-weight-bold mb-1">Individual Consumption</h5>
+                                <p class="card-text text-muted small mb-0">Search a person to view Monthly Account (Credit) &amp; Cash transactions, items/liquor consumed, and previous months history.</p>
                             </div>
                         </div>
                         <div>
-                            <span class="btn btn-warning btn-block text-dark font-weight-bold w-100">
-                                <i class="fas fa-arrow-right mr-1"></i> Open Monthly Bills &amp; Recovery
+                            <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #6f42c1; border-color: #6f42c1;">
+                                <i class="fas fa-arrow-right mr-1"></i> Open Individual Consumption
                             </span>
                         </div>
                     </div>
@@ -166,20 +190,41 @@
             </asp:Panel>
 
             <asp:Panel ID="pnlReports" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
-                <a href="Bar_Reports.aspx?bar=Officers" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+                <a href="Bar_Reports.aspx?bar=Officers&mode=hub" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
                     <div class="card-body d-flex flex-column justify-content-between p-4">
                         <div class="speed-access-header">
                             <span class="speed-access-icon speed-icon-reports">
                                 <i class="fas fa-chart-line"></i>
                             </span>
                             <div>
-                                <h5 class="card-title font-weight-bold mb-1">Accounting Reports</h5>
-                                <p class="card-text text-muted small mb-0">Inspect inventory ledger balances, sales revenue, COGS, and profit reports.</p>
+                                <h5 class="card-title font-weight-bold mb-1">Report and Analysis</h5>
+                                <p class="card-text text-muted small mb-0">Open Daily Transaction Report or Account Reports (Cross-Account, Cash Book &amp; Profit &amp; Loss).</p>
                             </div>
                         </div>
                         <div>
                             <span class="btn btn-dark btn-block font-weight-bold w-100">
-                                <i class="fas fa-arrow-right mr-1"></i> Open Accounting Reports
+                                <i class="fas fa-arrow-right mr-1"></i> Open Report and Analysis
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlAdminUser" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
+                <a href="Bar_Settlement_Recovery.aspx?bar=Officers&mode=admin" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="speed-access-header">
+                            <span class="speed-access-icon speed-icon-admin">
+                                <i class="fas fa-user-shield"></i>
+                            </span>
+                            <div>
+                                <h5 class="card-title font-weight-bold mb-1">Admin User</h5>
+                                <p class="card-text text-muted small mb-0">Manage monthly Mess Sub Amount deductions for selected personnel and admin billing controls.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #b45309; border-color: #b45309;">
+                                <i class="fas fa-arrow-right mr-1"></i> Open Admin User
                             </span>
                         </div>
                     </div>

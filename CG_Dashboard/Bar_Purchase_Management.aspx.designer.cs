@@ -104,6 +104,24 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList ddlPaymentMethod;
+        protected global::System.Web.UI.WebControls.Panel pnlPaymentDetails;
+        protected global::System.Web.UI.WebControls.HiddenField hfAddedChequesTotal;
+        protected global::System.Web.UI.WebControls.Label lblPaymentSectionTitle;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divSplitAmountsRow;
+        protected global::System.Web.UI.WebControls.TextBox txtPayCashAmount;
+        protected global::System.Web.UI.WebControls.TextBox txtPayCreditAmount;
+        protected global::System.Web.UI.WebControls.Label lblSplitChequeTotal;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divChequeEntrySection;
+        protected global::System.Web.UI.WebControls.TextBox txtChequeNo;
+        protected global::System.Web.UI.WebControls.TextBox txtChequeBank;
+        protected global::System.Web.UI.WebControls.TextBox txtChequeDate;
+        protected global::System.Web.UI.WebControls.TextBox txtChequeAmount;
+        protected global::System.Web.UI.WebControls.LinkButton btnAddCheque;
+        protected global::System.Web.UI.WebControls.GridView gvPurchaseCheques;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divSelectedPurchasePayments;
+        protected global::System.Web.UI.WebControls.Label lblSelectedPurchasePayments;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divVoucherPayments;
+        protected global::System.Web.UI.WebControls.GridView gvVoucherPayments;
 
         /// <summary>
         /// txtInvoiceRemarks control.
@@ -209,6 +227,16 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.LinkButton btnViewOnchargeHistory;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlOnchargeHistoryModal;
         protected global::System.Web.UI.WebControls.LinkButton btnCloseOnchargeHistoryX;
+        protected global::System.Web.UI.WebControls.Panel pnlOnchargeHistoryFilter;
+        protected global::System.Web.UI.WebControls.Label lblOnchargeHistoryAlert;
+        protected global::System.Web.UI.WebControls.DropDownList ddlHistoryDateMode;
+        protected global::System.Web.UI.WebControls.TextBox txtHistoryFromDate;
+        protected global::System.Web.UI.WebControls.TextBox txtHistoryToDate;
+        protected global::System.Web.UI.WebControls.TextBox txtHistorySearch;
+        protected global::System.Web.UI.WebControls.LinkButton btnSearchOnchargeHistory;
+        protected global::System.Web.UI.WebControls.LinkButton btnResetOnchargeHistory;
+        protected global::System.Web.UI.WebControls.Label lblHistorySummary;
+        protected global::System.Web.UI.WebControls.Label lblHistoryTotal;
         protected global::System.Web.UI.WebControls.GridView gvRecentPurchases;
         protected global::System.Web.UI.WebControls.Panel pnlSelectedPurchaseItems;
         protected global::System.Web.UI.WebControls.Label lblSelectedPurchaseHeader;
@@ -228,8 +256,39 @@ namespace CG_Dashboard
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divVoucherRemarks;
         protected global::System.Web.UI.WebControls.Label lblVoucherRemarks;
         protected global::System.Web.UI.WebControls.GridView gvVoucherItems;
+        protected global::System.Web.UI.WebControls.Label lblVoucherStatusBadge;
         protected global::System.Web.UI.WebControls.Label lblVoucherTotal;
         protected global::System.Web.UI.WebControls.Button btnCloseVoucherModal;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlVoidOnchargeModal;
+        protected global::System.Web.UI.WebControls.HiddenField hfVoidPurchaseId;
+        protected global::System.Web.UI.WebControls.Panel pnlVoidOnchargeForm;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseVoidOnchargeModalX;
+        protected global::System.Web.UI.WebControls.Label lblVoidOnchargeModalAlert;
+        protected global::System.Web.UI.WebControls.Label lblVoidPurchaseRef;
+        protected global::System.Web.UI.WebControls.Label lblVoidPurchaseInvoiceNo;
+        protected global::System.Web.UI.WebControls.Label lblVoidPurchaseDate;
+        protected global::System.Web.UI.WebControls.Label lblVoidPurchaseSupplier;
+        protected global::System.Web.UI.WebControls.Label lblVoidPurchaseTotal;
+        protected global::System.Web.UI.WebControls.TextBox txtVoidPurchaseReason;
+        protected global::System.Web.UI.WebControls.TextBox txtVoidPurchasePassword;
+        protected global::System.Web.UI.WebControls.Label lblVoidPurchaseUserLogin;
+        protected global::System.Web.UI.WebControls.LinkButton btnConfirmVoidPurchase;
+        protected global::System.Web.UI.WebControls.Button btnCloseVoidOnchargeModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnOpenManageSuppliers;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlManageSuppliersModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseManageSuppliersX;
+        protected global::System.Web.UI.WebControls.Label lblSupplierModalMessage;
+        protected global::System.Web.UI.WebControls.Label lblSupplierFormTitle;
+        protected global::System.Web.UI.WebControls.HiddenField hfEditSupplierId;
+        protected global::System.Web.UI.WebControls.TextBox txtSupplierName;
+        protected global::System.Web.UI.WebControls.TextBox txtSupplierContactPerson;
+        protected global::System.Web.UI.WebControls.TextBox txtSupplierContactNo;
+        protected global::System.Web.UI.WebControls.TextBox txtSupplierAddress;
+        protected global::System.Web.UI.WebControls.CheckBox chkSupplierActive;
+        protected global::System.Web.UI.WebControls.LinkButton btnSaveSupplier;
+        protected global::System.Web.UI.WebControls.LinkButton btnCancelSupplierEdit;
+        protected global::System.Web.UI.WebControls.GridView gvSuppliers;
+        protected global::System.Web.UI.WebControls.Button btnCloseManageSuppliers;
 
         /// <summary>
         /// pnlStockAdjustment control.

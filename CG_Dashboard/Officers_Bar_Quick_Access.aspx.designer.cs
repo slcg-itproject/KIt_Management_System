@@ -14,10 +14,12 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Label lblCurrentStation;
         protected global::System.Web.UI.WebControls.Panel pnlNoLinks;
         protected global::System.Web.UI.WebControls.Panel pnlPOS;
+        protected global::System.Web.UI.WebControls.Panel pnlCashPayment;
         protected global::System.Web.UI.WebControls.Panel pnlProductStock;
         protected global::System.Web.UI.WebControls.Panel pnlPurchases;
         protected global::System.Web.UI.WebControls.Panel pnlStockAdjustment;
-        protected global::System.Web.UI.WebControls.Panel pnlSettlement;
+        protected global::System.Web.UI.WebControls.Panel pnlIndividualConsumption;
         protected global::System.Web.UI.WebControls.Panel pnlReports;
+        protected global::System.Web.UI.WebControls.Panel pnlAdminUser;
     }
 }

@@ -7,7 +7,8 @@ namespace CG_Dashboard
 {
     public static class BarInventoryService
     {
-        public static DataTable PreviewSale(SqlConnection conn, int locationId, int itemId, decimal quantity)
+        public static DataTable PreviewSale(SqlConnection conn, int locationId, int itemId, decimal quantity,
+            IDictionary<long, decimal> reservedBatchQuantities = null)
         {
             if (quantity <= 0) throw new InvalidOperationException("Quantity must be positive.");
             var result = new DataTable();
@@ -15,7 +16,7 @@ namespace CG_Dashboard
             result.Columns.Add("UnitPrice", typeof(decimal));
             var batches = new DataTable();
             using (var cmd = new SqlCommand(@"
-                SELECT RemainingQuantity,SellingPricePerSalesUnit
+                SELECT BatchID,RemainingQuantity,SellingPricePerSalesUnit
                 FROM dbo.Bar_Stock_Batches
                 WHERE LocationID=@loc AND ItemID=@item AND RemainingQuantity>0
                 ORDER BY ReceivedDate,BatchID", conn))
@@ -28,11 +29,27 @@ namespace CG_Dashboard
             foreach (DataRow batch in batches.Rows)
             {
                 if (remaining <= 0) break;
-                decimal take = Math.Min(remaining, Convert.ToDecimal(batch["RemainingQuantity"]));
-                result.Rows.Add(take, Convert.ToDecimal(batch["SellingPricePerSalesUnit"]));
+                long batchId = Convert.ToInt64(batch["BatchID"]);
+                decimal batchRemaining = Convert.ToDecimal(batch["RemainingQuantity"]);
+                if (reservedBatchQuantities != null && reservedBatchQuantities.TryGetValue(batchId, out decimal reserved))
+                {
+                    batchRemaining = Math.Max(0m, batchRemaining - reserved);
+                }
+                if (batchRemaining <= 0) continue;
+
+                decimal take = Math.Min(remaining, batchRemaining);
+                decimal price = Convert.ToDecimal(batch["SellingPricePerSalesUnit"]);
+                if (result.Rows.Count > 0 && Convert.ToDecimal(result.Rows[result.Rows.Count - 1]["UnitPrice"]) == price)
+                {
+                    result.Rows[result.Rows.Count - 1]["Quantity"] = Convert.ToDecimal(result.Rows[result.Rows.Count - 1]["Quantity"]) + take;
+                }
+                else
+                {
+                    result.Rows.Add(take, price);
+                }
                 remaining -= take;
             }
-            if (result.Rows.Count == 0)
+            if (result.Rows.Count == 0 && batches.Rows.Count == 0)
                 throw new InvalidOperationException("No stock available for issuing.");
             if (remaining > 0)
                 throw new InvalidOperationException("Insufficient stock available. Please check the available quantity.");
@@ -41,7 +58,7 @@ namespace CG_Dashboard
 
         public static decimal AllocateSale(SqlConnection conn, SqlTransaction tx, long saleId,
             int locationId, int itemId, string servingUnit, decimal quantity,
-            DateTime saleDate, string receiptNo, string operatorNic)
+            DateTime saleDate, string receiptNo, string operatorNic, long? specificBatchId = null)
         {
             if (quantity <= 0) throw new InvalidOperationException("Sale quantity must be positive.");
             var batches = new DataTable();
@@ -75,6 +92,67 @@ namespace CG_Dashboard
                 throw new InvalidOperationException("Stock ledger and FIFO batches do not match. Reconcile stock before sale.");
 
             decimal remaining = quantity, total = 0;
+            if (specificBatchId.HasValue && specificBatchId.Value > 0)
+            {
+                DataRow chosenBatch = null;
+                foreach (DataRow row in batches.Rows)
+                {
+                    if (Convert.ToInt64(row["BatchID"]) == specificBatchId.Value)
+                    {
+                        chosenBatch = row;
+                        break;
+                    }
+                }
+                if (chosenBatch == null)
+                    throw new InvalidOperationException("Selected stock lot #" + specificBatchId.Value + " has no remaining stock.");
+
+                decimal batchAvailable = Convert.ToDecimal(chosenBatch["RemainingQuantity"]);
+                if (batchAvailable < quantity)
+                    throw new InvalidOperationException("Insufficient stock in selected lot #" + specificBatchId.Value + " (Available: " + batchAvailable.ToString("0.##") + ").");
+
+                long batchId = specificBatchId.Value;
+                decimal price = Convert.ToDecimal(chosenBatch["SellingPricePerSalesUnit"]);
+                long detailId;
+                using (var cmd = new SqlCommand(@"
+                    INSERT dbo.Bar_Sale_Details(SaleID,ItemID,ServingUnit,Quantity,UnitPrice,SubTotal)
+                    VALUES(@sale,@item,@unit,@qty,@price,@subtotal);
+                    SELECT CONVERT(bigint,SCOPE_IDENTITY());", conn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@sale", saleId);
+                    cmd.Parameters.AddWithValue("@item", itemId);
+                    cmd.Parameters.AddWithValue("@unit", servingUnit);
+                    cmd.Parameters.AddWithValue("@qty", quantity);
+                    cmd.Parameters.AddWithValue("@price", price);
+                    cmd.Parameters.AddWithValue("@subtotal", quantity * price);
+                    detailId = Convert.ToInt64(cmd.ExecuteScalar());
+                }
+                using (var cmd = new SqlCommand(@"
+                    UPDATE dbo.Bar_Stock_Batches SET RemainingQuantity=RemainingQuantity-@qty
+                    WHERE BatchID=@batch AND RemainingQuantity>=@qty;
+                    IF @@ROWCOUNT<>1 THROW 50002,'Selected stock lot changed during sale',1;
+                    INSERT dbo.Bar_Sale_Batch_Allocations(SaleDetailID,BatchID,Quantity,UnitPrice)
+                    VALUES(@detail,@batch,@qty,@price);
+                    INSERT dbo.Bar_Stock_Ledger
+                      (LocationID,ItemID,TransactionDate,MovementType,QtyTotsOrUnits,
+                       BalanceStockTotsOrUnits,ReferenceNo,Remarks,OperatorLoginID)
+                    VALUES(@loc,@item,@date,'POS_SALE',-@qty,@balance-@qty,@receipt,
+                           'Selected lot '+CONVERT(varchar(30),@batch),@operator);", conn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@batch", batchId);
+                    cmd.Parameters.AddWithValue("@detail", detailId);
+                    cmd.Parameters.AddWithValue("@qty", quantity);
+                    cmd.Parameters.AddWithValue("@price", price);
+                    cmd.Parameters.AddWithValue("@loc", locationId);
+                    cmd.Parameters.AddWithValue("@item", itemId);
+                    cmd.Parameters.AddWithValue("@date", saleDate);
+                    cmd.Parameters.AddWithValue("@balance", ledgerBalance);
+                    cmd.Parameters.AddWithValue("@receipt", receiptNo);
+                    cmd.Parameters.AddWithValue("@operator", operatorNic);
+                    cmd.ExecuteNonQuery();
+                }
+                return quantity * price;
+            }
+
             foreach (DataRow batch in batches.Rows)
             {
                 if (remaining <= 0) break;

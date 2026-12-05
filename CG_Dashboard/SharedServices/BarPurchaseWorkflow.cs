@@ -151,9 +151,52 @@ namespace CG_Dashboard
             }
         }
 
+        public static void EnsurePurchasePaymentSchema(SqlConnection conn)
+        {
+            const string ddl = @"
+                IF COL_LENGTH('dbo.Bar_Purchases', 'PaymentMethod') IS NOT NULL
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1 FROM sys.columns
+                        WHERE object_id = OBJECT_ID('dbo.Bar_Purchases')
+                          AND name = 'PaymentMethod'
+                          AND max_length > 0 AND max_length < 100
+                    )
+                    BEGIN
+                        ALTER TABLE dbo.Bar_Purchases ALTER COLUMN PaymentMethod VARCHAR(100) NOT NULL;
+                    END
+                END;
+                IF OBJECT_ID('dbo.Bar_Purchase_Payments', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.Bar_Purchase_Payments (
+                        PurchasePaymentID INT IDENTITY(1,1) PRIMARY KEY,
+                        PurchaseID INT NOT NULL FOREIGN KEY REFERENCES dbo.Bar_Purchases(PurchaseID) ON DELETE CASCADE,
+                        PaymentType VARCHAR(20) NOT NULL,
+                        Amount DECIMAL(18,2) NOT NULL,
+                        ChequeNo VARCHAR(100) NULL,
+                        BankName NVARCHAR(150) NULL,
+                        ChequeDate DATE NULL,
+                        CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+                    );
+                    CREATE NONCLUSTERED INDEX IX_Bar_Purchase_Payments_Purchase ON dbo.Bar_Purchase_Payments(PurchaseID);
+                END;";
+            using (var cmd = new SqlCommand(ddl, conn))
+            {
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         public static string SubmitAndOncharge(string bar, string operatorNic,
             int supplierId, int locationId, string invoice, DateTime invoiceDate,
             string paymentMethod, string remarks, DataTable items)
+        {
+            return SubmitAndOncharge(bar, operatorNic, supplierId, locationId, invoice, invoiceDate,
+                paymentMethod, remarks, items, null);
+        }
+
+        public static string SubmitAndOncharge(string bar, string operatorNic,
+            int supplierId, int locationId, string invoice, DateTime invoiceDate,
+            string paymentMethod, string remarks, DataTable items, DataTable paymentSplits)
         {
             StockAuthorizationService.AuthorizationPage(bar);
             if (string.IsNullOrWhiteSpace(operatorNic))
@@ -164,6 +207,7 @@ namespace CG_Dashboard
             using (var conn = BarDatabaseHelper.GetBarConnection(bar))
             {
                 conn.Open();
+                EnsurePurchasePaymentSchema(conn);
                 using (var tx = conn.BeginTransaction(IsolationLevel.Serializable))
                 {
                     try
@@ -177,6 +221,41 @@ namespace CG_Dashboard
                             if (qty <= 0 || cost < 0 || selling <= 0)
                                 throw new InvalidOperationException("Each purchase line requires positive quantity and selling price.");
                             total += qty * cost;
+                        }
+
+                        decimal cashOutAmount = 0m;
+                        if (paymentSplits != null && paymentSplits.Rows.Count > 0)
+                        {
+                            decimal splitTotal = 0m;
+                            foreach (DataRow pr in paymentSplits.Rows)
+                            {
+                                string pType = Convert.ToString(pr["PaymentType"]).Trim();
+                                decimal pAmt = Convert.ToDecimal(pr["Amount"]);
+                                if (pAmt <= 0)
+                                    throw new InvalidOperationException("Each payment breakdown entry must be greater than zero.");
+                                if (string.Equals(pType, "Cheque", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    string cNo = Convert.ToString(pr["ChequeNo"]).Trim();
+                                    string bName = Convert.ToString(pr["BankName"]).Trim();
+                                    if (string.IsNullOrEmpty(cNo) || string.IsNullOrEmpty(bName) || pr["ChequeDate"] == DBNull.Value)
+                                        throw new InvalidOperationException("Each cheque entry requires Cheque No, Bank, and Cheque Date.");
+                                }
+                                else if (string.Equals(pType, "Cash", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    cashOutAmount += pAmt;
+                                }
+                                else if (!string.Equals(pType, "Credit", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    throw new InvalidOperationException("Unsupported payment type: " + pType);
+                                }
+                                splitTotal += pAmt;
+                            }
+                            if (Math.Abs(splitTotal - total) > 0.01m)
+                                throw new InvalidOperationException($"Payment total (Rs. {splitTotal:N2}) must match Invoice Total (Rs. {total:N2}).");
+                        }
+                        else if (string.Equals(paymentMethod, "Cash", StringComparison.OrdinalIgnoreCase))
+                        {
+                            cashOutAmount = total;
                         }
 
                         int purchaseId;
@@ -318,7 +397,42 @@ namespace CG_Dashboard
                             }
                         }
 
-                        if (paymentMethod.Equals("Cash", StringComparison.OrdinalIgnoreCase))
+                        if (paymentSplits != null && paymentSplits.Rows.Count > 0)
+                        {
+                            foreach (DataRow pr in paymentSplits.Rows)
+                            {
+                                using (var pcmd = new SqlCommand(@"
+                                    INSERT dbo.Bar_Purchase_Payments
+                                      (PurchaseID,PaymentType,Amount,ChequeNo,BankName,ChequeDate)
+                                    VALUES (@pid,@ptype,@amt,@cno,@bank,@cdate);", conn, tx))
+                                {
+                                    string pType = Convert.ToString(pr["PaymentType"]).Trim();
+                                    pcmd.Parameters.AddWithValue("@pid", purchaseId);
+                                    pcmd.Parameters.AddWithValue("@ptype", pType);
+                                    pcmd.Parameters.AddWithValue("@amt", Convert.ToDecimal(pr["Amount"]));
+                                    bool isCheque = string.Equals(pType, "Cheque", StringComparison.OrdinalIgnoreCase);
+                                    pcmd.Parameters.AddWithValue("@cno", isCheque ? (object)Convert.ToString(pr["ChequeNo"]).Trim() : DBNull.Value);
+                                    pcmd.Parameters.AddWithValue("@bank", isCheque ? (object)Convert.ToString(pr["BankName"]).Trim() : DBNull.Value);
+                                    pcmd.Parameters.AddWithValue("@cdate", isCheque ? (object)Convert.ToDateTime(pr["ChequeDate"]).Date : DBNull.Value);
+                                    pcmd.ExecuteNonQuery();
+                                }
+                            }
+                        }
+                        else
+                        {
+                            using (var pcmd = new SqlCommand(@"
+                                INSERT dbo.Bar_Purchase_Payments
+                                  (PurchaseID,PaymentType,Amount,ChequeNo,BankName,ChequeDate)
+                                VALUES (@pid,@ptype,@amt,NULL,NULL,NULL);", conn, tx))
+                            {
+                                pcmd.Parameters.AddWithValue("@pid", purchaseId);
+                                pcmd.Parameters.AddWithValue("@ptype", paymentMethod);
+                                pcmd.Parameters.AddWithValue("@amt", total);
+                                pcmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        if (cashOutAmount > 0)
                         {
                             using (var cmd = new SqlCommand(@"
                                 DECLARE @previous DECIMAL(18,2)=0;
@@ -327,11 +441,11 @@ namespace CG_Dashboard
                                 INSERT dbo.Bar_Cash_Transactions
                                   (LocationID,TransactionDate,TransType,CashIn,CashOut,Balance,
                                    ReferenceNo,Description,OperatorLoginID)
-                                VALUES (@loc,GETDATE(),'CASH_PURCHASE',0,@total,@previous-@total,
+                                VALUES (@loc,GETDATE(),'CASH_PURCHASE',0,@cashOut,@previous-@cashOut,
                                         @invoice,'Direct oncharge '+@ref,@actor);", conn, tx))
                             {
                                 cmd.Parameters.AddWithValue("@loc", locationId);
-                                cmd.Parameters.AddWithValue("@total", total);
+                                cmd.Parameters.AddWithValue("@cashOut", cashOutAmount);
                                 cmd.Parameters.AddWithValue("@invoice", invoice);
                                 cmd.Parameters.AddWithValue("@ref", reference);
                                 cmd.Parameters.AddWithValue("@actor", operatorNic.Trim());
@@ -519,7 +633,30 @@ namespace CG_Dashboard
                                     cmd.ExecuteNonQuery();
                                 }
                             }
-                            if (payment.Equals("Cash", StringComparison.OrdinalIgnoreCase))
+                            decimal cashOutAmount = 0m;
+                            bool hasSplitRows = false;
+                            using (var cmd = new SqlCommand(@"
+                                IF OBJECT_ID('dbo.Bar_Purchase_Payments', 'U') IS NOT NULL
+                                    SELECT COUNT(1), ISNULL(SUM(CASE WHEN PaymentType='Cash' THEN Amount ELSE 0 END),0)
+                                    FROM dbo.Bar_Purchase_Payments WHERE PurchaseID=@id;
+                                ELSE
+                                    SELECT 0, 0;", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@id", id);
+                                using (var rdr = cmd.ExecuteReader())
+                                {
+                                    if (rdr.Read())
+                                    {
+                                        hasSplitRows = Convert.ToInt32(rdr[0]) > 0;
+                                        cashOutAmount = Convert.ToDecimal(rdr[1]);
+                                    }
+                                }
+                            }
+                            if (!hasSplitRows && payment.Equals("Cash", StringComparison.OrdinalIgnoreCase))
+                            {
+                                cashOutAmount = total;
+                            }
+                            if (cashOutAmount > 0)
                             {
                                 using (var cmd = new SqlCommand(@"
                                     DECLARE @previous DECIMAL(18,2)=0;
@@ -528,11 +665,11 @@ namespace CG_Dashboard
                                     INSERT dbo.Bar_Cash_Transactions
                                       (LocationID,TransactionDate,TransType,CashIn,CashOut,Balance,
                                        ReferenceNo,Description,OperatorLoginID)
-                                    VALUES (@loc,GETDATE(),'CASH_PURCHASE',0,@total,@previous-@total,
+                                    VALUES (@loc,GETDATE(),'CASH_PURCHASE',0,@cashOut,@previous-@cashOut,
                                             @invoice,'Approved purchase '+@ref,@actor);", conn, tx))
                                 {
                                     cmd.Parameters.AddWithValue("@loc", locationId);
-                                    cmd.Parameters.AddWithValue("@total", total);
+                                    cmd.Parameters.AddWithValue("@cashOut", cashOutAmount);
                                     cmd.Parameters.AddWithValue("@invoice", invoice);
                                     cmd.Parameters.AddWithValue("@ref", reference);
                                     cmd.Parameters.AddWithValue("@actor", actorNic);
@@ -573,6 +710,215 @@ namespace CG_Dashboard
                             cmd.ExecuteNonQuery();
                         }
                         tx.Commit();
+                    }
+                    catch { tx.Rollback(); throw; }
+                }
+            }
+        }
+
+        public static string VoidOncharge(string bar, int purchaseId, int expectedLocationId, string operatorNic, string reason)
+        {
+            StockAuthorizationService.AuthorizationPage(bar);
+            if (string.IsNullOrWhiteSpace(operatorNic))
+                throw new InvalidOperationException("An active operator account is required.");
+            if (string.IsNullOrWhiteSpace(reason))
+                throw new InvalidOperationException("A void reason is required.");
+
+            using (var conn = BarDatabaseHelper.GetBarConnection(bar))
+            {
+                conn.Open();
+                EnsurePurchasePaymentSchema(conn);
+                using (var tx = conn.BeginTransaction(IsolationLevel.Serializable))
+                {
+                    try
+                    {
+                        int locationId;
+                        string status, invoice, reference, paymentMethod;
+                        decimal total;
+                        using (var cmd = new SqlCommand(@"
+                            SELECT LocationID, ISNULL(ApprovalStatus, 'Approved') AS ApprovalStatus,
+                                   InvoiceNumber, ISNULL(PurchaseReference, '') AS PurchaseReference,
+                                   PaymentMethod, TotalAmount
+                            FROM dbo.Bar_Purchases WITH (UPDLOCK,HOLDLOCK)
+                            WHERE PurchaseID = @id", conn, tx))
+                        {
+                            cmd.Parameters.AddWithValue("@id", purchaseId);
+                            using (var rd = cmd.ExecuteReader())
+                            {
+                                if (!rd.Read())
+                                    throw new InvalidOperationException("Oncharge record could not be found.");
+                                locationId = Convert.ToInt32(rd["LocationID"]);
+                                status = Convert.ToString(rd["ApprovalStatus"]).Trim();
+                                invoice = Convert.ToString(rd["InvoiceNumber"]);
+                                reference = Convert.ToString(rd["PurchaseReference"]);
+                                paymentMethod = Convert.ToString(rd["PaymentMethod"]);
+                                total = Convert.ToDecimal(rd["TotalAmount"]);
+                            }
+                        }
+
+                        if (locationId != expectedLocationId)
+                            throw new UnauthorizedAccessException("This oncharge record belongs to another station.");
+                        if (string.Equals(status, "Voided", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException("This oncharge transaction has already been voided.");
+                        if (!string.Equals(status, "Approved", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException($"Only Approved/Oncharged records can be voided (current status: {status}).");
+
+                        if (string.IsNullOrEmpty(reference))
+                            reference = "#" + purchaseId;
+
+                        var lines = new DataTable();
+                        using (var cmd = new SqlCommand(@"
+                            SELECT
+                                pi.PurchaseItemID,
+                                pi.ItemID,
+                                i.ItemName,
+                                ISNULL(pi.StockUnitsReceived, 0) AS StockUnitsReceived,
+                                b.BatchID,
+                                b.ReceivedQuantity AS BatchReceivedQty,
+                                b.RemainingQuantity AS BatchRemainingQty
+                            FROM dbo.Bar_Purchase_Items pi
+                            INNER JOIN dbo.Bar_Items i ON i.ItemID = pi.ItemID
+                            LEFT JOIN dbo.Bar_Stock_Batches b WITH (UPDLOCK,HOLDLOCK) ON b.PurchaseItemID = pi.PurchaseItemID
+                            WHERE pi.PurchaseID = @id
+                            ORDER BY pi.PurchaseItemID", conn, tx))
+                        {
+                            cmd.Parameters.AddWithValue("@id", purchaseId);
+                            new SqlDataAdapter(cmd).Fill(lines);
+                        }
+
+                        if (lines.Rows.Count == 0)
+                            throw new InvalidOperationException("Oncharge has no item lines to reverse.");
+
+                        foreach (DataRow line in lines.Rows)
+                        {
+                            string itemName = Convert.ToString(line["ItemName"]);
+                            if (line["BatchID"] == DBNull.Value)
+                                throw new InvalidOperationException($"Inventory batch record is missing for '{itemName}'; cannot void safely.");
+
+                            decimal receivedQty = Convert.ToDecimal(line["BatchReceivedQty"]);
+                            decimal remainingQty = Convert.ToDecimal(line["BatchRemainingQty"]);
+                            long batchId = Convert.ToInt64(line["BatchID"]);
+
+                            if (remainingQty < receivedQty)
+                            {
+                                decimal usedQty = receivedQty - remainingQty;
+                                throw new InvalidOperationException(
+                                    $"Cannot void: '{itemName}' from this invoice already has {usedQty:0.##} unit(s) sold or adjusted from Lot #{batchId}.");
+                            }
+                        }
+
+                        foreach (DataRow line in lines.Rows)
+                        {
+                            int itemId = Convert.ToInt32(line["ItemID"]);
+                            long batchId = Convert.ToInt64(line["BatchID"]);
+                            decimal receivedQty = Convert.ToDecimal(line["BatchReceivedQty"]);
+
+                            decimal batchBalance;
+                            using (var cmd = new SqlCommand(@"
+                                SELECT ISNULL(SUM(RemainingQuantity),0) FROM dbo.Bar_Stock_Batches WITH (UPDLOCK,HOLDLOCK)
+                                WHERE LocationID=@loc AND ItemID=@item", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@loc", locationId);
+                                cmd.Parameters.AddWithValue("@item", itemId);
+                                batchBalance = Convert.ToDecimal(cmd.ExecuteScalar());
+                            }
+                            decimal ledgerBalance;
+                            using (var cmd = new SqlCommand(@"
+                                SELECT ISNULL(SUM(QtyTotsOrUnits),0) FROM dbo.Bar_Stock_Ledger WITH (UPDLOCK,HOLDLOCK)
+                                WHERE LocationID=@loc AND ItemID=@item", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@loc", locationId);
+                                cmd.Parameters.AddWithValue("@item", itemId);
+                                ledgerBalance = Convert.ToDecimal(cmd.ExecuteScalar());
+                            }
+                            if (ledgerBalance != batchBalance || ledgerBalance < receivedQty)
+                                throw new InvalidOperationException("Stock ledger and FIFO batches do not match. Reconcile stock before voiding.");
+
+                            using (var cmd = new SqlCommand(@"
+                                UPDATE dbo.Bar_Stock_Batches
+                                SET RemainingQuantity = 0
+                                WHERE BatchID = @batch AND RemainingQuantity = ReceivedQuantity AND ReceivedQuantity = @qty;
+                                IF @@ROWCOUNT <> 1 THROW 50007, 'Oncharge batch changed during void', 1;
+                                INSERT dbo.Bar_Stock_Ledger
+                                  (LocationID,ItemID,TransactionDate,MovementType,QtyTotsOrUnits,
+                                   BalanceStockTotsOrUnits,ReferenceNo,Remarks,OperatorLoginID)
+                                VALUES (@loc,@item,GETDATE(),'PURCHASE_VOID',-@qty,@prev-@qty,@ref,
+                                        'Void oncharge batch '+CONVERT(varchar(30),@batch)+': '+@reason,@actor);", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@batch", batchId);
+                                cmd.Parameters.AddWithValue("@qty", receivedQty);
+                                cmd.Parameters.AddWithValue("@loc", locationId);
+                                cmd.Parameters.AddWithValue("@item", itemId);
+                                cmd.Parameters.AddWithValue("@prev", ledgerBalance);
+                                cmd.Parameters.AddWithValue("@ref", reference);
+                                cmd.Parameters.AddWithValue("@reason", reason.Trim());
+                                cmd.Parameters.AddWithValue("@actor", operatorNic.Trim());
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        decimal cashOutAmount = 0m;
+                        bool hasSplitRows = false;
+                        using (var cmd = new SqlCommand(@"
+                            SELECT COUNT(1), ISNULL(SUM(CASE WHEN PaymentType='Cash' THEN Amount ELSE 0 END),0)
+                            FROM dbo.Bar_Purchase_Payments WHERE PurchaseID=@id;", conn, tx))
+                        {
+                            cmd.Parameters.AddWithValue("@id", purchaseId);
+                            using (var rdr = cmd.ExecuteReader())
+                            {
+                                if (rdr.Read())
+                                {
+                                    hasSplitRows = Convert.ToInt32(rdr[0]) > 0;
+                                    cashOutAmount = Convert.ToDecimal(rdr[1]);
+                                }
+                            }
+                        }
+                        if (!hasSplitRows && string.Equals(paymentMethod, "Cash", StringComparison.OrdinalIgnoreCase))
+                        {
+                            cashOutAmount = total;
+                        }
+                        if (cashOutAmount > 0)
+                        {
+                            using (var cmd = new SqlCommand(@"
+                                DECLARE @previous DECIMAL(18,2)=0;
+                                SELECT TOP 1 @previous=Balance FROM dbo.Bar_Cash_Transactions WITH (UPDLOCK,HOLDLOCK)
+                                WHERE LocationID=@loc ORDER BY CashTransID DESC;
+                                INSERT dbo.Bar_Cash_Transactions
+                                  (LocationID,TransactionDate,TransType,CashIn,CashOut,Balance,
+                                   ReferenceNo,Description,OperatorLoginID)
+                                VALUES (@loc,GETDATE(),'CASH_PURCHASE_VOID',@cashAmt,0,@previous+@cashAmt,
+                                        @invoice,'Void oncharge '+@ref,@actor);", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@loc", locationId);
+                                cmd.Parameters.AddWithValue("@cashAmt", cashOutAmount);
+                                cmd.Parameters.AddWithValue("@invoice", invoice);
+                                cmd.Parameters.AddWithValue("@ref", reference);
+                                cmd.Parameters.AddWithValue("@actor", operatorNic.Trim());
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        using (var cmd = new SqlCommand(@"
+                            UPDATE dbo.Bar_Purchases
+                            SET ApprovalStatus='Voided',
+                                DecisionDate=GETDATE(),
+                                DecisionReason=@reason,
+                                DecisionByNIC=LTRIM(RTRIM(@actor))
+                            WHERE PurchaseID=@id AND ApprovalStatus='Approved';
+                            IF @@ROWCOUNT <> 1 THROW 50008, 'Oncharge already voided or modified', 1;
+                            INSERT dbo.Bar_Purchase_Approval_Audit
+                              (PurchaseID,EventType,ActorNIC,RevisionNumber,Reason,Details)
+                            VALUES (@id,'Voided',@actor,1,@reason,@ref);", conn, tx))
+                        {
+                            cmd.Parameters.AddWithValue("@id", purchaseId);
+                            cmd.Parameters.AddWithValue("@reason", reason.Trim());
+                            cmd.Parameters.AddWithValue("@actor", operatorNic.Trim());
+                            cmd.Parameters.AddWithValue("@ref", reference);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        tx.Commit();
+                        return reference;
                     }
                     catch { tx.Rollback(); throw; }
                 }

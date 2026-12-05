@@ -145,7 +145,7 @@ BEGIN
             LocationID INT NOT NULL FOREIGN KEY REFERENCES dbo.Bar_Locations(LocationID),
             PurchaseDate DATE NOT NULL,
             TotalAmount DECIMAL(18,2) NOT NULL DEFAULT 0.00,
-            PaymentMethod VARCHAR(20) NOT NULL DEFAULT ''Cash'', -- Cash, Credit, Cheque
+            PaymentMethod VARCHAR(100) NOT NULL DEFAULT ''Cash'', -- Cash, Credit, Cheque, or combination
             InvoiceAttachmentPath NVARCHAR(300) NULL,
             ReceivedByNIC VARCHAR(50) NULL,
             OperatorLoginID VARCHAR(50) NOT NULL,
@@ -168,6 +168,23 @@ BEGIN
             SubTotal DECIMAL(18,2) NOT NULL
         );
         PRINT ''Created table: Bar_Purchase_Items'';
+    END;
+
+    -- 7b. Table: Bar_Purchase_Payments (Single, split Cash/Credit/Cheque & multi-cheque breakdown)
+    IF OBJECT_ID(''dbo.Bar_Purchase_Payments'', ''U'') IS NULL
+    BEGIN
+        CREATE TABLE dbo.Bar_Purchase_Payments (
+            PurchasePaymentID INT IDENTITY(1,1) PRIMARY KEY,
+            PurchaseID INT NOT NULL FOREIGN KEY REFERENCES dbo.Bar_Purchases(PurchaseID) ON DELETE CASCADE,
+            PaymentType VARCHAR(20) NOT NULL, -- Cash, Credit, Cheque
+            Amount DECIMAL(18,2) NOT NULL,
+            ChequeNo VARCHAR(100) NULL,
+            BankName NVARCHAR(150) NULL,
+            ChequeDate DATE NULL,
+            CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+        );
+        CREATE NONCLUSTERED INDEX IX_Bar_Purchase_Payments_Purchase ON dbo.Bar_Purchase_Payments(PurchaseID);
+        PRINT ''Created table: Bar_Purchase_Payments'';
     END;
 
     -- 8. Table: Bar_Stock_Ledger (Complete movement audit)
@@ -240,6 +257,7 @@ BEGIN
             CustomerName NVARCHAR(150) NOT NULL,
             PreviousOutstanding DECIMAL(18,2) NOT NULL DEFAULT 0.00,
             CurrentConsumption DECIMAL(18,2) NOT NULL DEFAULT 0.00,
+            MessSubAmount DECIMAL(18,2) NOT NULL DEFAULT 0.00,
             ConsolidatedTotal DECIMAL(18,2) NOT NULL DEFAULT 0.00,
             DirectPaidAmount DECIMAL(18,2) NOT NULL DEFAULT 0.00,
             ConfirmedSalaryDeduction DECIMAL(18,2) NOT NULL DEFAULT 0.00,
@@ -251,6 +269,27 @@ BEGIN
         );
         CREATE NONCLUSTERED INDEX IX_Bar_Monthly_Bills_Cust ON dbo.Bar_Monthly_Bills(CustomerNIC, BillingMonthYear);
         PRINT ''Created table: Bar_Monthly_Bills'';
+    END;
+
+    -- 11b. Table: Bar_Monthly_Mess_Subscriptions
+    IF OBJECT_ID(''dbo.Bar_Monthly_Mess_Subscriptions'', ''U'') IS NULL
+    BEGIN
+        CREATE TABLE dbo.Bar_Monthly_Mess_Subscriptions (
+            MessSubID BIGINT IDENTITY(1,1) PRIMARY KEY,
+            BillingMonthYear VARCHAR(7) NOT NULL,
+            CustomerNIC VARCHAR(50) NOT NULL,
+            CustomerOfficialNo VARCHAR(50) NOT NULL,
+            CustomerName NVARCHAR(150) NOT NULL,
+            RankRate NVARCHAR(50) NULL,
+            Station NVARCHAR(100) NULL,
+            MessSubAmount DECIMAL(18,2) NOT NULL DEFAULT 0.00,
+            SubStatus VARCHAR(20) NOT NULL DEFAULT ''Active'',
+            Remarks NVARCHAR(250) NULL,
+            AppliedByNIC VARCHAR(50) NOT NULL,
+            AppliedDate DATETIME NOT NULL DEFAULT GETDATE(),
+            CONSTRAINT UQ_Bar_Monthly_Mess_Sub UNIQUE(BillingMonthYear, CustomerNIC)
+        );
+        PRINT ''Created table: Bar_Monthly_Mess_Subscriptions'';
     END;
 
     -- 12. Table: Bar_Monthly_Bill_Breakdown (Preserving original location breakdown)

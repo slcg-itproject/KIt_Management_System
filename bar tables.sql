@@ -145,7 +145,7 @@ BEGIN
             LocationID INT NOT NULL FOREIGN KEY REFERENCES dbo.Bar_Locations(LocationID),
             PurchaseDate DATE NOT NULL,
             TotalAmount DECIMAL(18,2) NOT NULL DEFAULT 0.00,
-            PaymentMethod VARCHAR(20) NOT NULL DEFAULT ''Cash'', -- Cash, Credit, Cheque
+            PaymentMethod VARCHAR(100) NOT NULL DEFAULT ''Cash'', -- Cash, Credit, Cheque, or combination
             InvoiceAttachmentPath NVARCHAR(300) NULL,
             ReceivedByNIC VARCHAR(50) NULL,
             OperatorLoginID VARCHAR(50) NOT NULL,
@@ -168,6 +168,23 @@ BEGIN
             SubTotal DECIMAL(18,2) NOT NULL
         );
         PRINT ''Created table: Bar_Purchase_Items'';
+    END;
+
+    -- 7b. Table: Bar_Purchase_Payments (Single, split Cash/Credit/Cheque & multi-cheque breakdown)
+    IF OBJECT_ID(''dbo.Bar_Purchase_Payments'', ''U'') IS NULL
+    BEGIN
+        CREATE TABLE dbo.Bar_Purchase_Payments (
+            PurchasePaymentID INT IDENTITY(1,1) PRIMARY KEY,
+            PurchaseID INT NOT NULL FOREIGN KEY REFERENCES dbo.Bar_Purchases(PurchaseID) ON DELETE CASCADE,
+            PaymentType VARCHAR(20) NOT NULL, -- Cash, Credit, Cheque
+            Amount DECIMAL(18,2) NOT NULL,
+            ChequeNo VARCHAR(100) NULL,
+            BankName NVARCHAR(150) NULL,
+            ChequeDate DATE NULL,
+            CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+        );
+        CREATE NONCLUSTERED INDEX IX_Bar_Purchase_Payments_Purchase ON dbo.Bar_Purchase_Payments(PurchaseID);
+        PRINT ''Created table: Bar_Purchase_Payments'';
     END;
 
     -- 8. Table: Bar_Stock_Ledger (Complete movement audit)

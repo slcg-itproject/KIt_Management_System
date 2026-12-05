@@ -182,6 +182,9 @@
                 <asp:LinkButton ID="btnShowTodaySales" runat="server" CssClass="btn btn-sm btn-outline-secondary mr-2" OnClick="btnShowTodaySales_Click" CausesValidation="false">
                     <i class="fas fa-history mr-1"></i> Today's Sales
                 </asp:LinkButton>
+                <asp:LinkButton ID="btnShowPreviousSales" runat="server" CssClass="btn btn-sm btn-outline-primary mr-2" OnClick="btnShowPreviousSales_Click" CausesValidation="false">
+                    <i class="fas fa-calendar-alt mr-1"></i> Previous Sales
+                </asp:LinkButton>
                 <asp:LinkButton ID="btnShowPrinterSettings" runat="server" CssClass="btn btn-sm btn-outline-secondary" OnClick="btnShowPrinterSettings_Click" CausesValidation="false" ToolTip="Printer &amp; Bill Date Settings">
                     <i class="fas fa-ellipsis-h"></i>
                 </asp:LinkButton>
@@ -241,14 +244,25 @@
                     </asp:Panel>
                 </div>
 
-                <!-- DIRECT CASH WALK-IN INPUT -->
-                <div id="pnlCashCustomer" runat="server" visible="false" class="flex-grow-1 mb-2 mb-xl-0" style="min-width: 280px;">
-                    <div class="row no-gutters">
-                        <div class="col-md-6 pr-md-2 mb-2 mb-md-0">
-                            <asp:TextBox ID="txtCashCustomerName" runat="server" CssClass="form-control" Text="CASH GUEST / WALK-IN" placeholder="Customer / Guest Name" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToProductSearch();return false;}"></asp:TextBox>
+                <!-- DIRECT CASH WALK-IN / MANUAL PERSONAL DETAILS INPUT (VISIBLE WHEN NO EXISTING CUSTOMER IS SELECTED) -->
+                <div id="pnlCashCustomer" runat="server" visible="false" class="w-100 mt-2 pt-2 border-top">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col-md-4 pr-md-2 mb-2 mb-md-0">
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text font-weight-bold text-success"><i class="fas fa-walking mr-1"></i>Walk-In</span>
+                                </div>
+                                <asp:TextBox ID="txtCashCustomerName" runat="server" CssClass="form-control" Text="CASH GUEST / WALK-IN" placeholder="Name" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToProductSearch();return false;}"></asp:TextBox>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <asp:TextBox ID="txtCashRemarks" runat="server" CssClass="form-control" placeholder="Remarks (Optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToProductSearch();return false;}"></asp:TextBox>
+                        <div class="col-md-2 pr-md-2 mb-2 mb-md-0">
+                            <asp:TextBox ID="txtCashOfficialNo" runat="server" CssClass="form-control form-control-sm" MaxLength="50" placeholder="Official No (Optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToProductSearch();return false;}"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3 pr-md-2 mb-2 mb-md-0">
+                            <asp:TextBox ID="txtCashNIC" runat="server" CssClass="form-control form-control-sm" MaxLength="50" placeholder="NIC No (Optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToProductSearch();return false;}"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3">
+                            <asp:TextBox ID="txtCashRemarks" runat="server" CssClass="form-control form-control-sm" placeholder="Remarks (Optional)" onkeydown="if(event.key==='Enter'){event.preventDefault();jumpToProductSearch();return false;}"></asp:TextBox>
                         </div>
                     </div>
                 </div>
@@ -316,10 +330,16 @@
                                         <div class="small text-muted">
                                             Unit: <strong><%# Server.HtmlEncode(Convert.ToString(Eval("SalesUnit"))) %></strong> &bull;
                                             Available: <strong class='<%# Convert.ToDecimal(Eval("AvailableStock")) > 0 ? "text-success" : "text-danger" %>'><%# string.Format("{0:0.##}", Eval("AvailableStock")) %></strong> &bull;
-                                            Rate: <strong class="text-primary">Rs. <%# string.Format("{0:N2}", Eval("SellingPrice")) %></strong>
+                                            Rate: <strong class="text-primary">Rs. <%# string.Format("{0:N2}", Eval("SellingPrice")) %></strong><%# Convert.ToInt32(Eval("ActiveBatchCount")) > 1 ? " <span class='text-muted'>(FIFO)</span>" : "" %>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center flex-shrink-0">
+                                        <asp:LinkButton ID="btnChooseLot" runat="server" CommandName="ChooseLot" CommandArgument='<%# Eval("ItemID") %>'
+                                            Visible='<%# Convert.ToInt32(Eval("ActiveBatchCount")) > 1 %>'
+                                            CssClass='<%# Convert.ToInt32(Eval("DistinctPriceCount")) > 1 ? "btn btn-sm btn-outline-warning font-weight-bold text-nowrap mr-2" : "btn btn-sm btn-outline-info font-weight-bold text-nowrap mr-2" %>'
+                                            CausesValidation="false" ToolTip="Default is FIFO. Click to choose a specific lot or price.">
+                                            <i class="fas fa-layer-group mr-1"></i>Lots (<%# Eval("ActiveBatchCount") %>)
+                                        </asp:LinkButton>
                                         <asp:TextBox ID="txtRowQty" runat="server" Text="1"
                                             Enabled='<%# Convert.ToDecimal(Eval("AvailableStock")) > 0 %>'
                                             CssClass="form-control form-control-sm text-center font-weight-bold text-primary mr-2 pos-row-qty"
@@ -370,13 +390,14 @@
                                         <ItemTemplate>
                                             <div class="font-weight-bold small text-dark"><%# Server.HtmlEncode(Convert.ToString(Eval("ItemName"))) %></div>
                                             <small class="text-muted"><%# Server.HtmlEncode(Convert.ToString(Eval("ServingUnit"))) %> @ Rs. <%# string.Format("{0:N2}", Eval("UnitPrice")) %></small>
+                                            <%# string.IsNullOrEmpty(Convert.ToString(Eval("LotLabel"))) ? "" : "<div><span class='badge " + (Convert.ToInt64(Eval("BatchID")) > 0 ? "badge-warning text-dark" : "badge-light border text-secondary") + "' style='font-size:0.68rem;'>" + Server.HtmlEncode(Convert.ToString(Eval("LotLabel"))) + "</span></div>" %>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Qty" ItemStyle-CssClass="text-center text-nowrap align-middle">
                                         <ItemTemplate>
-                                            <asp:LinkButton ID="btnDecCartQty" runat="server" CommandName="DecQty" CommandArgument='<%# Eval("ItemID") %>' CssClass="btn btn-xs btn-sm btn-outline-secondary py-0 px-1 action-control">-</asp:LinkButton>
+                                            <asp:LinkButton ID="btnDecCartQty" runat="server" CommandName="DecQty" CommandArgument='<%# Container.DataItemIndex %>' CssClass="btn btn-xs btn-sm btn-outline-secondary py-0 px-1 action-control">-</asp:LinkButton>
                                             <span class="font-weight-bold mx-1 small"><%# string.Format("{0:0.##}", Eval("Quantity")) %></span>
-                                            <asp:LinkButton ID="btnIncCartQty" runat="server" CommandName="IncQty" CommandArgument='<%# Eval("ItemID") %>' CssClass="btn btn-xs btn-sm btn-outline-secondary py-0 px-1 action-control">+</asp:LinkButton>
+                                            <asp:LinkButton ID="btnIncCartQty" runat="server" CommandName="IncQty" CommandArgument='<%# Container.DataItemIndex %>' CssClass="btn btn-xs btn-sm btn-outline-secondary py-0 px-1 action-control">+</asp:LinkButton>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                     <asp:BoundField DataField="SubTotal" HeaderText="Total" DataFormatString="{0:N2}" HeaderStyle-CssClass="text-right" ItemStyle-CssClass="text-right font-weight-bold text-primary align-middle small" />
@@ -441,32 +462,37 @@
                         </div>
                     </div>
                     <div class="modal-body p-0 table-responsive" style="max-height: 65vh; overflow-y: auto;">
-                        <asp:GridView ID="gvTodaySales" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-striped table-hover mb-0"
+                        <asp:Label ID="lblTodaySalesModalAlert" runat="server" CssClass="d-block px-3 pt-2"></asp:Label>
+                        <asp:GridView ID="gvTodaySales" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-striped table-hover mb-0" style="font-size: 0.84rem;"
                             DataKeyNames="SaleID" OnRowCommand="gvTodaySales_RowCommand" OnRowDataBound="gvTodaySales_RowDataBound">
                             <Columns>
-                                <asp:BoundField DataField="ReceiptNo" HeaderText="Receipt No" HeaderStyle-CssClass="bg-light font-weight-bold text-primary" />
-                                <asp:BoundField DataField="SaleDate" HeaderText="Bill Date &amp; Time" DataFormatString="{0:yyyy-MM-dd HH:mm}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
-                                <asp:TemplateField HeaderText="Type" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center">
+                                <asp:BoundField DataField="ReceiptNo" HeaderText="Receipt No" HeaderStyle-CssClass="bg-light font-weight-bold text-primary" ItemStyle-CssClass="text-nowrap" />
+                                <asp:BoundField DataField="SaleDate" HeaderText="Bill Date &amp; Time" DataFormatString="{0:yyyy-MM-dd HH:mm}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
+                                <asp:TemplateField HeaderText="Type" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
                                     <ItemTemplate><%# GetCustomerTypeBadge(Eval("CustomerType").ToString()) %></ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:BoundField DataField="CustomerOfficialNo" HeaderText="Official No" HeaderStyle-CssClass="bg-light" />
-                                <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" HeaderStyle-CssClass="bg-light" />
-                                <asp:BoundField DataField="TotalAmount" HeaderText="Amount (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right font-weight-bold" />
-                                <asp:BoundField DataField="OperatorLoginID" HeaderText="Operator" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
-                                <asp:CheckBoxField DataField="IsCancelled" HeaderText="Cancelled" />
+                                <asp:BoundField DataField="CustomerOfficialNo" HeaderText="Official No" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                <asp:BoundField DataField="TotalAmount" HeaderText="Amount (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right font-weight-bold text-nowrap" />
+                                <asp:BoundField DataField="OperatorLoginID" HeaderText="Operator" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" HtmlEncode="true" />
+                                <asp:TemplateField HeaderText="Status" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                    <ItemTemplate><%# Convert.ToBoolean(Eval("IsCancelled")) ? "<span class='badge badge-danger'>Voided</span>" : "<span class='badge badge-success'>Active</span>" %></ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Bill" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
                                     <ItemTemplate>
-                                        <asp:LinkButton ID="btnViewBillSale" runat="server" CommandName="ViewBill" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-secondary btn-sm py-0 mr-1" CausesValidation="false">
+                                        <asp:LinkButton ID="btnViewBillSale" runat="server" CommandName="ViewBill" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-secondary btn-sm py-0 px-2 mr-1" CausesValidation="false">
                                             <i class="fas fa-receipt mr-1"></i>View
                                         </asp:LinkButton>
-                                        <asp:LinkButton ID="btnReprintSale" runat="server" CommandName="ReprintSale" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-primary btn-sm py-0">
+                                        <asp:LinkButton ID="btnReprintSale" runat="server" CommandName="ReprintSale" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-primary btn-sm py-0 px-2" CausesValidation="false">
                                             <i class="fas fa-print mr-1"></i>Print
                                         </asp:LinkButton>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:TemplateField HeaderText="Reverse" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center">
+                                <asp:TemplateField HeaderText="Void" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
                                     <ItemTemplate>
-                                        <asp:LinkButton ID="btnCancelSale" runat="server" CommandName="CancelSale" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-danger btn-sm py-0" Text="Cancel" />
+                                        <asp:LinkButton ID="btnCancelSale" runat="server" CommandName="VoidSale" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-danger btn-sm py-0 px-2 font-weight-bold" CausesValidation="false">
+                                            <i class="fas fa-ban mr-1"></i>Void
+                                        </asp:LinkButton>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                             </Columns>
@@ -475,13 +501,173 @@
                             </EmptyDataTemplate>
                         </asp:GridView>
                     </div>
-                    <div class="modal-footer bg-light d-flex flex-wrap justify-content-between align-items-center py-2">
-                        <div class="flex-grow-1 mr-3">
-                            <asp:TextBox ID="txtCancelReason" runat="server" CssClass="form-control form-control-sm" MaxLength="300" placeholder="Enter reason before clicking Cancel on a receipt above..." />
-                        </div>
+                    <div class="modal-footer bg-light d-flex justify-content-end align-items-center py-2">
                         <asp:Button ID="btnCloseTodaySales" runat="server" Text="Close" CssClass="btn btn-secondary btn-sm" OnClick="btnCloseTodaySales_Click" CausesValidation="false" />
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PREVIOUS SALES HISTORY & SEARCH -->
+    <div id="pnlPreviousSalesModal" runat="server" visible="false" class="no-print pos-clean-wrap">
+        <div class="modal-backdrop fade show" style="background-color: rgba(0,0,0,0.5);"></div>
+        <div class="modal d-block" tabindex="-1" style="overflow-y: auto;">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content shadow border-0">
+                    <div class="modal-header bg-primary text-white py-2">
+                        <h6 class="modal-title font-weight-bold mb-0"><i class="fas fa-calendar-alt mr-2"></i>Previous Sales History at this Station</h6>
+                        <asp:LinkButton ID="btnClosePreviousSalesX" runat="server" CssClass="close text-white" OnClick="btnClosePreviousSales_Click" CausesValidation="false" aria-label="Close"><span aria-hidden="true">&times;</span></asp:LinkButton>
+                    </div>
+                    <div class="modal-body p-0">
+                        <asp:Panel ID="pnlPreviousSalesFilter" runat="server" DefaultButton="btnSearchPreviousSales" CssClass="bg-light border-bottom p-3">
+                            <asp:Label ID="lblPrevSalesModalAlert" runat="server" CssClass="d-block"></asp:Label>
+                            <div class="row no-gutters align-items-end">
+                                <div class="col-md-2 pr-md-2 mb-2 mb-md-0">
+                                    <label class="pos-kpi-label mb-1" for="<%= txtPrevFromDate.ClientID %>">From Date</label>
+                                    <asp:TextBox ID="txtPrevFromDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-2 pr-md-2 mb-2 mb-md-0">
+                                    <label class="pos-kpi-label mb-1" for="<%= txtPrevToDate.ClientID %>">To Date</label>
+                                    <asp:TextBox ID="txtPrevToDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-5 pr-md-2 mb-2 mb-md-0">
+                                    <label class="pos-kpi-label mb-1" for="<%= txtPrevPersonSearch.ClientID %>">Person (Optional: Official No, Name, or NIC)</label>
+                                    <div class="input-group input-group-sm">
+                                        <asp:TextBox ID="txtPrevPersonSearch" runat="server" CssClass="form-control" placeholder="Leave blank for all, or type Official No / Name / NIC..." />
+                                        <div class="input-group-append">
+                                            <asp:LinkButton ID="btnFindPrevPerson" runat="server" CssClass="btn btn-outline-primary font-weight-bold" OnClick="btnFindPrevPerson_Click" CausesValidation="false" ToolTip="Lookup & select matching person">
+                                                <i class="fas fa-user-check mr-1"></i>Select
+                                            </asp:LinkButton>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 d-flex">
+                                    <asp:LinkButton ID="btnSearchPreviousSales" runat="server" CssClass="btn btn-primary btn-sm font-weight-bold flex-grow-1 mr-1" OnClick="btnSearchPreviousSales_Click" CausesValidation="false">
+                                        <i class="fas fa-search mr-1"></i>Search
+                                    </asp:LinkButton>
+                                    <asp:LinkButton ID="btnResetPreviousSales" runat="server" CssClass="btn btn-outline-secondary btn-sm" OnClick="btnResetPreviousSales_Click" CausesValidation="false" ToolTip="Clear filters & show latest">
+                                        Reset
+                                    </asp:LinkButton>
+                                </div>
+                            </div>
+
+                            <div id="divPrevPersonSelectRow" runat="server" visible="false" class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center">
+                                <span class="small font-weight-bold text-secondary mr-2">Select Person:</span>
+                                <asp:DropDownList ID="ddlPrevPersonResults" runat="server" CssClass="form-control form-control-sm mr-2" style="max-width: 420px;" AutoPostBack="true" OnSelectedIndexChanged="ddlPrevPersonResults_SelectedIndexChanged" />
+                                <asp:LinkButton ID="btnClearPrevPerson" runat="server" CssClass="btn btn-sm btn-link text-danger py-0" OnClick="btnClearPrevPerson_Click" CausesValidation="false">
+                                    <i class="fas fa-times mr-1"></i>Clear Person
+                                </asp:LinkButton>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 small text-muted">
+                                <span><asp:Label ID="lblPrevSalesSummary" runat="server" Text="Showing latest transactions"></asp:Label></span>
+                                <strong>Active Total: <span class="text-primary">Rs. <asp:Label ID="lblPrevSalesTotal" runat="server" Text="0.00"></asp:Label></span></strong>
+                            </div>
+                        </asp:Panel>
+
+                        <div class="table-responsive" style="max-height: 55vh; overflow-y: auto;">
+                            <asp:GridView ID="gvPreviousSales" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-striped table-hover mb-0" style="font-size: 0.84rem;"
+                                DataKeyNames="SaleID" OnRowCommand="gvPreviousSales_RowCommand" OnRowDataBound="gvTodaySales_RowDataBound">
+                                <Columns>
+                                    <asp:BoundField DataField="ReceiptNo" HeaderText="Receipt No" HeaderStyle-CssClass="bg-light font-weight-bold text-primary" ItemStyle-CssClass="text-nowrap" />
+                                    <asp:BoundField DataField="SaleDate" HeaderText="Bill Date &amp; Time" DataFormatString="{0:yyyy-MM-dd HH:mm}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
+                                    <asp:TemplateField HeaderText="Type" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                        <ItemTemplate><%# GetCustomerTypeBadge(Eval("CustomerType").ToString()) %></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="CustomerOfficialNo" HeaderText="Official No" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                    <asp:BoundField DataField="CustomerName" HeaderText="Customer Name" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                    <asp:BoundField DataField="TotalAmount" HeaderText="Amount (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right font-weight-bold text-nowrap" />
+                                    <asp:BoundField DataField="OperatorLoginID" HeaderText="Operator" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" HtmlEncode="true" />
+                                    <asp:TemplateField HeaderText="Status" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                        <ItemTemplate><%# Convert.ToBoolean(Eval("IsCancelled")) ? "<span class='badge badge-danger'>Voided</span>" : "<span class='badge badge-success'>Active</span>" %></ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Bill" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                        <ItemTemplate>
+                                            <asp:LinkButton ID="btnPrevViewBillSale" runat="server" CommandName="ViewBill" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-secondary btn-sm py-0 px-2 mr-1" CausesValidation="false">
+                                                <i class="fas fa-receipt mr-1"></i>View
+                                            </asp:LinkButton>
+                                            <asp:LinkButton ID="btnPrevReprintSale" runat="server" CommandName="ReprintSale" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-primary btn-sm py-0 px-2" CausesValidation="false">
+                                                <i class="fas fa-print mr-1"></i>Print
+                                            </asp:LinkButton>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Void" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                        <ItemTemplate>
+                                            <asp:LinkButton ID="btnPrevCancelSale" runat="server" CommandName="VoidSale" CommandArgument='<%# Eval("SaleID") %>' CssClass="btn btn-outline-danger btn-sm py-0 px-2 font-weight-bold" CausesValidation="false">
+                                                <i class="fas fa-ban mr-1"></i>Void
+                                            </asp:LinkButton>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                </Columns>
+                                <EmptyDataTemplate>
+                                    <div class="text-center py-4 text-muted">No sales transactions found matching your criteria.</div>
+                                </EmptyDataTemplate>
+                            </asp:GridView>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light d-flex justify-content-end align-items-center py-2">
+                        <asp:Button ID="btnClosePreviousSales" runat="server" Text="Close" CssClass="btn btn-secondary btn-sm" OnClick="btnClosePreviousSales_Click" CausesValidation="false" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VOID TRANSACTION PASSWORD VERIFICATION -->
+    <div id="pnlVoidConfirmModal" runat="server" visible="false" class="no-print pos-clean-wrap">
+        <asp:HiddenField ID="hfVoidSaleId" runat="server" Value="0" />
+        <asp:HiddenField ID="hfVoidSourceModal" runat="server" Value="Today" />
+        <div class="modal-backdrop fade show" style="background-color: rgba(0,0,0,0.65); z-index: 1060;"></div>
+        <div class="modal d-block" tabindex="-1" style="overflow-y: auto; z-index: 1065;">
+            <div class="modal-dialog modal-dialog-centered">
+                <asp:Panel ID="pnlVoidConfirmForm" runat="server" DefaultButton="btnConfirmVoidSale" CssClass="modal-content shadow border-danger">
+                    <div class="modal-header bg-danger text-white py-2">
+                        <h6 class="modal-title font-weight-bold mb-0"><i class="fas fa-ban mr-2"></i>Void Transaction &mdash; Verify Password</h6>
+                        <asp:LinkButton ID="btnCloseVoidModalX" runat="server" CssClass="close text-white" OnClick="btnCloseVoidModal_Click" CausesValidation="false" aria-label="Close"><span aria-hidden="true">&times;</span></asp:LinkButton>
+                    </div>
+                    <div class="modal-body p-3">
+                        <asp:Label ID="lblVoidModalAlert" runat="server" CssClass="d-block"></asp:Label>
+
+                        <div class="bg-light border rounded p-2 mb-3 small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Receipt No:</span>
+                                <strong class="text-primary"><asp:Label ID="lblVoidReceiptNo" runat="server"></asp:Label></strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Bill Date:</span>
+                                <strong><asp:Label ID="lblVoidBillDate" runat="server"></asp:Label></strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Customer:</span>
+                                <strong><asp:Label ID="lblVoidCustomer" runat="server"></asp:Label></strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Total Amount:</span>
+                                <strong class="text-danger">Rs. <asp:Label ID="lblVoidAmount" runat="server"></asp:Label></strong>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="pos-kpi-label mb-1" for="<%= txtVoidReason.ClientID %>">Void Reason <span class="text-danger">*</span></label>
+                            <asp:TextBox ID="txtVoidReason" runat="server" CssClass="form-control form-control-sm" MaxLength="300" placeholder="e.g. Wrong item / duplicate bill / customer cancelled" />
+                        </div>
+
+                        <div class="mb-1">
+                            <label class="pos-kpi-label mb-1" for="<%= txtVoidPassword.ClientID %>">
+                                Logged-in User Password <span class="text-danger">*</span>
+                                <span class="text-muted font-weight-normal text-lowercase ml-1">(<asp:Label ID="lblVoidUserLogin" runat="server"></asp:Label>)</span>
+                            </label>
+                            <asp:TextBox ID="txtVoidPassword" runat="server" TextMode="Password" CssClass="form-control form-control-sm" placeholder="Enter your account password to confirm void" autocomplete="current-password" />
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light py-2">
+                        <asp:LinkButton ID="btnConfirmVoidSale" runat="server" CssClass="btn btn-danger btn-sm font-weight-bold" OnClick="btnConfirmVoidSale_Click" CausesValidation="false">
+                            <i class="fas fa-ban mr-1"></i>Confirm Void Transaction
+                        </asp:LinkButton>
+                        <asp:Button ID="btnCloseVoidModal" runat="server" Text="Cancel" CssClass="btn btn-secondary btn-sm" OnClick="btnCloseVoidModal_Click" CausesValidation="false" />
+                    </div>
+                </asp:Panel>
             </div>
         </div>
     </div>
@@ -516,6 +702,86 @@
                     </div>
                     <div class="modal-footer bg-light py-2">
                         <asp:Button ID="btnClosePosSettings" runat="server" Text="Done" CssClass="btn btn-primary btn-sm" OnClick="btnClosePosSettings_Click" CausesValidation="false" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SELECT SPECIFIC STOCK LOT / FIFO -->
+    <div id="pnlSelectLotModal" runat="server" visible="false" class="no-print pos-clean-wrap">
+        <asp:HiddenField ID="hfLotModalItemId" runat="server" Value="0" />
+        <div class="modal-backdrop fade show" style="background-color: rgba(0,0,0,0.5);"></div>
+        <div class="modal d-block" tabindex="-1" style="overflow-y: auto;">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content shadow border-primary">
+                    <div class="modal-header bg-primary text-white py-2">
+                        <h6 class="modal-title font-weight-bold mb-0">
+                            <i class="fas fa-layer-group mr-2"></i>Select Stock Lot &mdash; <asp:Label ID="lblLotModalItemName" runat="server"></asp:Label>
+                        </h6>
+                        <asp:LinkButton ID="btnCloseSelectLotModalX" runat="server" CssClass="close text-white" OnClick="btnCloseSelectLotModal_Click" CausesValidation="false" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </asp:LinkButton>
+                    </div>
+                    <div class="modal-body p-3" style="max-height: 75vh; overflow-y: auto;">
+                        <asp:Label ID="lblLotModalNotice" runat="server" CssClass="d-block"></asp:Label>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center bg-light border rounded p-2 mb-3">
+                            <div class="d-flex align-items-center mb-1 mb-sm-0">
+                                <label class="small font-weight-bold text-secondary mb-0 mr-2" for="<%= txtLotModalQty.ClientID %>">Quantity (<asp:Label ID="lblLotModalServingUnit" runat="server"></asp:Label>):</label>
+                                <asp:TextBox ID="txtLotModalQty" runat="server" Text="1" CssClass="form-control form-control-sm text-center font-weight-bold text-primary" style="width: 85px;" />
+                            </div>
+                            <asp:LinkButton ID="btnAddAutoFifoFromModal" runat="server" CssClass="btn btn-sm btn-primary font-weight-bold" OnClick="btnAddAutoFifoFromModal_Click" CausesValidation="false">
+                                <i class="fas fa-sort-amount-down mr-1"></i>Sell by Auto FIFO
+                            </asp:LinkButton>
+                        </div>
+
+                        <div class="small text-muted mb-2">
+                            Active lots are ordered oldest first (<strong>FIFO</strong>). Click <strong>Sell from Lot</strong> on any row to use that lot's price instead of FIFO.
+                        </div>
+
+                        <div class="table-responsive border rounded">
+                            <asp:GridView ID="gvItemLots" runat="server" AutoGenerateColumns="false" DataKeyNames="BatchID"
+                                CssClass="table table-sm table-striped table-hover mb-0" OnRowCommand="gvItemLots_RowCommand">
+                                <Columns>
+                                    <asp:TemplateField HeaderText="Lot / Oncharge Ref" HeaderStyle-CssClass="bg-light font-weight-bold">
+                                        <ItemTemplate>
+                                            <div class="font-weight-bold text-dark">
+                                                Lot #<%# Eval("BatchID") %>
+                                                <%# Container.DataItemIndex == 0 ? "<span class='badge badge-success ml-1'>FIFO 1st</span>" : "" %>
+                                            </div>
+                                            <small class="text-muted"><%# Server.HtmlEncode(Convert.ToString(Eval("SourceReference"))) %></small>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="ReceivedDate" HeaderText="Received" DataFormatString="{0:yyyy-MM-dd HH:mm}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap small align-middle" />
+                                    <asp:TemplateField HeaderText="Available" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap align-middle">
+                                        <ItemTemplate>
+                                            <strong class='<%# Convert.ToDecimal(Eval("AvailableForCart")) > 0 ? "text-success" : "text-danger" %>'>
+                                                <%# string.Format("{0:0.##}", Eval("AvailableForCart")) %>
+                                            </strong>
+                                            <%# Convert.ToDecimal(Eval("InCartQty")) > 0 ? "<div class='small text-muted'>In cart: " + string.Format("{0:0.##}", Eval("InCartQty")) + "</div>" : "" %>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="SellingPricePerSalesUnit" HeaderText="Selling Price (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right font-weight-bold text-primary text-nowrap align-middle" />
+                                    <asp:TemplateField HeaderText="Action" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap align-middle">
+                                        <ItemTemplate>
+                                            <asp:LinkButton ID="btnPickThisLot" runat="server" CommandName="SelectLot" CommandArgument='<%# Eval("BatchID") %>'
+                                                Enabled='<%# Convert.ToDecimal(Eval("AvailableForCart")) > 0 %>'
+                                                CssClass='<%# Convert.ToDecimal(Eval("AvailableForCart")) > 0 ? "btn btn-sm btn-success font-weight-bold py-1 px-2" : "btn btn-sm btn-outline-secondary disabled py-1 px-2" %>'
+                                                CausesValidation="false">
+                                                <i class="fas fa-check mr-1"></i>Sell from Lot
+                                            </asp:LinkButton>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                </Columns>
+                                <EmptyDataTemplate>
+                                    <div class="text-center py-3 text-muted">No active stock lots available for this item.</div>
+                                </EmptyDataTemplate>
+                            </asp:GridView>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light py-2">
+                        <asp:Button ID="btnCloseSelectLotModal" runat="server" Text="Cancel" CssClass="btn btn-secondary btn-sm" OnClick="btnCloseSelectLotModal_Click" CausesValidation="false" />
                     </div>
                 </div>
             </div>
@@ -910,6 +1176,42 @@
 
         document.addEventListener('keydown', function (e) {
             if (!e) return;
+            var voidModal = document.getElementById('<%= pnlVoidConfirmModal.ClientID %>');
+            if (voidModal) {
+                if (e.key === 'Escape') {
+                    var voidCloseBtn = document.getElementById('<%= btnCloseVoidModal.ClientID %>');
+                    if (voidCloseBtn) {
+                        e.preventDefault();
+                        voidCloseBtn.click();
+                    }
+                }
+                return;
+            }
+
+            var prevModal = document.getElementById('<%= pnlPreviousSalesModal.ClientID %>');
+            if (prevModal) {
+                if (e.key === 'Escape') {
+                    var prevCloseBtn = document.getElementById('<%= btnClosePreviousSales.ClientID %>');
+                    if (prevCloseBtn) {
+                        e.preventDefault();
+                        prevCloseBtn.click();
+                    }
+                }
+                return;
+            }
+
+            var lotModal = document.getElementById('<%= pnlSelectLotModal.ClientID %>');
+            if (lotModal) {
+                if (e.key === 'Escape') {
+                    var lotCloseBtn = document.getElementById('<%= btnCloseSelectLotModal.ClientID %>');
+                    if (lotCloseBtn) {
+                        e.preventDefault();
+                        lotCloseBtn.click();
+                    }
+                }
+                return;
+            }
+
             var modal = document.getElementById('<%= pnlPosBillModal.ClientID %>');
             if (!modal) return;
 

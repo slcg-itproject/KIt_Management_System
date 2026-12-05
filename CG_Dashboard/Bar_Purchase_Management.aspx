@@ -119,17 +119,101 @@
                             <div class="row">
                                 <div class="col-md-8 mb-3">
                                     <label class="bar-field-label" for="<%= ddlSupplier.ClientID %>">Supplier <span class="text-danger">*</span></label>
-                                    <asp:DropDownList ID="ddlSupplier" runat="server" CssClass="form-control"></asp:DropDownList>
+                                    <div class="input-group">
+                                        <asp:DropDownList ID="ddlSupplier" runat="server" CssClass="form-control"></asp:DropDownList>
+                                        <div class="input-group-append">
+                                            <asp:LinkButton ID="btnOpenManageSuppliers" runat="server" CssClass="btn btn-outline-primary font-weight-bold d-inline-flex align-items-center" style="height: 40px;" OnClick="btnOpenManageSuppliers_Click" CausesValidation="false" ToolTip="Add, Edit, or Delete Suppliers">
+                                                <i class="fas fa-cog mr-1"></i> Manage
+                                            </asp:LinkButton>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label class="bar-field-label" for="<%= ddlPaymentMethod.ClientID %>">Payment</label>
-                                    <asp:DropDownList ID="ddlPaymentMethod" runat="server" CssClass="form-control">
+                                    <asp:DropDownList ID="ddlPaymentMethod" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlPaymentMethod_SelectedIndexChanged">
                                         <asp:ListItem Value="Cash">Cash</asp:ListItem>
                                         <asp:ListItem Value="Credit">Credit</asp:ListItem>
                                         <asp:ListItem Value="Cheque">Cheque</asp:ListItem>
+                                        <asp:ListItem Value="Mixed">Combination (Cash/Cheque/Credit)</asp:ListItem>
                                     </asp:DropDownList>
                                 </div>
                             </div>
+
+                            <asp:Panel ID="pnlPaymentDetails" runat="server" Visible="false" CssClass="bg-white border border-info rounded p-2 mb-3">
+                                <asp:HiddenField ID="hfAddedChequesTotal" runat="server" Value="0" />
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
+                                    <strong class="small text-primary">
+                                        <i class="fas fa-money-check-alt mr-1"></i>
+                                        <asp:Label ID="lblPaymentSectionTitle" runat="server" Text="Cheque Details"></asp:Label>
+                                    </strong>
+                                    <span id="spnPaymentBalanceBadge" class="badge badge-info"></span>
+                                </div>
+
+                                <div id="divSplitAmountsRow" runat="server" visible="false" class="row mt-2">
+                                    <div class="col-sm-4 mb-2">
+                                        <label class="small font-weight-bold text-secondary mb-1" for="<%= txtPayCashAmount.ClientID %>">Cash (Rs.)</label>
+                                        <asp:TextBox ID="txtPayCashAmount" runat="server" CssClass="form-control form-control-sm text-right font-weight-bold" style="height: 32px;" TextMode="Number" step="0.01" min="0" placeholder="0.00" oninput="updatePaymentSplitSummary();" onkeyup="updatePaymentSplitSummary();" onchange="updatePaymentSplitSummary();"></asp:TextBox>
+                                    </div>
+                                    <div class="col-sm-4 mb-2">
+                                        <label class="small font-weight-bold text-secondary mb-1" for="<%= txtPayCreditAmount.ClientID %>">Credit (Rs.)</label>
+                                        <asp:TextBox ID="txtPayCreditAmount" runat="server" CssClass="form-control form-control-sm text-right font-weight-bold" style="height: 32px;" TextMode="Number" step="0.01" min="0" placeholder="0.00" oninput="updatePaymentSplitSummary();" onkeyup="updatePaymentSplitSummary();" onchange="updatePaymentSplitSummary();"></asp:TextBox>
+                                    </div>
+                                    <div class="col-sm-4 mb-2">
+                                        <label class="small font-weight-bold text-secondary mb-1">Cheques (Rs.)</label>
+                                        <div class="form-control form-control-sm bg-light text-right font-weight-bold text-primary d-flex align-items-center justify-content-end" style="height: 32px;">
+                                            <asp:Label ID="lblSplitChequeTotal" runat="server" Text="0.00"></asp:Label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="divChequeEntrySection" runat="server" class="mt-2 pt-2 border-top">
+                                    <div class="row">
+                                        <div class="col-sm-6 mb-2">
+                                            <label class="small font-weight-bold text-secondary mb-1" for="<%= txtChequeNo.ClientID %>">Cheque No</label>
+                                            <asp:TextBox ID="txtChequeNo" runat="server" CssClass="form-control form-control-sm" style="height: 32px;" MaxLength="100" placeholder="e.g. 458912"></asp:TextBox>
+                                        </div>
+                                        <div class="col-sm-6 mb-2">
+                                            <label class="small font-weight-bold text-secondary mb-1" for="<%= txtChequeBank.ClientID %>">Bank</label>
+                                            <asp:TextBox ID="txtChequeBank" runat="server" CssClass="form-control form-control-sm" style="height: 32px;" MaxLength="150" placeholder="e.g. Bank of Ceylon"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-end">
+                                        <div class="col-sm-5 mb-2">
+                                            <label class="small font-weight-bold text-secondary mb-1" for="<%= txtChequeDate.ClientID %>">Cheque Date</label>
+                                            <asp:TextBox ID="txtChequeDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" style="height: 32px;"></asp:TextBox>
+                                        </div>
+                                        <div class="col-sm-4 mb-2">
+                                            <label class="small font-weight-bold text-secondary mb-1" for="<%= txtChequeAmount.ClientID %>">Cheque Amt</label>
+                                            <asp:TextBox ID="txtChequeAmount" runat="server" CssClass="form-control form-control-sm text-right font-weight-bold" style="height: 32px;" TextMode="Number" step="0.01" min="0.01" placeholder="Auto" oninput="updatePaymentSplitSummary();" onkeyup="updatePaymentSplitSummary();" onchange="updatePaymentSplitSummary();"></asp:TextBox>
+                                        </div>
+                                        <div class="col-sm-3 mb-2">
+                                            <asp:LinkButton ID="btnAddCheque" runat="server" CssClass="btn btn-outline-primary btn-sm btn-block w-100 font-weight-bold" style="height: 32px; display: inline-flex; align-items: center; justify-content: center;" OnClick="btnAddCheque_Click" CausesValidation="false" ToolTip="Add cheque (use for multiple cheques)">
+                                                <i class="fas fa-plus mr-1"></i>Add
+                                            </asp:LinkButton>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted d-block mb-1" style="font-size: 0.74rem;">
+                                        For multiple cheques, enter each cheque and click <strong>+ Add</strong>. Leave Amount blank for a single full-balance cheque.
+                                    </small>
+
+                                    <asp:GridView ID="gvPurchaseCheques" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered mb-0 mt-1 bg-white"
+                                        OnRowCommand="gvPurchaseCheques_RowCommand" Visible="false">
+                                        <Columns>
+                                            <asp:BoundField DataField="ChequeNo" HeaderText="Cheque No" HeaderStyle-CssClass="bg-light small" ItemStyle-CssClass="small font-weight-bold" HtmlEncode="true" />
+                                            <asp:BoundField DataField="BankName" HeaderText="Bank" HeaderStyle-CssClass="bg-light small" ItemStyle-CssClass="small" HtmlEncode="true" />
+                                            <asp:BoundField DataField="ChequeDate" HeaderText="Date" DataFormatString="{0:yyyy-MM-dd}" HeaderStyle-CssClass="bg-light small text-center" ItemStyle-CssClass="small text-center text-nowrap" />
+                                            <asp:BoundField DataField="Amount" HeaderText="Amount" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light small text-right" ItemStyle-CssClass="small text-right font-weight-bold text-primary text-nowrap" />
+                                            <asp:TemplateField HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center">
+                                                <ItemTemplate>
+                                                    <asp:LinkButton ID="btnRemoveCheque" runat="server" CommandName="RemoveCheque" CommandArgument='<%# Container.DataItemIndex %>' CssClass="text-danger small" CausesValidation="false" ToolTip="Remove cheque">
+                                                        <i class="fas fa-times"></i>
+                                                    </asp:LinkButton>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                        </Columns>
+                                    </asp:GridView>
+                                </div>
+                            </asp:Panel>
 
                             <div class="mb-0">
                                 <label class="bar-field-label" for="<%= txtInvoiceRemarks.ClientID %>">Remarks / Note</label>
@@ -172,7 +256,7 @@
                                         <div class="input-group-prepend"><span class="input-group-text">Rs.</span></div>
                                         <asp:TextBox ID="txtBatchSellingPrice" runat="server" CssClass="form-control text-right font-weight-bold" TextMode="Number" step="0.01" min="0.01" placeholder="0.00"></asp:TextBox>
                                     </div>
-                                    <small id="lblMarkupNote" class="text-muted d-block mt-1">Auto-calculated: Purchase Price + 5% (editable)</small>
+                                    <small id="lblMarkupNote" class="text-muted d-block mt-1">Auto-calculated: Purchase Price &times; 105/100 (editable)</small>
                                 </div>
                                 <div class="col-md-5 mb-3" style="padding-top: 1.65rem;">
                                     <asp:LinkButton ID="btnAddInvoiceItem" runat="server" CssClass="btn btn-success btn-block w-100 font-weight-bold" style="height: 40px; display: inline-flex; align-items: center; justify-content: center;" OnClick="btnAddInvoiceItem_Click">
@@ -259,17 +343,61 @@
                                 </asp:LinkButton>
                             </div>
                             <div class="modal-body p-0" style="max-height: 75vh; overflow-y: auto;">
+                                <asp:Panel ID="pnlOnchargeHistoryFilter" runat="server" DefaultButton="btnSearchOnchargeHistory" CssClass="bg-light border-bottom p-3">
+                                    <asp:Label ID="lblOnchargeHistoryAlert" runat="server" CssClass="d-block"></asp:Label>
+                                    <div class="row no-gutters align-items-end">
+                                        <div class="col-md-2 pr-md-2 mb-2 mb-md-0">
+                                            <label class="small font-weight-bold text-secondary mb-1" for="<%= ddlHistoryDateMode.ClientID %>">Date Filter</label>
+                                            <asp:DropDownList ID="ddlHistoryDateMode" runat="server" CssClass="form-control form-control-sm" onchange="toggleOnchargeHistoryDateInputs();">
+                                                <asp:ListItem Value="All" Selected="True">All (Latest)</asp:ListItem>
+                                                <asp:ListItem Value="SingleDate">Single Date</asp:ListItem>
+                                                <asp:ListItem Value="DateRange">Date Range</asp:ListItem>
+                                            </asp:DropDownList>
+                                        </div>
+                                        <div id="divHistoryFromDateWrap" class="col-md-2 pr-md-2 mb-2 mb-md-0" style="display: none;">
+                                            <label id="lblHistoryFromDate" class="small font-weight-bold text-secondary mb-1" for="<%= txtHistoryFromDate.ClientID %>">Date</label>
+                                            <asp:TextBox ID="txtHistoryFromDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" />
+                                        </div>
+                                        <div id="divHistoryToDateWrap" class="col-md-2 pr-md-2 mb-2 mb-md-0" style="display: none;">
+                                            <label class="small font-weight-bold text-secondary mb-1" for="<%= txtHistoryToDate.ClientID %>">To Date</label>
+                                            <asp:TextBox ID="txtHistoryToDate" runat="server" TextMode="Date" CssClass="form-control form-control-sm" />
+                                        </div>
+                                        <div class="col-md-3 pr-md-2 mb-2 mb-md-0">
+                                            <label class="small font-weight-bold text-secondary mb-1" for="<%= txtHistorySearch.ClientID %>">Invoice / Ref / Supplier</label>
+                                            <asp:TextBox ID="txtHistorySearch" runat="server" CssClass="form-control form-control-sm" placeholder="Optional keyword..." />
+                                        </div>
+                                        <div class="col-md-3 d-flex">
+                                            <asp:LinkButton ID="btnSearchOnchargeHistory" runat="server" CssClass="btn btn-primary btn-sm font-weight-bold flex-grow-1 mr-1" OnClick="btnSearchOnchargeHistory_Click" CausesValidation="false">
+                                                <i class="fas fa-search mr-1"></i> Search
+                                            </asp:LinkButton>
+                                            <asp:LinkButton ID="btnResetOnchargeHistory" runat="server" CssClass="btn btn-outline-secondary btn-sm" OnClick="btnResetOnchargeHistory_Click" CausesValidation="false">
+                                                Reset
+                                            </asp:LinkButton>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 small text-muted">
+                                        <span><asp:Label ID="lblHistorySummary" runat="server" Text="Showing latest oncharge history"></asp:Label></span>
+                                        <strong>Active Total: <span class="text-primary">Rs. <asp:Label ID="lblHistoryTotal" runat="server" Text="0.00"></asp:Label></span></strong>
+                                    </div>
+                                </asp:Panel>
                                 <div class="table-responsive">
                                     <asp:GridView ID="gvRecentPurchases" runat="server" AutoGenerateColumns="false" DataKeyNames="PurchaseID"
-                                        CssClass="table table-sm table-striped table-hover mb-0" OnRowCommand="gvRecentPurchases_RowCommand">
+                                        CssClass="table table-sm table-striped table-hover mb-0" style="font-size: 0.85rem;" OnRowCommand="gvRecentPurchases_RowCommand" OnRowDataBound="gvRecentPurchases_RowDataBound">
                                         <Columns>
                                             <asp:BoundField DataField="InvoiceNumber" HeaderText="Invoice No" HeaderStyle-CssClass="bg-light font-weight-bold text-primary" HtmlEncode="true" />
-                                            <asp:BoundField DataField="PurchaseReference" HeaderText="Reference" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                            <asp:BoundField DataField="PurchaseReference" HeaderText="Reference" HeaderStyle-CssClass="bg-light" ItemStyle-CssClass="text-nowrap" HtmlEncode="true" />
                                             <asp:BoundField DataField="PurchaseDate" HeaderText="Date" DataFormatString="{0:yyyy-MM-dd}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
                                             <asp:BoundField DataField="SupplierName" HeaderText="Supplier" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
                                             <asp:BoundField DataField="PaymentMethod" HeaderText="Payment" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" HtmlEncode="true" />
                                             <asp:BoundField DataField="TotalAmount" HeaderText="Total (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right font-weight-bold text-nowrap" />
                                             <asp:BoundField DataField="OperatorLoginID" HeaderText="Received By" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" HtmlEncode="true" />
+                                            <asp:TemplateField HeaderText="Status" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                                <ItemTemplate>
+                                                    <span class='badge <%# GetPurchaseStatusBadgeCss(Convert.ToString(Eval("ApprovalStatus"))) %>'>
+                                                        <%# Server.HtmlEncode(GetPurchaseStatusLabel(Convert.ToString(Eval("ApprovalStatus")))) %>
+                                                    </span>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
                                                 <ItemTemplate>
                                                     <asp:LinkButton ID="btnViewPurchaseItems" runat="server" CommandName="ViewItems" CommandArgument='<%# Eval("PurchaseID") %>'
@@ -277,8 +405,12 @@
                                                         <i class="fas fa-list mr-1"></i> Details
                                                     </asp:LinkButton>
                                                     <asp:LinkButton ID="btnOpenVoucherFromHistory" runat="server" CommandName="OpenVoucher" CommandArgument='<%# Eval("PurchaseID") %>'
-                                                        CssClass="btn btn-xs btn-outline-success py-0 px-2 font-weight-bold" CausesValidation="false">
+                                                        CssClass="btn btn-xs btn-outline-success py-0 px-2 font-weight-bold mr-1" CausesValidation="false">
                                                         <i class="fas fa-print mr-1"></i> Print
+                                                    </asp:LinkButton>
+                                                    <asp:LinkButton ID="btnVoidPurchaseFromHistory" runat="server" CommandName="VoidPurchase" CommandArgument='<%# Eval("PurchaseID") %>'
+                                                        CssClass="btn btn-xs btn-outline-danger py-0 px-2 font-weight-bold" CausesValidation="false">
+                                                        <i class="fas fa-ban mr-1"></i> Void
                                                     </asp:LinkButton>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
@@ -295,6 +427,10 @@
                                             <i class="fas fa-boxes mr-1"></i>
                                             <asp:Label ID="lblSelectedPurchaseHeader" runat="server"></asp:Label>
                                         </strong>
+                                    </div>
+                                    <div id="divSelectedPurchasePayments" runat="server" visible="false" class="small text-secondary mb-2 p-2 bg-white border rounded">
+                                        <strong class="text-dark mr-1"><i class="fas fa-money-check-alt mr-1 text-primary"></i>Payment Breakdown:</strong>
+                                        <asp:Label ID="lblSelectedPurchasePayments" runat="server"></asp:Label>
                                     </div>
                                     <div class="table-responsive bg-white border rounded">
                                         <asp:GridView ID="gvSelectedPurchaseItems" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered mb-0">
@@ -373,11 +509,22 @@
                                     </asp:GridView>
                                 </div>
 
-                                <div class="d-flex justify-content-between align-items-center border-top pt-2 mb-4">
-                                    <span class="text-muted small">Status: <span class="badge badge-success">ONCHARGED TO INVENTORY</span></span>
+                                <div class="d-flex justify-content-between align-items-center border-top pt-2 mb-3">
+                                    <span class="text-muted small">Status: <asp:Label ID="lblVoucherStatusBadge" runat="server" CssClass="badge badge-success" Text="ONCHARGED TO INVENTORY"></asp:Label></span>
                                     <div class="h6 font-weight-bold mb-0">
                                         Total Invoice Amount: <span class="text-primary">Rs. <asp:Label ID="lblVoucherTotal" runat="server"></asp:Label></span>
                                     </div>
+                                </div>
+
+                                <div id="divVoucherPayments" runat="server" visible="false" class="mb-4 small">
+                                    <div class="font-weight-bold text-secondary mb-1">Payment Breakdown:</div>
+                                    <asp:GridView ID="gvVoucherPayments" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered mb-0">
+                                        <Columns>
+                                            <asp:BoundField DataField="PaymentType" HeaderText="Mode" HeaderStyle-CssClass="bg-light font-weight-bold" ItemStyle-CssClass="font-weight-bold text-nowrap" HtmlEncode="true" />
+                                            <asp:BoundField DataField="ChequeDetails" HeaderText="Cheque / Bank Details" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                            <asp:BoundField DataField="Amount" HeaderText="Amount (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right font-weight-bold text-nowrap" />
+                                        </Columns>
+                                    </asp:GridView>
                                 </div>
 
                                 <div class="row pt-4 mt-2 small text-center d-none d-print-flex">
@@ -394,6 +541,173 @@
                                     <i class="fas fa-print mr-1"></i> Print
                                 </button>
                                 <asp:Button ID="btnCloseVoucherModal" runat="server" Text="Close" CssClass="btn btn-secondary btn-sm" OnClick="btnCloseVoucherModal_Click" CausesValidation="false" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VOID ONCHARGE PASSWORD VERIFICATION MODAL -->
+            <div id="pnlVoidOnchargeModal" runat="server" visible="false">
+                <asp:HiddenField ID="hfVoidPurchaseId" runat="server" Value="0" />
+                <div class="modal-backdrop fade show" style="background-color: rgba(0, 0, 0, 0.65); z-index: 1060;"></div>
+                <div class="modal d-block" tabindex="-1" role="dialog" style="overflow-y: auto; z-index: 1065;">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <asp:Panel ID="pnlVoidOnchargeForm" runat="server" DefaultButton="btnConfirmVoidPurchase" CssClass="modal-content shadow border-danger">
+                            <div class="modal-header bg-danger text-white py-2">
+                                <h5 class="modal-title font-weight-bold mb-0">
+                                    <i class="fas fa-ban mr-2"></i> Void Oncharge &mdash; Verify Password
+                                </h5>
+                                <asp:LinkButton ID="btnCloseVoidOnchargeModalX" runat="server" CssClass="close text-white" OnClick="btnCloseVoidOnchargeModal_Click" CausesValidation="false" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </asp:LinkButton>
+                            </div>
+                            <div class="modal-body p-3">
+                                <asp:Label ID="lblVoidOnchargeModalAlert" runat="server" CssClass="d-block"></asp:Label>
+
+                                <div class="bg-light border rounded p-2 mb-3 small">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Reference:</span>
+                                        <strong class="text-primary"><asp:Label ID="lblVoidPurchaseRef" runat="server"></asp:Label></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Invoice No / Date:</span>
+                                        <strong><asp:Label ID="lblVoidPurchaseInvoiceNo" runat="server"></asp:Label> (<asp:Label ID="lblVoidPurchaseDate" runat="server"></asp:Label>)</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Supplier:</span>
+                                        <strong><asp:Label ID="lblVoidPurchaseSupplier" runat="server"></asp:Label></strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Total Amount:</span>
+                                        <strong class="text-danger">Rs. <asp:Label ID="lblVoidPurchaseTotal" runat="server"></asp:Label></strong>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="small font-weight-bold text-secondary mb-1" for="<%= txtVoidPurchaseReason.ClientID %>">Void Reason <span class="text-danger">*</span></label>
+                                    <asp:TextBox ID="txtVoidPurchaseReason" runat="server" CssClass="form-control form-control-sm" MaxLength="300" placeholder="e.g. Wrong invoice quantity / duplicate entry / pricing error" />
+                                </div>
+
+                                <div class="mb-1">
+                                    <label class="small font-weight-bold text-secondary mb-1" for="<%= txtVoidPurchasePassword.ClientID %>">
+                                        Logged-in User Password <span class="text-danger">*</span>
+                                        <span class="text-muted font-weight-normal ml-1">(<asp:Label ID="lblVoidPurchaseUserLogin" runat="server"></asp:Label>)</span>
+                                    </label>
+                                    <asp:TextBox ID="txtVoidPurchasePassword" runat="server" TextMode="Password" CssClass="form-control form-control-sm" placeholder="Enter your account password to confirm void" autocomplete="current-password" />
+                                </div>
+                            </div>
+                            <div class="modal-footer bg-light py-2">
+                                <asp:LinkButton ID="btnConfirmVoidPurchase" runat="server" CssClass="btn btn-danger btn-sm font-weight-bold" OnClick="btnConfirmVoidPurchase_Click" CausesValidation="false">
+                                    <i class="fas fa-ban mr-1"></i> Confirm Void Oncharge
+                                </asp:LinkButton>
+                                <asp:Button ID="btnCloseVoidOnchargeModal" runat="server" Text="Cancel" CssClass="btn btn-secondary btn-sm" OnClick="btnCloseVoidOnchargeModal_Click" CausesValidation="false" />
+                            </div>
+                        </asp:Panel>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MANAGE SUPPLIERS MODAL -->
+            <div id="pnlManageSuppliersModal" runat="server" visible="false">
+                <div class="modal-backdrop fade show" style="background-color: rgba(0, 0, 0, 0.5);"></div>
+                <div class="modal d-block" tabindex="-1" role="dialog" style="overflow-y: auto;">
+                    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                        <div class="modal-content shadow border-primary">
+                            <div class="modal-header bg-primary text-white py-2">
+                                <h5 class="modal-title font-weight-bold mb-0">
+                                    <i class="fas fa-truck mr-2"></i> Manage Suppliers
+                                </h5>
+                                <asp:LinkButton ID="btnCloseManageSuppliersX" runat="server" CssClass="close text-white" OnClick="btnCloseManageSuppliers_Click" CausesValidation="false" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </asp:LinkButton>
+                            </div>
+                            <div class="modal-body p-3" style="max-height: 78vh; overflow-y: auto;">
+                                <asp:Label ID="lblSupplierModalMessage" runat="server" CssClass="d-block"></asp:Label>
+
+                                <div class="card mb-3 border-primary">
+                                    <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
+                                        <strong class="text-primary">
+                                            <i class="fas fa-edit mr-1"></i>
+                                            <asp:Label ID="lblSupplierFormTitle" runat="server" Text="Add New Supplier"></asp:Label>
+                                        </strong>
+                                    </div>
+                                    <div class="card-body py-2 px-3">
+                                        <asp:HiddenField ID="hfEditSupplierId" runat="server" Value="0" />
+                                        <div class="row">
+                                            <div class="col-md-5 mb-2">
+                                                <label class="small font-weight-bold text-secondary mb-1" for="<%= txtSupplierName.ClientID %>">Supplier Name <span class="text-danger">*</span></label>
+                                                <asp:TextBox ID="txtSupplierName" runat="server" CssClass="form-control form-control-sm" MaxLength="200" placeholder="e.g. Ceylon Spirits Distribution"></asp:TextBox>
+                                            </div>
+                                            <div class="col-md-4 mb-2">
+                                                <label class="small font-weight-bold text-secondary mb-1" for="<%= txtSupplierContactPerson.ClientID %>">Contact Person</label>
+                                                <asp:TextBox ID="txtSupplierContactPerson" runat="server" CssClass="form-control form-control-sm" MaxLength="100" placeholder="e.g. Mr. Perera"></asp:TextBox>
+                                            </div>
+                                            <div class="col-md-3 mb-2">
+                                                <label class="small font-weight-bold text-secondary mb-1" for="<%= txtSupplierContactNo.ClientID %>">Contact No</label>
+                                                <asp:TextBox ID="txtSupplierContactNo" runat="server" CssClass="form-control form-control-sm" MaxLength="50" placeholder="e.g. 011-2345678"></asp:TextBox>
+                                            </div>
+                                        </div>
+                                        <div class="row align-items-end">
+                                            <div class="col-md-7 mb-2">
+                                                <label class="small font-weight-bold text-secondary mb-1" for="<%= txtSupplierAddress.ClientID %>">Address</label>
+                                                <asp:TextBox ID="txtSupplierAddress" runat="server" CssClass="form-control form-control-sm" MaxLength="300" placeholder="Supplier address / location"></asp:TextBox>
+                                            </div>
+                                            <div class="col-md-2 mb-2 pb-1">
+                                                <div class="form-check">
+                                                    <asp:CheckBox ID="chkSupplierActive" runat="server" Checked="true" CssClass="form-check-input" />
+                                                    <label class="form-check-label small font-weight-bold text-secondary" for="<%= chkSupplierActive.ClientID %>">Active</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 mb-2 text-right text-nowrap">
+                                                <asp:LinkButton ID="btnSaveSupplier" runat="server" CssClass="btn btn-success btn-sm font-weight-bold" OnClick="btnSaveSupplier_Click" CausesValidation="false">
+                                                    <i class="fas fa-save mr-1"></i> Save Supplier
+                                                </asp:LinkButton>
+                                                <asp:LinkButton ID="btnCancelSupplierEdit" runat="server" CssClass="btn btn-outline-secondary btn-sm ml-1" OnClick="btnCancelSupplierEdit_Click" CausesValidation="false" Visible="false">
+                                                    Cancel
+                                                </asp:LinkButton>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive border rounded">
+                                    <asp:GridView ID="gvSuppliers" runat="server" AutoGenerateColumns="false" DataKeyNames="SupplierID"
+                                        CssClass="table table-sm table-striped table-hover mb-0" OnRowCommand="gvSuppliers_RowCommand">
+                                        <Columns>
+                                            <asp:BoundField DataField="SupplierName" HeaderText="Supplier Name" HeaderStyle-CssClass="bg-light font-weight-bold text-primary" ItemStyle-CssClass="font-weight-bold" HtmlEncode="true" />
+                                            <asp:BoundField DataField="ContactPerson" HeaderText="Contact Person" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                            <asp:BoundField DataField="ContactNo" HeaderText="Contact No" HeaderStyle-CssClass="bg-light text-nowrap" ItemStyle-CssClass="text-nowrap" HtmlEncode="true" />
+                                            <asp:BoundField DataField="Address" HeaderText="Address" HeaderStyle-CssClass="bg-light" HtmlEncode="true" />
+                                            <asp:TemplateField HeaderText="Status" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                                <ItemTemplate>
+                                                    <span class='badge <%# Convert.ToBoolean(Eval("IsActive")) ? "badge-success" : "badge-secondary" %>'>
+                                                        <%# Convert.ToBoolean(Eval("IsActive")) ? "Active" : "Inactive" %>
+                                                    </span>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                                <ItemTemplate>
+                                                    <asp:LinkButton ID="btnEditSupplier" runat="server" CommandName="EditSupplier" CommandArgument='<%# Eval("SupplierID") %>'
+                                                        CssClass="btn btn-xs btn-outline-primary py-0 px-2 font-weight-bold mr-1" CausesValidation="false">
+                                                        <i class="fas fa-edit mr-1"></i> Edit
+                                                    </asp:LinkButton>
+                                                    <asp:LinkButton ID="btnDeleteSupplier" runat="server" CommandName="DeleteSupplier" CommandArgument='<%# Eval("SupplierID") %>'
+                                                        CssClass="btn btn-xs btn-outline-danger py-0 px-2 font-weight-bold" CausesValidation="false"
+                                                        OnClientClick="return confirm('Delete this supplier? Suppliers linked to existing purchase invoices will be marked Inactive instead.');">
+                                                        <i class="fas fa-trash-alt mr-1"></i> Delete
+                                                    </asp:LinkButton>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                        </Columns>
+                                        <EmptyDataTemplate>
+                                            <div class="text-center py-4 text-muted">No suppliers found. Use the form above to add a supplier.</div>
+                                        </EmptyDataTemplate>
+                                    </asp:GridView>
+                                </div>
+                            </div>
+                            <div class="modal-footer bg-light py-2">
+                                <asp:Button ID="btnCloseManageSuppliers" runat="server" Text="Close" CssClass="btn btn-secondary btn-sm" OnClick="btnCloseManageSuppliers_Click" CausesValidation="false" />
                             </div>
                         </div>
                     </div>
@@ -525,25 +839,20 @@
         function calculateSuggestedSellingPrice() {
             var costInput = document.getElementById('<%= txtUnitCost.ClientID %>');
             var sellInput = document.getElementById('<%= txtBatchSellingPrice.ClientID %>');
-            var divField = document.getElementById('<%= hfSalesUnitsPerPurchaseUnit.ClientID %>');
             var noteEl = document.getElementById('lblMarkupNote');
             if (!costInput || !sellInput) return;
 
             var cost = parseFloat(costInput.value);
-            var divisor = divField ? (parseFloat(divField.value) || 1) : 1;
 
             if (!isNaN(cost) && cost > 0) {
-                var baseUnitCost = divisor > 1 ? (cost / divisor) : cost;
-                var suggested = (baseUnitCost * 1.05).toFixed(2);
+                var suggested = (Math.round((cost * 105) + 1e-9) / 100).toFixed(2);
                 sellInput.value = suggested;
                 if (noteEl) {
-                    noteEl.textContent = divisor > 1
-                        ? "Auto: (Rs. " + cost.toFixed(2) + " \u00F7 " + divisor + " tots) + 5% = Rs. " + suggested + " (editable)"
-                        : "Auto: Rs. " + cost.toFixed(2) + " + 5% = Rs. " + suggested + " (editable)";
+                    noteEl.textContent = "Auto: Rs. " + cost.toFixed(2) + " \u00D7 105/100 = Rs. " + suggested + " (editable)";
                 }
             } else {
                 if (noteEl) {
-                    noteEl.textContent = "Auto-calculated: Purchase Price + 5% (editable)";
+                    noteEl.textContent = "Auto-calculated: Purchase Price \u00D7 105/100 (editable)";
                 }
             }
         }
@@ -632,11 +941,94 @@
             }, 150);
         }
 
+        function updatePaymentSplitSummary() {
+            var badge = document.getElementById('spnPaymentBalanceBadge');
+            if (!badge) return;
+
+            var ddl = document.getElementById('<%= ddlPaymentMethod.ClientID %>');
+            var totalEl = document.getElementById('<%= lblInvoiceGrandTotal.ClientID %>');
+            var cashEl = document.getElementById('<%= txtPayCashAmount.ClientID %>');
+            var creditEl = document.getElementById('<%= txtPayCreditAmount.ClientID %>');
+            var chqGridField = document.getElementById('<%= hfAddedChequesTotal.ClientID %>');
+            var chqPendingEl = document.getElementById('<%= txtChequeAmount.ClientID %>');
+            var chqNoEl = document.getElementById('<%= txtChequeNo.ClientID %>');
+
+            var mode = ddl ? ddl.value : '';
+            var invTotal = totalEl ? (parseFloat(totalEl.innerText.replace(/,/g, '')) || 0) : 0;
+            var cash = (cashEl && !isNaN(parseFloat(cashEl.value))) ? parseFloat(cashEl.value) : 0;
+            var credit = (creditEl && !isNaN(parseFloat(creditEl.value))) ? parseFloat(creditEl.value) : 0;
+            var addedChq = (chqGridField && !isNaN(parseFloat(chqGridField.value))) ? parseFloat(chqGridField.value) : 0;
+            var pendingChq = (chqPendingEl && !isNaN(parseFloat(chqPendingEl.value))) ? parseFloat(chqPendingEl.value) : 0;
+
+            var allocated = (mode === 'Cheque' ? 0 : (cash + credit)) + addedChq + pendingChq;
+            var diff = invTotal - allocated;
+
+            if (invTotal <= 0) {
+                badge.className = 'badge badge-secondary';
+                badge.textContent = 'Add items first';
+                return;
+            }
+            if (addedChq === 0 && pendingChq === 0 && ((mode === 'Cheque') || (mode === 'Mixed' && chqNoEl && chqNoEl.value.trim().length > 0))) {
+                badge.className = 'badge badge-info';
+                badge.textContent = 'Remaining: Rs. ' + Math.max(0, diff).toFixed(2);
+                return;
+            }
+            if (Math.abs(diff) <= 0.01) {
+                badge.className = 'badge badge-success';
+                badge.textContent = 'Balanced: Rs. ' + invTotal.toFixed(2);
+            } else if (diff > 0) {
+                badge.className = 'badge badge-warning text-dark';
+                badge.textContent = 'Remaining: Rs. ' + diff.toFixed(2);
+            } else {
+                badge.className = 'badge badge-danger';
+                badge.textContent = 'Over by: Rs. ' + Math.abs(diff).toFixed(2);
+            }
+        }
+
+        function toggleOnchargeHistoryDateInputs() {
+            var ddl = document.getElementById('<%= ddlHistoryDateMode.ClientID %>');
+            var fromWrap = document.getElementById('divHistoryFromDateWrap');
+            var toWrap = document.getElementById('divHistoryToDateWrap');
+            var fromLbl = document.getElementById('lblHistoryFromDate');
+            if (!ddl || !fromWrap || !toWrap) return;
+
+            var mode = ddl.value;
+            if (mode === 'SingleDate') {
+                fromWrap.style.display = 'block';
+                toWrap.style.display = 'none';
+                if (fromLbl) fromLbl.textContent = 'Date';
+            } else if (mode === 'DateRange') {
+                fromWrap.style.display = 'block';
+                toWrap.style.display = 'block';
+                if (fromLbl) fromLbl.textContent = 'From Date';
+            } else {
+                fromWrap.style.display = 'none';
+                toWrap.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (!e || e.key !== 'Escape') return;
+            var voidModal = document.getElementById('<%= pnlVoidOnchargeModal.ClientID %>');
+            if (voidModal) {
+                var closeVoidBtn = document.getElementById('<%= btnCloseVoidOnchargeModal.ClientID %>');
+                if (closeVoidBtn) { e.preventDefault(); closeVoidBtn.click(); }
+                return;
+            }
+            var histModal = document.getElementById('<%= pnlOnchargeHistoryModal.ClientID %>');
+            if (histModal) {
+                var closeHistBtn = document.getElementById('<%= btnCloseOnchargeHistory.ClientID %>');
+                if (closeHistBtn) { e.preventDefault(); closeHistBtn.click(); }
+            }
+        });
+
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', function () { toggleOtherReasonBox(); updateAdjustmentPreview(); });
+            document.addEventListener('DOMContentLoaded', function () { toggleOtherReasonBox(); updateAdjustmentPreview(); updatePaymentSplitSummary(); toggleOnchargeHistoryDateInputs(); });
         } else {
             toggleOtherReasonBox();
             updateAdjustmentPreview();
+            updatePaymentSplitSummary();
+            toggleOnchargeHistoryDateInputs();
         }
     </script>
 </asp:Content>

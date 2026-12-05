@@ -22,6 +22,11 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblPageTitle;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblPageSubtitle;
+        protected global::System.Web.UI.WebControls.HyperLink hlBackToQuickAccess;
+        protected global::System.Web.UI.WebControls.HyperLink hlBackToCashHub;
+        protected global::System.Web.UI.WebControls.HyperLink hlBackToAdminHub;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl ulRecoveryTabs;
 
         /// <summary>
         /// lblCurrentStation control.
@@ -140,6 +145,9 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlDirectPayment;
+        protected global::System.Web.UI.WebControls.DropDownList ddlRecoveryPrinters;
+        protected global::System.Web.UI.WebControls.DropDownList ddlRecoveryPaperSize;
+        protected global::System.Web.UI.WebControls.Panel pnlDirectPaySearchWrap;
 
         /// <summary>
         /// txtMemberSearch control.
@@ -248,6 +256,7 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.LinkButton btnConfirmDirectPayment;
+        protected global::System.Web.UI.WebControls.LinkButton btnShowPreviousRecoveries;
 
         /// <summary>
         /// gvRecentRecoveries control.
@@ -369,9 +378,12 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Panel pnlHistSearchWrap;
         protected global::System.Web.UI.WebControls.TextBox txtHistCustomerSearch;
         protected global::System.Web.UI.WebControls.LinkButton btnHistSearchCustomer;
+        protected global::System.Web.UI.WebControls.DropDownList ddlHistPaymentType;
         protected global::System.Web.UI.WebControls.DropDownList ddlHistFilterMode;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divHistMonthBox;
+        protected global::System.Web.UI.WebControls.LinkButton btnHistPrevMonth;
         protected global::System.Web.UI.WebControls.TextBox txtHistMonth;
+        protected global::System.Web.UI.WebControls.LinkButton btnHistNextMonth;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divHistPeriodBox;
         protected global::System.Web.UI.WebControls.TextBox txtHistFromDate;
         protected global::System.Web.UI.WebControls.TextBox txtHistToDate;
@@ -390,10 +402,142 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Label lblHistPrintSub;
         protected global::System.Web.UI.WebControls.Label lblHistPeriodLabel;
         protected global::System.Web.UI.WebControls.Label lblHistReceiptCount;
+        protected global::System.Web.UI.WebControls.Label lblHistCreditCost;
+        protected global::System.Web.UI.WebControls.Label lblHistCreditCount;
+        protected global::System.Web.UI.WebControls.Label lblHistCashCost;
+        protected global::System.Web.UI.WebControls.Label lblHistCashCount;
         protected global::System.Web.UI.WebControls.Label lblHistTotalQty;
         protected global::System.Web.UI.WebControls.Label lblHistTotalCost;
         protected global::System.Web.UI.WebControls.GridView gvHistItemSummary;
         protected global::System.Web.UI.WebControls.Label lblHistStationsVisited;
         protected global::System.Web.UI.WebControls.GridView gvHistTransactions;
+        protected global::System.Web.UI.WebControls.GridView gvHistMonthHistory;
+        protected global::System.Web.UI.WebControls.Panel pnlCashHub;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoIndividualRecovery;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoCashPaymentReceive;
+        protected global::System.Web.UI.WebControls.Panel pnlCashPaymentReceive;
+        protected global::System.Web.UI.WebControls.Label lblCashBookCurrentBalance;
+        protected global::System.Web.UI.WebControls.Label lblCashBookPeriodIn;
+        protected global::System.Web.UI.WebControls.Label lblCashBookPeriodOut;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divCashEntryHeader;
+        protected global::System.Web.UI.WebControls.Label lblCashFormTitle;
+        protected global::System.Web.UI.WebControls.RadioButtonList rblCashDirection;
+        protected global::System.Web.UI.WebControls.TextBox txtCashEntryDate;
+        protected global::System.Web.UI.WebControls.TextBox txtCashEntryAmount;
+        protected global::System.Web.UI.WebControls.TextBox txtCashRefNo;
+        protected global::System.Web.UI.WebControls.TextBox txtCashDescription;
+        protected global::System.Web.UI.WebControls.LinkButton btnSubmitCashEntry;
+        protected global::System.Web.UI.WebControls.LinkButton btnShowPreviousCashEntries;
+        protected global::System.Web.UI.WebControls.LinkButton btnExportCashEntriesCsv;
+        protected global::System.Web.UI.WebControls.DropDownList ddlCashListFilter;
+        protected global::System.Web.UI.WebControls.TextBox txtCashFilterFrom;
+        protected global::System.Web.UI.WebControls.TextBox txtCashFilterTo;
+        protected global::System.Web.UI.WebControls.LinkButton btnFilterCashEntries;
+        protected global::System.Web.UI.WebControls.GridView gvCashEntries;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlRecoveryBillModal;
+        protected global::System.Web.UI.WebControls.Label lblRecBillPaperBadge;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseRecoveryBillX;
+        protected global::System.Web.UI.WebControls.HiddenField hfActiveRecoveryId;
+        protected global::System.Web.UI.WebControls.HiddenField hfActiveRecoveryIsReprint;
+        protected global::System.Web.UI.WebControls.Label lblRecBillModalNotice;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl recoveryBillPrintArea;
+        protected global::System.Web.UI.WebControls.Label lblRecBillBarTitle;
+        protected global::System.Web.UI.WebControls.Label lblRecBillStation;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divRecBillReprintWatermark;
+        protected global::System.Web.UI.WebControls.Label lblRecBillReceiptNo;
+        protected global::System.Web.UI.WebControls.Label lblRecBillDateTime;
+        protected global::System.Web.UI.WebControls.Label lblRecBillPayType;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divRecBillOffNoRow;
+        protected global::System.Web.UI.WebControls.Label lblRecBillOffNo;
+        protected global::System.Web.UI.WebControls.Label lblRecBillMemberName;
+        protected global::System.Web.UI.WebControls.Label lblRecBillAmountPaid;
+        protected global::System.Web.UI.WebControls.Label lblRecBillPendingBalance;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divRecBillRemarksRow;
+        protected global::System.Web.UI.WebControls.Label lblRecBillRemarks;
+        protected global::System.Web.UI.WebControls.Label lblRecBillOperator;
+        protected global::System.Web.UI.WebControls.LinkButton btnPrintRecoveryThermal;
+        protected global::System.Web.UI.WebControls.Button btnCloseRecoveryBillModal;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlPreviousRecoveriesModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnClosePrevRecoveriesX;
+        protected global::System.Web.UI.WebControls.Label lblPrevRecModalAlert;
+        protected global::System.Web.UI.WebControls.Panel pnlPrevRecFilterWrap;
+        protected global::System.Web.UI.WebControls.TextBox txtPrevRecFromDate;
+        protected global::System.Web.UI.WebControls.TextBox txtPrevRecToDate;
+        protected global::System.Web.UI.WebControls.TextBox txtPrevRecSearch;
+        protected global::System.Web.UI.WebControls.LinkButton btnSearchPreviousRecoveries;
+        protected global::System.Web.UI.WebControls.GridView gvPreviousRecoveries;
+        protected global::System.Web.UI.WebControls.Button btnClosePrevRecoveriesModal;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlPreviousCashModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnClosePrevCashX;
+        protected global::System.Web.UI.WebControls.Label lblPrevCashModalAlert;
+        protected global::System.Web.UI.WebControls.Panel pnlPrevCashFilterWrap;
+        protected global::System.Web.UI.WebControls.TextBox txtPrevCashFromDate;
+        protected global::System.Web.UI.WebControls.TextBox txtPrevCashToDate;
+        protected global::System.Web.UI.WebControls.DropDownList ddlPrevCashFilter;
+        protected global::System.Web.UI.WebControls.TextBox txtPrevCashSearch;
+        protected global::System.Web.UI.WebControls.LinkButton btnSearchPreviousCashEntries;
+        protected global::System.Web.UI.WebControls.GridView gvPreviousCashEntries;
+        protected global::System.Web.UI.WebControls.Button btnClosePrevCashModal;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlVoidRecoveryModal;
+        protected global::System.Web.UI.WebControls.Label lblVoidSummaryTitle;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseVoidModalX;
+        protected global::System.Web.UI.WebControls.Panel pnlVoidConfirmWrap;
+        protected global::System.Web.UI.WebControls.HiddenField hfVoidTargetKind;
+        protected global::System.Web.UI.WebControls.HiddenField hfVoidTargetId;
+        protected global::System.Web.UI.WebControls.HiddenField hfVoidSourceModal;
+        protected global::System.Web.UI.WebControls.Label lblVoidModalAlert;
+        protected global::System.Web.UI.WebControls.Label lblVoidRefNo;
+        protected global::System.Web.UI.WebControls.Label lblVoidTargetAmount;
+        protected global::System.Web.UI.WebControls.Label lblVoidDetails;
+        protected global::System.Web.UI.WebControls.TextBox txtRecoveryVoidReason;
+        protected global::System.Web.UI.WebControls.TextBox txtRecoveryVoidPassword;
+        protected global::System.Web.UI.WebControls.LinkButton btnConfirmVoidEntry;
+        protected global::System.Web.UI.WebControls.Button btnCancelVoidModal;
+        protected global::System.Web.UI.WebControls.Panel pnlAdminHub;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoMessSubAmount;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoMonthlyRecoverySale;
+        protected global::System.Web.UI.WebControls.Panel pnlMessSubManager;
+        protected global::System.Web.UI.WebControls.LinkButton btnMessSubPrevMonth;
+        protected global::System.Web.UI.WebControls.TextBox txtMessSubMonth;
+        protected global::System.Web.UI.WebControls.LinkButton btnMessSubNextMonth;
+        protected global::System.Web.UI.WebControls.TextBox txtMessSubAmount;
+        protected global::System.Web.UI.WebControls.TextBox txtMessSubRemarks;
+        protected global::System.Web.UI.WebControls.Label lblAvailableMembersCount;
+        protected global::System.Web.UI.WebControls.DropDownList ddlMessSubStationFilter;
+        protected global::System.Web.UI.WebControls.TextBox txtMessSubSearchLeft;
+        protected global::System.Web.UI.WebControls.LinkButton btnFilterMessSubLeft;
+        protected global::System.Web.UI.WebControls.ListBox lbAvailableMembers;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveSelectedToRight;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveAllToRight;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveSelectedToLeft;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveAllToLeft;
+        protected global::System.Web.UI.WebControls.Label lblSelectedMembersCount;
+        protected global::System.Web.UI.WebControls.Label lblMessSubTargetMonth;
+        protected global::System.Web.UI.WebControls.ListBox lbSelectedMembers;
+        protected global::System.Web.UI.WebControls.Label lblMessSubStatusAlert;
+        protected global::System.Web.UI.WebControls.Label lblSelectedSummaryCount;
+        protected global::System.Web.UI.WebControls.Label lblMessSubPreviewRate;
+        protected global::System.Web.UI.WebControls.Label lblMessSubPreviewTotal;
+        protected global::System.Web.UI.WebControls.LinkButton btnApplyMessSubAmount;
+        protected global::System.Web.UI.WebControls.Label lblMessSubGridMonth;
+        protected global::System.Web.UI.WebControls.Label lblMessSubGridTotal;
+        protected global::System.Web.UI.WebControls.LinkButton btnShowMessSubHistory;
+        protected global::System.Web.UI.WebControls.LinkButton btnVoidWholeMessSubMonth;
+        protected global::System.Web.UI.WebControls.GridView gvMonthMessSubs;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlMessSubHistoryModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseMessSubHistoryX;
+        protected global::System.Web.UI.WebControls.Label lblHistMessAlert;
+        protected global::System.Web.UI.WebControls.Panel pnlHistMessFilterWrap;
+        protected global::System.Web.UI.WebControls.TextBox txtHistMessFromMonth;
+        protected global::System.Web.UI.WebControls.TextBox txtHistMessToMonth;
+        protected global::System.Web.UI.WebControls.DropDownList ddlHistMessStatus;
+        protected global::System.Web.UI.WebControls.TextBox txtHistMessSearch;
+        protected global::System.Web.UI.WebControls.LinkButton btnSearchMessSubHistory;
+        protected global::System.Web.UI.WebControls.Label lblHistMessCount;
+        protected global::System.Web.UI.WebControls.Label lblHistMessActiveTotal;
+        protected global::System.Web.UI.WebControls.Label lblHistMessVoidedTotal;
+        protected global::System.Web.UI.WebControls.LinkButton btnExportMessSubHistoryCsv;
+        protected global::System.Web.UI.WebControls.GridView gvMessSubHistory;
+        protected global::System.Web.UI.WebControls.Button btnCloseMessSubHistoryModal;
     }
 }
