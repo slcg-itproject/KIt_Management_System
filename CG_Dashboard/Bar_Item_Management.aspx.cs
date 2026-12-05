@@ -10,6 +10,13 @@ namespace CG_Dashboard
 {
     public partial class Bar_Item_Management : System.Web.UI.Page
     {
+        private bool IsQuickSearchMode()
+        {
+            string vm = ViewState["ItemPageMode"] as string;
+            if (!string.IsNullOrEmpty(vm)) return string.Equals(vm, "quicksearch", StringComparison.OrdinalIgnoreCase);
+            return string.Equals((Request.QueryString["mode"] ?? "").Trim(), "quicksearch", StringComparison.OrdinalIgnoreCase);
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             // Verify Authentication & Account Status
@@ -19,7 +26,19 @@ namespace CG_Dashboard
                 Response.Redirect("~/UserLogin.aspx");
                 return;
             }
-            if (!CanAccessCurrentBar())
+
+            if (!IsPostBack)
+            {
+                ViewState["ItemPageMode"] = (Request.QueryString["mode"] ?? "").Trim().ToLowerInvariant();
+            }
+
+            bool quickMode = IsQuickSearchMode();
+            string activeBar = BarDatabaseHelper.GetActiveBarSystem();
+            bool hasBarAccess = CanAccessCurrentBar() ||
+                                (quickMode && (PermissionManager.CanAccessUrlForCurrentUser($"Bar_POS_Sales.aspx?bar={activeBar}") ||
+                                               PermissionManager.CanAccessUrlForCurrentUser($"Bar_Purchase_Management.aspx?bar={activeBar}") ||
+                                               PermissionManager.CanAccessUrlForCurrentUser($"Bar_Reports.aspx?bar={activeBar}")));
+            if (!hasBarAccess)
             {
                 Response.Redirect("~/AccessDenied.aspx");
                 return;
@@ -40,8 +59,16 @@ namespace CG_Dashboard
                 }
 
                 UpdateUIForActiveSystem();
-                LoadCategories();
-                LoadItemsGrid();
+                if (quickMode)
+                {
+                    LoadQuickSearchFilters(isAdmin);
+                    LoadQuickSearchGrid();
+                }
+                else
+                {
+                    LoadCategories();
+                    LoadItemsGrid();
+                }
             }
         }
 
@@ -50,18 +77,31 @@ namespace CG_Dashboard
             string activeSystem = BarDatabaseHelper.GetActiveBarSystem();
             string station = BarDatabaseHelper.GetCurrentOperatorStation();
             bool hasValidStation = !string.IsNullOrWhiteSpace(station) && !station.Equals("Not Assigned", StringComparison.OrdinalIgnoreCase);
+            bool quickMode = IsQuickSearchMode();
+            string sysLabel = (activeSystem == BarDatabaseHelper.SystemSeniorSailors) ? "Senior Sailors' Bar" : "Officers' Bar";
 
             lblCurrentStation.Text = hasValidStation ? station : "UNASSIGNED / INVALID";
-            lblPageTitle.Text = (activeSystem == BarDatabaseHelper.SystemSeniorSailors)
-                ? "Senior Sailors' Bar - Product & Stock Configuration"
-                : "Officers' Bar - Product & Stock Configuration";
+            pnlQuickItemSearchView.Visible = quickMode;
+            pnlMasterItemManagement.Visible = !quickMode;
+            hlBackToBarSystem.Visible = quickMode && (activeSystem == BarDatabaseHelper.SystemOfficers);
 
-            // Page access permits adding a new product. Editing requires Allow Actions.
-            btnSaveItem.Enabled = CanAccessCurrentBar();
-            btnSaveItem.CssClass = btnSaveItem.Enabled
-                ? "btn btn-success px-4 font-weight-bold"
-                : "btn btn-secondary px-4 font-weight-bold disabled";
-            btnManageCategories.Visible = CanEditCurrentBar();
+            if (quickMode)
+            {
+                lblPageTitle.Text = $"{sysLabel} - Quick Item Search";
+                lblPageSubtitle.InnerText = "Instantly check available bar items, live stock quantities, and current selling prices";
+            }
+            else
+            {
+                lblPageTitle.Text = $"{sysLabel} - Product & Stock Configuration";
+                lblPageSubtitle.InnerText = "Register beverage items, bottle-to-tot conversions & minimum stock levels";
+
+                // Page access permits adding a new product. Editing requires Allow Actions.
+                btnSaveItem.Enabled = CanAccessCurrentBar();
+                btnSaveItem.CssClass = btnSaveItem.Enabled
+                    ? "btn btn-success px-4 font-weight-bold"
+                    : "btn btn-secondary px-4 font-weight-bold disabled";
+                btnManageCategories.Visible = CanEditCurrentBar();
+            }
         }
 
         private bool CanAccessCurrentBar()
@@ -86,7 +126,8 @@ namespace CG_Dashboard
                 return;
             }
             Session["Bar_System_Mode"] = ddlSystemSelector.SelectedValue;
-            Response.Redirect($"Bar_Item_Management.aspx?bar={Server.UrlEncode(ddlSystemSelector.SelectedValue)}", false);
+            string modeSuffix = IsQuickSearchMode() ? "&mode=quicksearch" : "";
+            Response.Redirect($"Bar_Item_Management.aspx?bar={Server.UrlEncode(ddlSystemSelector.SelectedValue)}{modeSuffix}", false);
             Context.ApplicationInstance.CompleteRequest();
         }
 
@@ -1542,6 +1583,205 @@ namespace CG_Dashboard
                 ShowCategoryTypeModalMessage("Error deleting category type: " + ex.Message, false);
             }
         }
+
+        #region Quick Item Search (?mode=quicksearch)
+
+        private void LoadQuickSearchFilters(bool isAdmin)
+        {
+            try
+            {
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                {
+                    conn.Open();
+
+                    ddlQsStation.Items.Clear();
+                    if (isAdmin) ddlQsStation.Items.Add(new ListItem("All Stations", "0"));
+                    using (SqlCommand cmd = new SqlCommand("SELECT LocationID, StationName FROM dbo.Bar_Locations WHERE IsActive = 1 ORDER BY StationName", conn))
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            ddlQsStation.Items.Add(new ListItem(r["StationName"].ToString(), r["LocationID"].ToString()));
+                        }
+                    }
+
+                    string currStation = BarDatabaseHelper.GetCurrentOperatorStation() ?? "";
+                    ListItem liSt = ddlQsStation.Items.FindByText(currStation);
+                    if (liSt != null) ddlQsStation.SelectedValue = liSt.Value;
+                    ddlQsStation.Enabled = isAdmin;
+
+                    ddlQsCategory.Items.Clear();
+                    ddlQsCategory.Items.Add(new ListItem("All Categories", "0"));
+                    using (SqlCommand cmd = new SqlCommand("SELECT CategoryID, CategoryName FROM dbo.Bar_Item_Categories WHERE IsActive = 1 ORDER BY DisplayOrder, CategoryName", conn))
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            ddlQsCategory.Items.Add(new ListItem(r["CategoryName"].ToString(), r["CategoryID"].ToString()));
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Error loading quick search filters: " + ex.Message, false);
+            }
+        }
+
+        protected void ddlQsFilter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            LoadQuickSearchGrid();
+        }
+
+        protected void btnQsRefresh_Click(object sender, EventArgs e)
+        {
+            LoadQuickSearchGrid();
+        }
+
+        protected void btnQsKpiFilter_Click(object sender, EventArgs e)
+        {
+            LinkButton btn = sender as LinkButton;
+            string targetMode = (btn != null && !string.IsNullOrEmpty(btn.CommandArgument))
+                ? btn.CommandArgument.Trim().ToUpperInvariant()
+                : "ALL";
+            if (ddlQsStockFilter.Items.FindByValue(targetMode) != null)
+            {
+                ddlQsStockFilter.SelectedValue = targetMode;
+            }
+            LoadQuickSearchGrid();
+        }
+
+        private void LoadQuickSearchGrid()
+        {
+            int locId = 0;
+            if (ddlQsStation.SelectedItem != null) int.TryParse(ddlQsStation.SelectedValue, out locId);
+            int catId = 0;
+            if (ddlQsCategory.SelectedItem != null) int.TryParse(ddlQsCategory.SelectedValue, out catId);
+            string stockMode = (ddlQsStockFilter.SelectedValue ?? "INSTOCK").Trim().ToUpperInvariant();
+
+            try
+            {
+                DataTable dt = new DataTable();
+                dt.Columns.Add("ItemCode", typeof(string));
+                dt.Columns.Add("ItemName", typeof(string));
+                dt.Columns.Add("CategoryName", typeof(string));
+                dt.Columns.Add("UnitDisplay", typeof(string));
+                dt.Columns.Add("AvailableStock", typeof(decimal));
+                dt.Columns.Add("AvailableStockDisplay", typeof(string));
+                dt.Columns.Add("MinStockAlert", typeof(int));
+                dt.Columns.Add("SellingPrice", typeof(decimal));
+
+                int inStockHealthy = 0, lowStock = 0, outOfStock = 0;
+
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                {
+                    conn.Open();
+                    string sql = @"
+                        SELECT i.ItemCode,
+                               i.ItemName,
+                               c.CategoryName,
+                               i.PurchaseUnit,
+                               i.SalesUnit,
+                               CASE WHEN i.TotVolumeML > 0 THEN FLOOR(i.BottleVolumeML / i.TotVolumeML) ELSE 1 END AS TotsPerBottle,
+                               i.MinStockAlert,
+                               ISNULL((SELECT SUM(b.RemainingQuantity) FROM dbo.Bar_Stock_Batches b
+                                       WHERE (@locId = 0 OR b.LocationID = @locId)
+                                         AND b.ItemID = i.ItemID
+                                         AND b.RemainingQuantity > 0), 0) AS AvailableStock,
+                               ISNULL(NULLIF((SELECT TOP 1 b.SellingPricePerSalesUnit FROM dbo.Bar_Stock_Batches b
+                                       WHERE (@locId = 0 OR b.LocationID = @locId)
+                                         AND b.ItemID = i.ItemID
+                                         AND b.RemainingQuantity > 0
+                                       ORDER BY b.ReceivedDate, b.BatchID), 0), i.CurrentSalesPrice) AS SellingPrice
+                        FROM dbo.Bar_Items i
+                        INNER JOIN dbo.Bar_Item_Categories c ON i.CategoryID = c.CategoryID
+                        WHERE i.IsActive = 1
+                          AND (@catId = 0 OR i.CategoryID = @catId)
+                        ORDER BY c.DisplayOrder, i.ItemName";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@locId", locId);
+                        cmd.Parameters.AddWithValue("@catId", catId);
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            while (r.Read())
+                            {
+                                decimal avail = Convert.ToDecimal(r["AvailableStock"]);
+                                int minAlert = r["MinStockAlert"] == DBNull.Value ? 5 : Convert.ToInt32(r["MinStockAlert"]);
+
+                                if (avail <= 0) outOfStock++;
+                                else if (avail <= minAlert) lowStock++;
+                                else inStockHealthy++;
+
+                                if (stockMode == "INSTOCK" && avail <= 0) continue;
+                                if (stockMode == "HEALTHY" && avail <= minAlert) continue;
+                                if (stockMode == "LOW" && (avail <= 0 || avail > minAlert)) continue;
+                                if (stockMode == "OUT" && avail > 0) continue;
+
+                                string pUnit = r["PurchaseUnit"].ToString();
+                                string sUnit = r["SalesUnit"].ToString();
+                                decimal totsPerBottle = Convert.ToDecimal(r["TotsPerBottle"]);
+                                string unitDisp = string.Equals(pUnit, sUnit, StringComparison.OrdinalIgnoreCase) ? sUnit : $"{pUnit} -> {sUnit}";
+
+                                string stockDisp = $"{avail:0.##} {sUnit}";
+                                if (string.Equals(sUnit, "Tot", StringComparison.OrdinalIgnoreCase) && totsPerBottle > 1 && avail > 0)
+                                {
+                                    decimal approxBottles = avail / totsPerBottle;
+                                    stockDisp += $" (~{approxBottles:0.#} {pUnit}s)";
+                                }
+
+                                dt.Rows.Add(
+                                    r["ItemCode"].ToString(),
+                                    r["ItemName"].ToString(),
+                                    r["CategoryName"].ToString(),
+                                    unitDisp,
+                                    avail,
+                                    stockDisp,
+                                    minAlert,
+                                    Convert.ToDecimal(r["SellingPrice"])
+                                );
+                            }
+                        }
+                    }
+                }
+
+                lblQsTotalItems.Text = dt.Rows.Count.ToString("N0");
+                lblQsInStockCount.Text = inStockHealthy.ToString("N0");
+                lblQsLowStockCount.Text = lowStock.ToString("N0");
+                lblQsOutOfStockCount.Text = outOfStock.ToString("N0");
+
+                pnlQsKpiAll.Attributes["data-btn"] = btnQsKpiAll.ClientID;
+                pnlQsKpiHealthy.Attributes["data-btn"] = btnQsKpiHealthy.ClientID;
+                pnlQsKpiLow.Attributes["data-btn"] = btnQsKpiLow.ClientID;
+                pnlQsKpiOut.Attributes["data-btn"] = btnQsKpiOut.ClientID;
+
+                pnlQsKpiAll.Style["background-color"] = (stockMode == "ALL" || stockMode == "INSTOCK") ? "#e0f2fe" : "#f8fbfd";
+                pnlQsKpiAll.Style["border-width"] = (stockMode == "ALL" || stockMode == "INSTOCK") ? "2px" : "1px";
+                pnlQsKpiHealthy.Style["background-color"] = (stockMode == "HEALTHY") ? "#dcfce7" : "#f8fbfd";
+                pnlQsKpiHealthy.Style["border-width"] = (stockMode == "HEALTHY") ? "2px" : "1px";
+                pnlQsKpiLow.Style["background-color"] = (stockMode == "LOW") ? "#fef3c7" : "#f8fbfd";
+                pnlQsKpiLow.Style["border-width"] = (stockMode == "LOW") ? "2px" : "1px";
+                pnlQsKpiOut.Style["background-color"] = (stockMode == "OUT") ? "#fee2e2" : "#f8fbfd";
+                pnlQsKpiOut.Style["border-width"] = (stockMode == "OUT") ? "2px" : "1px";
+
+                gvQuickSearchResults.DataSource = dt;
+                gvQuickSearchResults.DataBind();
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Error loading quick search items: " + ex.Message, false);
+            }
+        }
+
+        public string GetQuickSearchStatusBadge(decimal availableStock, int minAlert)
+        {
+            if (availableStock <= 0) return "<span class='badge bg-danger'>Out of Stock</span>";
+            if (availableStock <= minAlert) return "<span class='badge bg-warning text-dark'>Low Stock</span>";
+            return "<span class='badge bg-success'>In Stock</span>";
+        }
+
+        #endregion
     }
 }
 

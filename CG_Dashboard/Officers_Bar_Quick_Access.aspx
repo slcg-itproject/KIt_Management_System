@@ -1,4 +1,4 @@
-<%@ Page Title="Officers' Bar - Speed Access" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Officers_Bar_Quick_Access.aspx.cs" Inherits="CG_Dashboard.Officers_Bar_Quick_Access" %>
+<%@ Page Title="Bar Management System" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Officers_Bar_Quick_Access.aspx.cs" Inherits="CG_Dashboard.Officers_Bar_Quick_Access" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -36,6 +36,7 @@
         .speed-icon-adjust { background: linear-gradient(135deg, #dc2626, #f97316); color: #ffffff !important; }
         .speed-icon-bills { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #152f43 !important; }
         .speed-icon-consumption { background: linear-gradient(135deg, #6f42c1, #8b5cf6); color: #ffffff !important; }
+        .speed-icon-quicksearch { background: linear-gradient(135deg, #0369a1, #0ea5e9); color: #ffffff !important; }
         .speed-icon-admin { background: linear-gradient(135deg, #b45309, #d97706); color: #ffffff !important; }
         .speed-icon-reports { background: linear-gradient(135deg, #1e293b, #334155); color: #ffffff !important; }
         .speed-icon-auth { background: linear-gradient(135deg, #4b5563, #6b7280); color: #ffffff !important; }
@@ -47,9 +48,9 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-4 border-bottom pb-3">
             <div class="mb-2 mb-md-0">
                 <h3 class="text-primary mb-1">
-                    <i class="fas fa-wine-glass-alt mr-2 text-warning"></i>Officers' Bar - Speed Access
+                    <i class="fas fa-wine-glass-alt mr-2 text-warning"></i>Bar Management System
                 </h3>
-                <small class="text-muted">Select an Officers' Bar module below to open it directly</small>
+                <small class="text-muted">Select a Bar Management System module below to open it directly</small>
             </div>
             <div>
                 <span class="badge px-3 py-2 fs-6" style="background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9;">
@@ -99,6 +100,27 @@
                         <div>
                             <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #0d9488; border-color: #0d9488;">
                                 <i class="fas fa-arrow-right mr-1"></i> Open Cash Payment
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlQuickItemSearch" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
+                <a href="Bar_Item_Management.aspx?bar=Officers&mode=quicksearch" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="speed-access-header">
+                            <span class="speed-access-icon speed-icon-quicksearch">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <div>
+                                <h5 class="card-title font-weight-bold mb-1">Quick Item Search</h5>
+                                <p class="card-text text-muted small mb-0">Instantly search available bar items, live stock quantities, and current selling prices.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #0284c7; border-color: #0284c7;">
+                                <i class="fas fa-arrow-right mr-1"></i> Open Quick Item Search
                             </span>
                         </div>
                     </div>

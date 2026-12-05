@@ -119,6 +119,46 @@
                         </div>
                     </asp:HyperLink>
                 </div>
+                <div class="col-md-5 mb-4">
+                    <asp:HyperLink ID="hlGoStockReport" runat="server" CssClass="card shadow-sm h-100 text-decoration-none text-dark" style="border-radius: 12px; border-width: 2px; border-color: #0d9488;">
+                        <div class="card-body d-flex flex-column justify-content-between p-4">
+                            <div class="d-flex align-items-start mb-4">
+                                <span class="d-inline-flex align-items-center justify-content-center me-3" style="width: 56px; height: 56px; min-width: 56px; border-radius: 12px; background: linear-gradient(135deg, #0f766e, #14b8a6); color: #ffffff; font-size: 1.5rem;">
+                                    <i class="fas fa-boxes"></i>
+                                </span>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-1" style="color: #0f766e;">Stock Report</h5>
+                                    <p class="card-text text-muted small mb-0">View current live stock quantities, bottle equivalents, batch-wise FIFO cost &amp; selling values, and stock alerts.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="btn btn-lg w-100 text-white fw-bold" style="background-color: #0d9488; border-color: #0d9488;">
+                                    <i class="fas fa-arrow-right me-1"></i> Open Stock Report
+                                </span>
+                            </div>
+                        </div>
+                    </asp:HyperLink>
+                </div>
+                <div class="col-md-5 mb-4">
+                    <asp:HyperLink ID="hlGoUserTransactions" runat="server" CssClass="card shadow-sm h-100 text-decoration-none text-dark" style="border-radius: 12px; border-width: 2px; border-color: #b45309;">
+                        <div class="card-body d-flex flex-column justify-content-between p-4">
+                            <div class="d-flex align-items-start mb-4">
+                                <span class="d-inline-flex align-items-center justify-content-center me-3" style="width: 56px; height: 56px; min-width: 56px; border-radius: 12px; background: linear-gradient(135deg, #b45309, #f59e0b); color: #ffffff; font-size: 1.5rem;">
+                                    <i class="fas fa-user-shield"></i>
+                                </span>
+                                <div>
+                                    <h5 class="card-title fw-bold mb-1" style="color: #b45309;">User Transactions</h5>
+                                    <p class="card-text text-muted small mb-0">Audit system user logs &amp; activities: POS sales, purchases/approvals, recoveries, cash entries, stock ops &amp; config logs.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="btn btn-lg w-100 text-white fw-bold" style="background-color: #b45309; border-color: #b45309;">
+                                    <i class="fas fa-arrow-right me-1"></i> Open User Transactions
+                                </span>
+                            </div>
+                        </div>
+                    </asp:HyperLink>
+                </div>
             </div>
         </asp:Panel>
 
@@ -221,7 +261,7 @@
                     <span class="badge bg-light text-dark">Items: <asp:Label ID="lblDailySalesItemCount" runat="server" Text="0"></asp:Label></span>
                 </div>
                 <div class="card-body p-0" style="overflow-x: auto;">
-                    <asp:GridView ID="gvDailyTransactionReport" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered table-striped table-hover mb-0">
+                    <asp:GridView ID="gvDailyTransactionReport" runat="server" AutoGenerateColumns="false" ShowFooter="true" CssClass="table table-sm table-bordered table-striped table-hover mb-0">
                         <Columns>
                             <asp:BoundField DataField="SellItem" HeaderText="Sell Item" HeaderStyle-CssClass="bg-light fw-bold" ItemStyle-CssClass="fw-bold" />
                             <asp:BoundField DataField="ServingUnit" HeaderText="Unit" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
@@ -749,6 +789,477 @@
             </script>
         </asp:Panel>
 
+        <!-- CURRENT STOCK REPORT -->
+        <asp:Panel ID="pnlStockReport" runat="server" Visible="false">
+            <div class="card shadow-sm mb-3" style="border-color: #0d9488;">
+                <div class="card-header text-white py-2 d-flex justify-content-between align-items-center" style="background-color: #0d9488;">
+                    <strong class="fs-6"><i class="fas fa-boxes me-1"></i> Current Stock Details &amp; Valuation Filter</strong>
+                </div>
+                <div class="card-body bg-light">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Instant Search (Code / Name / Category)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                                <asp:TextBox ID="txtStockSearch" runat="server" CssClass="form-control fw-bold"
+                                    placeholder="Type item name or code..." onkeyup="filterStockReportTable();"></asp:TextBox>
+                                <button type="button" class="btn btn-outline-secondary" onclick="clearStockReportSearch();" title="Clear">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Station</label>
+                            <asp:DropDownList ID="ddlStockStation" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlStockFilter_SelectedIndexChanged" CssClass="form-select"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Category</label>
+                            <asp:DropDownList ID="ddlStockCategory" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlStockFilter_SelectedIndexChanged" CssClass="form-select"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Stock Status</label>
+                            <asp:DropDownList ID="ddlStockStatus" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlStockFilter_SelectedIndexChanged" CssClass="form-select fw-bold">
+                                <asp:ListItem Value="ALL" Selected="True">All Items (Incl. Zero Stock)</asp:ListItem>
+                                <asp:ListItem Value="INSTOCK">Available In Stock (&gt; 0)</asp:ListItem>
+                                <asp:ListItem Value="HEALTHY">In Stock (Healthy Only)</asp:ListItem>
+                                <asp:ListItem Value="LOW">Low Stock Alerts Only</asp:ListItem>
+                                <asp:ListItem Value="OUT">Out of Stock Only</asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2 flex-wrap">
+                            <asp:LinkButton ID="btnLoadStockReport" runat="server" CssClass="btn text-white fw-bold flex-fill" style="background-color: #0d9488; border-color: #0d9488;" OnClick="btnLoadStockReport_Click">
+                                <i class="fas fa-sync-alt me-1"></i> Refresh
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnExportStockExcel" runat="server" CssClass="btn btn-success fw-bold" OnClick="btnExportStockExcel_Click">
+                                <i class="fas fa-file-excel me-1"></i> Excel
+                            </asp:LinkButton>
+                            <button type="button" class="btn btn-dark fw-bold" onclick="printStockReport();">
+                                <i class="fas fa-print me-1"></i> Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STOCK KPI CARDS -->
+            <div style="display:none;">
+                <asp:LinkButton ID="btnStockKpiAll" runat="server" CommandArgument="ALL" OnClick="btnStockKpiFilter_Click" CausesValidation="false" Text="All" />
+                <asp:LinkButton ID="btnStockKpiHealthy" runat="server" CommandArgument="HEALTHY" OnClick="btnStockKpiFilter_Click" CausesValidation="false" Text="Healthy" />
+                <asp:LinkButton ID="btnStockKpiLow" runat="server" CommandArgument="LOW" OnClick="btnStockKpiFilter_Click" CausesValidation="false" Text="Low" />
+                <asp:LinkButton ID="btnStockKpiOut" runat="server" CommandArgument="OUT" OnClick="btnStockKpiFilter_Click" CausesValidation="false" Text="Out" />
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-md">
+                    <asp:Panel ID="pnlStockKpiAll" runat="server" CssClass="card bg-light p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="border-color: #0d9488; cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show all items &amp; batches">
+                        <small class="text-secondary fw-bold">STOCK ENTRIES</small>
+                        <h5 class="mb-0 fw-bold" style="color: #0f766e;"><asp:Label ID="lblStockListedCount" runat="server" Text="0"></asp:Label></h5>
+                    </asp:Panel>
+                </div>
+                <div class="col-6 col-md">
+                    <asp:Panel ID="pnlStockKpiHealthy" runat="server" CssClass="card bg-light border-success p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show healthy in-stock items">
+                        <small class="text-secondary fw-bold">IN STOCK</small>
+                        <h5 class="text-success mb-0 fw-bold"><asp:Label ID="lblStockInStockCount" runat="server" Text="0"></asp:Label></h5>
+                    </asp:Panel>
+                </div>
+                <div class="col-6 col-md">
+                    <asp:Panel ID="pnlStockKpiLow" runat="server" CssClass="card bg-light border-warning p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show low stock alerts">
+                        <small class="text-secondary fw-bold">LOW STOCK</small>
+                        <h5 class="text-warning mb-0 fw-bold"><asp:Label ID="lblStockLowCount" runat="server" Text="0"></asp:Label></h5>
+                    </asp:Panel>
+                </div>
+                <div class="col-6 col-md">
+                    <asp:Panel ID="pnlStockKpiOut" runat="server" CssClass="card bg-light border-danger p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show out-of-stock items">
+                        <small class="text-secondary fw-bold">OUT OF STOCK</small>
+                        <h5 class="text-danger mb-0 fw-bold"><asp:Label ID="lblStockOutCount" runat="server" Text="0"></asp:Label></h5>
+                    </asp:Panel>
+                </div>
+                <div class="col-6 col-md">
+                    <div class="card bg-light border-secondary p-2 text-center h-100 d-flex flex-column justify-content-center">
+                        <small class="text-secondary fw-bold">STOCK COST VALUE</small>
+                        <h5 class="text-dark mb-0 fw-bold">Rs. <asp:Label ID="lblStockTotalCostValue" runat="server" Text="0.00"></asp:Label></h5>
+                    </div>
+                </div>
+                <div class="col-6 col-md">
+                    <div class="card bg-light border-primary p-2 text-center h-100 d-flex flex-column justify-content-center">
+                        <small class="text-secondary fw-bold">STOCK SELL VALUE</small>
+                        <h5 class="text-primary mb-0 fw-bold">Rs. <asp:Label ID="lblStockTotalSellValue" runat="server" Text="0.00"></asp:Label></h5>
+                    </div>
+                </div>
+                <div class="col-12 col-md">
+                    <div class="card bg-light border-success p-2 text-center h-100 d-flex flex-column justify-content-center">
+                        <small class="text-secondary fw-bold">EXPECTED PROFIT</small>
+                        <h5 class="text-success mb-0 fw-bold">Rs. <asp:Label ID="lblStockExpectedProfit" runat="server" Text="0.00"></asp:Label></h5>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CURRENT STOCK TABLE -->
+            <div class="card shadow-sm" style="border-color: #0d9488;">
+                <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+                    <strong><i class="fas fa-warehouse me-1"></i> Current Stock Balance &amp; Batch-Wise Pricing Breakdown</strong>
+                    <span class="badge bg-info text-dark">Per-Batch Purchase &amp; Selling Prices</span>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <asp:GridView ID="gvStockReport" runat="server" AutoGenerateColumns="false" ShowFooter="true"
+                        CssClass="table table-hover table-bordered table-striped mb-0 align-middle"
+                        OnRowDataBound="gvStockReport_RowDataBound" OnRowCommand="gvStockReport_RowCommand">
+                        <Columns>
+                            <asp:BoundField DataField="StationName" HeaderText="Station" HeaderStyle-CssClass="bg-light" ItemStyle-CssClass="text-nowrap" />
+                            <asp:BoundField DataField="ItemCode" HeaderText="Code" HeaderStyle-CssClass="bg-light" ItemStyle-CssClass="fw-bold text-nowrap" />
+                            <asp:BoundField DataField="ItemName" HeaderText="Item Name" HeaderStyle-CssClass="bg-light fw-bold" ItemStyle-CssClass="fw-bold" />
+                            <asp:BoundField DataField="CategoryName" HeaderText="Category" HeaderStyle-CssClass="bg-light" />
+                            <asp:BoundField DataField="BatchDisplay" HeaderText="Batch #" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center fw-bold text-nowrap" />
+                            <asp:BoundField DataField="ReceivedDateDisplay" HeaderText="Received Date" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap small" />
+                            <asp:BoundField DataField="SourceReference" HeaderText="Purchase / Ref" HeaderStyle-CssClass="bg-light" ItemStyle-CssClass="small" />
+                            <asp:BoundField DataField="UnitDisplay" HeaderText="Unit" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
+                            <asp:BoundField DataField="StockQtyDisplay" HeaderText="Batch Stock" HeaderStyle-CssClass="bg-light text-end fw-bold" ItemStyle-CssClass="text-end fw-bold text-primary text-nowrap" />
+                            <asp:BoundField DataField="MinStockAlert" HeaderText="Min Alert" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
+                            <asp:BoundField DataField="UnitPurchasePrice" HeaderText="Purchase Price (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end" ItemStyle-CssClass="text-end" />
+                            <asp:BoundField DataField="UnitSellingPrice" HeaderText="Selling Price (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end" ItemStyle-CssClass="text-end text-success fw-bold" />
+                            <asp:BoundField DataField="TotalCostValue" HeaderText="Cost Value (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end fw-bold" ItemStyle-CssClass="text-end fw-bold" />
+                            <asp:BoundField DataField="TotalSellValue" HeaderText="Sell Value (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end fw-bold" ItemStyle-CssClass="text-end fw-bold text-primary" />
+                            <asp:BoundField DataField="ExpectedProfit" HeaderText="Profit (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end fw-bold" ItemStyle-CssClass="text-end fw-bold text-success" />
+                            <asp:BoundField DataField="StockStatusText" HeaderText="Status" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center fw-bold text-nowrap" />
+                            <asp:TemplateField HeaderText="Item Batches" HeaderStyle-CssClass="bg-light text-center no-print" ItemStyle-CssClass="text-center no-print">
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="btnViewStockBatches" runat="server" CommandName="ViewItemBatches" CommandArgument='<%# Eval("ItemID") %>'
+                                        CssClass="btn btn-outline-primary btn-sm py-0 fw-bold" CausesValidation="false">
+                                        <i class="fas fa-layer-group me-1"></i> View All
+                                    </asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                        <EmptyDataTemplate>
+                            <div class="text-center py-4 text-muted">No stock items match the selected filter. Switch Stock Status to "All Items" to inspect out-of-stock items.</div>
+                        </EmptyDataTemplate>
+                    </asp:GridView>
+                </div>
+            </div>
+
+            <!-- BATCH-WISE STOCK DETAILS MODAL -->
+            <asp:Panel ID="pnlStockBatchModal" runat="server" Visible="false">
+                <div style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 1055; display: flex; align-items: center; justify-content: center; padding: 16px;">
+                    <div class="card shadow-lg w-100" style="max-width: 980px; max-height: 92vh; overflow-y: auto; border-color: #0d9488;">
+                        <div class="card-header text-white py-2 d-flex justify-content-between align-items-center" style="background-color: #0d9488;">
+                            <strong class="fs-6"><i class="fas fa-layer-group me-2"></i>Active FIFO Stock Batches Detail</strong>
+                            <div class="d-flex gap-2">
+                                <asp:LinkButton ID="btnCloseStockBatchModal" runat="server" CssClass="btn btn-outline-light btn-sm" OnClick="btnCloseStockBatchModal_Click" CausesValidation="false">
+                                    <i class="fas fa-times"></i> Close
+                                </asp:LinkButton>
+                            </div>
+                        </div>
+                        <div class="card-body bg-light">
+                            <div class="card border-secondary mb-3">
+                                <div class="card-body py-2 px-3 bg-white">
+                                    <div class="row g-2 small">
+                                        <div class="col-md-4"><strong>Item:</strong> <asp:Label ID="lblBatchModalItemName" runat="server" CssClass="fw-bold text-dark"></asp:Label></div>
+                                        <div class="col-md-2"><strong>Code:</strong> <asp:Label ID="lblBatchModalItemCode" runat="server" CssClass="fw-bold text-primary"></asp:Label></div>
+                                        <div class="col-md-3"><strong>Category:</strong> <asp:Label ID="lblBatchModalCategory" runat="server" CssClass="fw-bold"></asp:Label></div>
+                                        <div class="col-md-3"><strong>Station:</strong> <asp:Label ID="lblBatchModalStation" runat="server"></asp:Label></div>
+                                        <div class="col-md-4"><strong>Total Available:</strong> <asp:Label ID="lblBatchModalTotalQty" runat="server" CssClass="fw-bold text-primary"></asp:Label></div>
+                                        <div class="col-md-4"><strong>Total Cost Value:</strong> Rs. <asp:Label ID="lblBatchModalCostValue" runat="server" CssClass="fw-bold text-dark"></asp:Label></div>
+                                        <div class="col-md-4"><strong>Total Selling Value:</strong> Rs. <asp:Label ID="lblBatchModalSellValue" runat="server" CssClass="fw-bold text-success"></asp:Label></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive bg-white border rounded">
+                                <asp:GridView ID="gvStockItemBatches" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered table-striped mb-0 align-middle">
+                                    <Columns>
+                                        <asp:BoundField DataField="StationName" HeaderText="Station" HeaderStyle-CssClass="bg-light fw-bold" />
+                                        <asp:BoundField DataField="BatchID" HeaderText="Batch #" DataFormatString="#{0}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center fw-bold" />
+                                        <asp:BoundField DataField="ReceivedDate" HeaderText="Received Date" DataFormatString="{0:yyyy-MM-dd HH:mm}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
+                                        <asp:BoundField DataField="SourceReference" HeaderText="Source / Purchase Ref" HeaderStyle-CssClass="bg-light" />
+                                        <asp:BoundField DataField="ReceivedQuantity" HeaderText="Initial Qty" DataFormatString="{0:0.##}" HeaderStyle-CssClass="bg-light text-end" ItemStyle-CssClass="text-end" />
+                                        <asp:BoundField DataField="RemainingQuantity" HeaderText="Remaining Qty" DataFormatString="{0:0.##}" HeaderStyle-CssClass="bg-light text-end fw-bold" ItemStyle-CssClass="text-end fw-bold text-primary" />
+                                        <asp:BoundField DataField="UnitCostPerSalesUnit" HeaderText="Unit Cost (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end" ItemStyle-CssClass="text-end" />
+                                        <asp:BoundField DataField="SellingPricePerSalesUnit" HeaderText="Sell Price (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end" ItemStyle-CssClass="text-end text-success fw-bold" />
+                                        <asp:BoundField DataField="BatchCostValue" HeaderText="Cost Value (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end fw-bold" ItemStyle-CssClass="text-end fw-bold" />
+                                        <asp:BoundField DataField="BatchSellValue" HeaderText="Sell Value (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-end fw-bold" ItemStyle-CssClass="text-end fw-bold text-primary" />
+                                    </Columns>
+                                    <EmptyDataTemplate>
+                                        <div class="text-center py-3 text-muted">No active stock batches remaining for this item in the selected station.</div>
+                                    </EmptyDataTemplate>
+                                </asp:GridView>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </asp:Panel>
+
+            <script type="text/javascript">
+                function filterStockReportTable() {
+                    var input = document.getElementById('<%= txtStockSearch.ClientID %>');
+                    var grid = document.getElementById('<%= gvStockReport.ClientID %>');
+                    if (!input || !grid) return;
+
+                    var q = (input.value || '').trim().toLowerCase();
+                    var rows = grid.getElementsByTagName('tr');
+                    for (var i = 1; i < rows.length; i++) {
+                        var row = rows[i];
+                        if (row.getElementsByTagName('td').length <= 1) continue;
+                        if (row.classList && row.classList.contains('grand-total-row')) continue;
+                        var text = (row.innerText || row.textContent || '').toLowerCase();
+                        row.style.display = (!q || text.indexOf(q) !== -1) ? '' : 'none';
+                    }
+                }
+
+                function clearStockReportSearch() {
+                    var input = document.getElementById('<%= txtStockSearch.ClientID %>');
+                    if (input) {
+                        input.value = '';
+                        filterStockReportTable();
+                        input.focus();
+                    }
+                }
+
+                function printStockReport() {
+                    var grid = document.getElementById('<%= gvStockReport.ClientID %>');
+                    var stEl = document.getElementById('<%= ddlStockStation.ClientID %>');
+                    var catEl = document.getElementById('<%= ddlStockCategory.ClientID %>');
+                    var statEl = document.getElementById('<%= ddlStockStatus.ClientID %>');
+                    var titleEl = document.getElementById('<%= lblPageTitle.ClientID %>');
+
+                    var barTitle = titleEl ? titleEl.innerText.replace(' - Stock Report', '') : 'Wardroom Bar';
+                    var stTxt = (stEl && stEl.selectedIndex >= 0) ? stEl.options[stEl.selectedIndex].text : 'All Stations';
+                    var catTxt = (catEl && catEl.selectedIndex >= 0) ? catEl.options[catEl.selectedIndex].text : 'All Categories';
+                    var statTxt = (statEl && statEl.selectedIndex >= 0) ? statEl.options[statEl.selectedIndex].text : '';
+
+                    var headersHtml = '<tr>';
+                    var rowsHtml = '';
+                    if (grid) {
+                        var trs = grid.querySelectorAll('tr');
+                        if (trs.length > 0) {
+                            var ths = trs[0].querySelectorAll('th');
+                            for (var c = 0; c < ths.length; c++) {
+                                if (ths[c].classList && ths[c].classList.contains('no-print')) continue;
+                                var align = (c === 8 || (c >= 10 && c <= 14)) ? 'right' : ((c === 4 || c === 5 || c === 7 || c === 9 || c === 15) ? 'center' : 'left');
+                                headersHtml += '<th style="text-align:' + align + ';">' + ths[c].innerText + '</th>';
+                            }
+                            headersHtml += '</tr>';
+
+                            for (var r = 1; r < trs.length; r++) {
+                                if (trs[r].style.display === 'none') continue;
+                                var tds = trs[r].querySelectorAll('td');
+                                if (tds.length <= 1) continue;
+                                var isFooter = trs[r].classList && trs[r].classList.contains('grand-total-row');
+                                rowsHtml += isFooter ? '<tr style="font-weight:bold;background:#e2e8f0;">' : '<tr>';
+                                for (var c2 = 0; c2 < tds.length; c2++) {
+                                    if (tds[c2].classList && tds[c2].classList.contains('no-print')) continue;
+                                    var align2 = (c2 === 8 || (c2 >= 10 && c2 <= 14)) ? 'right' : ((c2 === 4 || c2 === 5 || c2 === 7 || c2 === 9 || c2 === 15) ? 'center' : 'left');
+                                    rowsHtml += '<td style="text-align:' + align2 + ';">' + tds[c2].innerText + '</td>';
+                                }
+                                rowsHtml += '</tr>';
+                            }
+                        }
+                    }
+                    if (!rowsHtml) rowsHtml = '<tr><td colspan="16" style="text-align:center; padding:14px;">No stock records to print.</td></tr>';
+
+                    var totCost = document.getElementById('<%= lblStockTotalCostValue.ClientID %>')?.innerText || '0.00';
+                    var totSell = document.getElementById('<%= lblStockTotalSellValue.ClientID %>')?.innerText || '0.00';
+                    var totProfit = document.getElementById('<%= lblStockExpectedProfit.ClientID %>')?.innerText || '0.00';
+
+                    var w = window.open('', '_blank', 'width=1120,height=780');
+                    w.document.write('<!DOCTYPE html><html><head><title>Stock Report</title>');
+                    w.document.write('<style>body{font-family:Segoe UI,Arial,sans-serif;font-size:11px;padding:18px;color:#111;} h3,h5{margin:0;text-align:center;} .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;padding:8px 12px;background:#f4f6f9;border:1px solid #ccc;} .kpis{display:flex;gap:12px;margin-bottom:12px;} .kpi{flex:1;border:1px solid #ccc;padding:6px 10px;text-align:center;background:#fafafa;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #ccc;padding:5px 7px;} th{background:#0f766e;color:#fff;}</style>');
+                    w.document.write('</head><body>');
+                    w.document.write('<h3>SRI LANKA COAST GUARD - ' + barTitle.toUpperCase() + '</h3>');
+                    w.document.write('<h5 style="margin-top:4px;">CURRENT BAR STOCK &amp; VALUATION REPORT</h5>');
+                    w.document.write('<div class="meta"><span><strong>Station:</strong> ' + stTxt + '</span><span><strong>Category:</strong> ' + catTxt + '</span><span><strong>Filter:</strong> ' + statTxt + '</span><span><strong>Printed On:</strong> ' + new Date().toLocaleString() + '</span></div>');
+                    w.document.write('<div class="kpis"><div class="kpi"><strong>Stock Cost Value</strong><div>Rs. ' + totCost + '</div></div><div class="kpi"><strong>Stock Selling Value</strong><div>Rs. ' + totSell + '</div></div><div class="kpi"><strong>Expected Profit</strong><div>Rs. ' + totProfit + '</div></div></div>');
+                    w.document.write('<table><thead>' + headersHtml + '</thead><tbody>' + rowsHtml + '</tbody></table>');
+                    w.document.write('</body></html>');
+                    w.document.close();
+                    w.focus();
+                    setTimeout(function () { w.print(); }, 250);
+                }
+            </script>
+        </asp:Panel>
+
+        <!-- USER TRANSACTIONS & SYSTEM ACTIVITY LOGS -->
+        <asp:Panel ID="pnlUserTransactions" runat="server" Visible="false">
+            <div class="card shadow-sm mb-3" style="border-color: #b45309;">
+                <div class="card-header text-white py-2 d-flex justify-content-between align-items-center" style="background-color: #b45309;">
+                    <strong class="fs-6"><i class="fas fa-user-shield me-1"></i> System User Logs &amp; Activity Report Filter</strong>
+                </div>
+                <div class="card-body bg-light">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">From Date</label>
+                            <asp:TextBox ID="txtUserLogFromDate" runat="server" TextMode="Date" CssClass="form-control fw-bold"></asp:TextBox>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">To Date</label>
+                            <asp:TextBox ID="txtUserLogToDate" runat="server" TextMode="Date" CssClass="form-control fw-bold"></asp:TextBox>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Station</label>
+                            <asp:DropDownList ID="ddlUserLogStation" runat="server" CssClass="form-select"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Module / Activity</label>
+                            <asp:DropDownList ID="ddlUserLogModule" runat="server" CssClass="form-select fw-bold">
+                                <asp:ListItem Value="ALL" Selected="True">All Activities</asp:ListItem>
+                                <asp:ListItem Value="POS">POS Sales &amp; Voids</asp:ListItem>
+                                <asp:ListItem Value="PURCHASE">Purchases &amp; Approvals</asp:ListItem>
+                                <asp:ListItem Value="RECOVERY">Recoveries &amp; Settlements</asp:ListItem>
+                                <asp:ListItem Value="CASHBOOK">Cash Book Entries</asp:ListItem>
+                                <asp:ListItem Value="STOCK">Stock Adjustments / Damage</asp:ListItem>
+                                <asp:ListItem Value="AUDIT">System / Config Audit Logs</asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">System User</label>
+                            <asp:DropDownList ID="ddlUserLogOperator" runat="server" CssClass="form-select"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Search Details</label>
+                            <asp:TextBox ID="txtUserLogSearch" runat="server" CssClass="form-control" placeholder="User, Ref, Action..."></asp:TextBox>
+                        </div>
+                        <div class="col-md-12 d-flex gap-2 justify-content-end flex-wrap">
+                            <asp:LinkButton ID="btnLoadUserTransactions" runat="server" CssClass="btn text-white fw-bold" style="background-color: #b45309; border-color: #b45309;" OnClick="btnLoadUserTransactions_Click">
+                                <i class="fas fa-search me-1"></i> Load User Logs
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnExportUserLogsExcel" runat="server" CssClass="btn btn-success fw-bold" OnClick="btnExportUserLogsExcel_Click">
+                                <i class="fas fa-file-excel me-1"></i> Export Excel
+                            </asp:LinkButton>
+                            <button type="button" class="btn btn-dark fw-bold" onclick="printUserTransactionsReport();">
+                                <i class="fas fa-print me-1"></i> Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI SUMMARY -->
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-md">
+                    <div class="card bg-light p-2 text-center h-100 d-flex flex-column justify-content-center" style="border-color: #b45309;">
+                        <small class="text-secondary fw-bold">TOTAL ACTIVITIES</small>
+                        <h5 class="mb-0 fw-bold" style="color: #b45309;"><asp:Label ID="lblUserLogTotalCount" runat="server" Text="0"></asp:Label></h5>
+                    </div>
+                </div>
+                <div class="col-6 col-md">
+                    <div class="card bg-light border-primary p-2 text-center h-100 d-flex flex-column justify-content-center">
+                        <small class="text-secondary fw-bold">ACTIVE SYSTEM USERS</small>
+                        <h5 class="text-primary mb-0 fw-bold"><asp:Label ID="lblUserLogUserCount" runat="server" Text="0"></asp:Label></h5>
+                    </div>
+                </div>
+                <div class="col-6 col-md">
+                    <div class="card bg-light border-success p-2 text-center h-100 d-flex flex-column justify-content-center">
+                        <small class="text-secondary fw-bold">POS &amp; RECOVERIES</small>
+                        <h5 class="text-success mb-0 fw-bold"><asp:Label ID="lblUserLogSalesRecCount" runat="server" Text="0"></asp:Label></h5>
+                    </div>
+                </div>
+                <div class="col-6 col-md">
+                    <div class="card bg-light border-info p-2 text-center h-100 d-flex flex-column justify-content-center">
+                        <small class="text-secondary fw-bold">PURCHASES &amp; STOCK</small>
+                        <h5 class="text-info mb-0 fw-bold"><asp:Label ID="lblUserLogStockPurCount" runat="server" Text="0"></asp:Label></h5>
+                    </div>
+                </div>
+                <div class="col-12 col-md">
+                    <div class="card bg-light border-secondary p-2 text-center h-100 d-flex flex-column justify-content-center">
+                        <small class="text-secondary fw-bold">SYSTEM AUDIT LOGS</small>
+                        <h5 class="text-dark mb-0 fw-bold"><asp:Label ID="lblUserLogAuditCount" runat="server" Text="0"></asp:Label></h5>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 1: OPERATOR SUMMARY -->
+            <div class="card shadow-sm border-secondary mb-3">
+                <div class="card-header bg-secondary text-white py-2 d-flex justify-content-between align-items-center">
+                    <strong class="fs-6"><i class="fas fa-users-cog me-1"></i> Operator / User Activity Summary</strong>
+                    <span class="badge bg-light text-dark">Per-User Breakdown</span>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <asp:GridView ID="gvUserLogSummary" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered table-striped table-hover mb-0 align-middle">
+                        <Columns>
+                            <asp:BoundField DataField="OperatorDisplay" HeaderText="System User (Rank &amp; Name)" HeaderStyle-CssClass="bg-light fw-bold" ItemStyle-CssClass="fw-bold" />
+                            <asp:BoundField DataField="OperatorLoginID" HeaderText="Login / NIC" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
+                            <asp:BoundField DataField="PosCount" HeaderText="POS Sales" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-primary fw-bold" />
+                            <asp:BoundField DataField="PurchaseCount" HeaderText="Purchases / Appr." HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
+                            <asp:BoundField DataField="RecoveryCount" HeaderText="Recoveries" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-success fw-bold" />
+                            <asp:BoundField DataField="CashBookCount" HeaderText="Cash Book" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
+                            <asp:BoundField DataField="StockOpCount" HeaderText="Stock Ops" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
+                            <asp:BoundField DataField="AuditCount" HeaderText="Audit Logs" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
+                            <asp:BoundField DataField="TotalCount" HeaderText="Total Activities" HeaderStyle-CssClass="bg-light text-center fw-bold" ItemStyle-CssClass="text-center fw-bold text-dark" />
+                            <asp:BoundField DataField="LastActivity" HeaderText="Last Activity" DataFormatString="{0:yyyy-MM-dd HH:mm}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap" />
+                        </Columns>
+                        <EmptyDataTemplate>
+                            <div class="text-center py-3 text-muted">No system user activities recorded for the selected date range and filters.</div>
+                        </EmptyDataTemplate>
+                    </asp:GridView>
+                </div>
+            </div>
+
+            <!-- SECTION 2: DETAILED LOGS & TRANSACTIONS -->
+            <div class="card shadow-sm" style="border-color: #b45309;">
+                <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+                    <strong class="fs-6"><i class="fas fa-history me-1"></i> Detailed System User Logs &amp; Activities</strong>
+                    <span class="badge bg-warning text-dark">Chronological Audit Trail</span>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <asp:GridView ID="gvUserTransactions" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered table-striped table-hover mb-0 align-middle">
+                        <Columns>
+                            <asp:BoundField DataField="EventDate" HeaderText="Date &amp; Time" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap small" />
+                            <asp:BoundField DataField="StationName" HeaderText="Station" HeaderStyle-CssClass="bg-light" ItemStyle-CssClass="text-nowrap" />
+                            <asp:BoundField DataField="OperatorDisplay" HeaderText="System User" HeaderStyle-CssClass="bg-light fw-bold" ItemStyle-CssClass="fw-bold" />
+                            <asp:BoundField DataField="OperatorLoginID" HeaderText="Login / NIC" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center text-nowrap small" />
+                            <asp:BoundField DataField="ModuleName" HeaderText="Module" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center fw-bold text-nowrap" />
+                            <asp:BoundField DataField="ActionType" HeaderText="Action / Event" HeaderStyle-CssClass="bg-light fw-bold" ItemStyle-CssClass="fw-bold text-primary" />
+                            <asp:BoundField DataField="ReferenceNo" HeaderText="Ref / Receipt No" HeaderStyle-CssClass="bg-light" ItemStyle-CssClass="text-nowrap" />
+                            <asp:BoundField DataField="Details" HeaderText="Activity Details / Remarks" HeaderStyle-CssClass="bg-light" />
+                            <asp:BoundField DataField="AmountDisplay" HeaderText="Amount / Value (Rs.)" HeaderStyle-CssClass="bg-light text-end" ItemStyle-CssClass="text-end fw-bold text-nowrap" />
+                            <asp:BoundField DataField="SourceIP" HeaderText="IP / Source" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center small text-muted text-nowrap" />
+                        </Columns>
+                        <EmptyDataTemplate>
+                            <div class="text-center py-4 text-muted">No user activity logs found matching the selected filters.</div>
+                        </EmptyDataTemplate>
+                    </asp:GridView>
+                </div>
+            </div>
+
+            <script type="text/javascript">
+                function printUserTransactionsReport() {
+                    var sumGrid = document.getElementById('<%= gvUserLogSummary.ClientID %>');
+                    var detGrid = document.getElementById('<%= gvUserTransactions.ClientID %>');
+                    var fromEl = document.getElementById('<%= txtUserLogFromDate.ClientID %>');
+                    var toEl = document.getElementById('<%= txtUserLogToDate.ClientID %>');
+                    var stEl = document.getElementById('<%= ddlUserLogStation.ClientID %>');
+                    var modEl = document.getElementById('<%= ddlUserLogModule.ClientID %>');
+                    var usrEl = document.getElementById('<%= ddlUserLogOperator.ClientID %>');
+                    var titleEl = document.getElementById('<%= lblPageTitle.ClientID %>');
+
+                    var barTitle = titleEl ? titleEl.innerText.replace(' - User Transactions', '') : 'Wardroom Bar';
+                    var fromTxt = fromEl ? fromEl.value : '';
+                    var toTxt = toEl ? toEl.value : '';
+                    var stTxt = (stEl && stEl.selectedIndex >= 0) ? stEl.options[stEl.selectedIndex].text : 'All Stations';
+                    var modTxt = (modEl && modEl.selectedIndex >= 0) ? modEl.options[modEl.selectedIndex].text : 'All Activities';
+                    var usrTxt = (usrEl && usrEl.selectedIndex >= 0) ? usrEl.options[usrEl.selectedIndex].text : 'All Users';
+
+                    var w = window.open('', '_blank', 'width=1160,height=780');
+                    w.document.write('<!DOCTYPE html><html><head><title>User Transactions &amp; System Logs</title>');
+                    w.document.write('<style>body{font-family:Segoe UI,Arial,sans-serif;font-size:11px;padding:18px;color:#111;} h3,h4,h5{margin:0;text-align:center;} h4{text-align:left;margin:14px 0 6px 0;color:#b45309;} .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0;padding:8px 12px;background:#f4f6f9;border:1px solid #ccc;} table{width:100%;border-collapse:collapse;margin-bottom:14px;} th,td{border:1px solid #ccc;padding:5px 7px;} th{background:#b45309;color:#fff;}</style>');
+                    w.document.write('</head><body>');
+                    w.document.write('<h3>SRI LANKA COAST GUARD - ' + barTitle.toUpperCase() + '</h3>');
+                    w.document.write('<h5 style="margin-top:4px;">SYSTEM USER TRANSACTIONS &amp; ACTIVITY AUDIT REPORT</h5>');
+                    w.document.write('<div class="meta"><span><strong>Period:</strong> ' + fromTxt + ' to ' + toTxt + '</span><span><strong>Station:</strong> ' + stTxt + '</span><span><strong>Module:</strong> ' + modTxt + '</span><span><strong>User:</strong> ' + usrTxt + '</span><span><strong>Printed:</strong> ' + new Date().toLocaleString() + '</span></div>');
+                    w.document.write('<h4>1. Operator / User Activity Summary</h4>');
+                    w.document.write(sumGrid ? sumGrid.outerHTML : '<p>No summary data.</p>');
+                    w.document.write('<h4>2. Detailed System User Logs &amp; Activities</h4>');
+                    w.document.write(detGrid ? detGrid.outerHTML : '<p>No detailed activity logs.</p>');
+                    w.document.write('</body></html>');
+                    w.document.close();
+                    w.focus();
+                    setTimeout(function () { w.print(); }, 250);
+                }
+            </script>
+        </asp:Panel>
+
         <!-- REPORT TABS -->
         <ul id="ulReportTabs" runat="server" class="nav nav-pills mb-3" role="tablist">
             <li class="nav-item" id="liTabMonthlyRecovery" runat="server" visible="false">
@@ -1185,7 +1696,7 @@
                     <strong class="fs-6"><i class="fas fa-table me-1"></i> Beverage Stock Movement & Profitability Ledger</strong>
                 </div>
                 <div class="card-body p-0" style="overflow-x: auto;">
-                    <asp:GridView ID="gvCrossAccount" runat="server" AutoGenerateColumns="false" CssClass="table table-sm table-bordered table-striped table-hover mb-0">
+                    <asp:GridView ID="gvCrossAccount" runat="server" AutoGenerateColumns="false" ShowFooter="true" CssClass="table table-sm table-bordered table-striped table-hover mb-0">
                         <Columns>
                             <asp:BoundField DataField="ItemName" HeaderText="Item Name" HeaderStyle-CssClass="bg-light fw-bold" />
                             <asp:BoundField DataField="ServingUnit" HeaderText="Unit" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />

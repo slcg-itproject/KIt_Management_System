@@ -37,10 +37,11 @@ namespace CG_Dashboard
                 pnlCashPayment.Visible = canAccessSettlement;
                 pnlIndividualConsumption.Visible = canAccessSettlement || PermissionManager.CanAccessUrlForCurrentUser("Bar_Reports.aspx?bar=Officers");
                 pnlReports.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bar_Reports.aspx?bar=Officers");
+                pnlQuickItemSearch.Visible = pnlPOS.Visible || pnlProductStock.Visible || pnlPurchases.Visible || pnlReports.Visible;
                 pnlAdminUser.Visible = canAccessSettlement &&
                     (AccessControlService.IsAdministratorForCurrentUser() || PermissionManager.CanPerformActionsForCurrentUser("Bar_Settlement_Recovery.aspx?bar=Officers"));
 
-                pnlNoLinks.Visible = !(pnlPOS.Visible || pnlCashPayment.Visible || pnlProductStock.Visible || pnlPurchases.Visible ||
+                pnlNoLinks.Visible = !(pnlPOS.Visible || pnlCashPayment.Visible || pnlQuickItemSearch.Visible || pnlProductStock.Visible || pnlPurchases.Visible ||
                                        pnlStockAdjustment.Visible || pnlIndividualConsumption.Visible || pnlReports.Visible || pnlAdminUser.Visible);
             }
         }

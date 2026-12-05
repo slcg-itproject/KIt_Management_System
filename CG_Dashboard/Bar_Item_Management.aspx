@@ -93,9 +93,12 @@
                     <i class="fas fa-cocktail me-2"></i>
                     <asp:Label ID="lblPageTitle" runat="server" Text="Wardroom Bar - Product & Stock Configuration"></asp:Label>
                 </h3>
-                <small class="text-muted">Register beverage items, bottle-to-tot conversions &amp; minimum stock levels</small>
+                <small id="lblPageSubtitle" runat="server" class="text-muted">Register beverage items, bottle-to-tot conversions &amp; minimum stock levels</small>
             </div>
             <div class="d-flex align-items-center gap-2">
+                <asp:HyperLink ID="hlBackToBarSystem" runat="server" NavigateUrl="~/Officers_Bar_Quick_Access.aspx" Visible="false" CssClass="btn btn-outline-secondary btn-sm fw-bold">
+                    <i class="fas fa-arrow-left me-1"></i> Bar Management System
+                </asp:HyperLink>
                 <span class="badge px-3 py-2 fs-6" style="background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9;">
                     <i class="fas fa-map-marker-alt text-danger me-1"></i> Current Station: <asp:Label ID="lblCurrentStation" runat="server"></asp:Label>
                 </span>
@@ -111,6 +114,129 @@
 
         <asp:Label ID="lblMessage" runat="server" CssClass="fw-bold d-block mb-3"></asp:Label>
 
+        <!-- QUICK ITEM SEARCH VIEW (?mode=quicksearch) -->
+        <asp:Panel ID="pnlQuickItemSearchView" runat="server" Visible="false">
+            <div class="card shadow-sm border-info mb-3">
+                <div class="card-header bg-info text-white py-2 d-flex justify-content-between align-items-center">
+                    <strong class="fs-6"><i class="fas fa-search me-1"></i> Instant Item Availability &amp; Price Lookup</strong>
+                    <small>Type item name, code, or category to filter instantaneously</small>
+                </div>
+                <div class="card-body bg-light">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold text-dark">Quick Search (Item Name / Code / Category / Price)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fas fa-search text-info"></i></span>
+                                <asp:TextBox ID="txtQuickSearchQuery" runat="server" CssClass="form-control form-control-lg fw-bold"
+                                    placeholder="Type e.g. Beer, Arrack, VAT, 1001..."
+                                    oninput="filterQuickSearchTable();" onkeyup="filterQuickSearchTable();"
+                                    onkeydown="if (event.key === 'Enter') { event.preventDefault(); filterQuickSearchTable(); return false; }"></asp:TextBox>
+                                <button type="button" class="btn btn-outline-secondary" onclick="clearQuickSearchQuery();" title="Clear Search">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Station</label>
+                            <asp:DropDownList ID="ddlQsStation" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlQsFilter_SelectedIndexChanged"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Category</label>
+                            <asp:DropDownList ID="ddlQsCategory" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlQsFilter_SelectedIndexChanged"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Availability</label>
+                            <asp:DropDownList ID="ddlQsStockFilter" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlQsFilter_SelectedIndexChanged">
+                                <asp:ListItem Value="INSTOCK" Selected="True">Available Only (In Stock)</asp:ListItem>
+                                <asp:ListItem Value="ALL">All Active Items</asp:ListItem>
+                                <asp:ListItem Value="HEALTHY">In Stock (Healthy Only)</asp:ListItem>
+                                <asp:ListItem Value="LOW">Low Stock Warning</asp:ListItem>
+                                <asp:ListItem Value="OUT">Out of Stock (0)</asp:ListItem>
+                            </asp:DropDownList>
+                        </div>
+                        <div class="col-md-1">
+                            <asp:LinkButton ID="btnQsRefresh" runat="server" CssClass="btn btn-info text-white fw-bold w-100" OnClick="btnQsRefresh_Click" ToolTip="Refresh Live Stock">
+                                <i class="fas fa-sync-alt"></i>
+                            </asp:LinkButton>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK SEARCH KPI COUNTERS -->
+            <div style="display:none;">
+                <asp:LinkButton ID="btnQsKpiAll" runat="server" CommandArgument="ALL" OnClick="btnQsKpiFilter_Click" CausesValidation="false" Text="All" />
+                <asp:LinkButton ID="btnQsKpiHealthy" runat="server" CommandArgument="HEALTHY" OnClick="btnQsKpiFilter_Click" CausesValidation="false" Text="Healthy" />
+                <asp:LinkButton ID="btnQsKpiLow" runat="server" CommandArgument="LOW" OnClick="btnQsKpiFilter_Click" CausesValidation="false" Text="Low" />
+                <asp:LinkButton ID="btnQsKpiOut" runat="server" CommandArgument="OUT" OnClick="btnQsKpiFilter_Click" CausesValidation="false" Text="Out" />
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-3 col-6">
+                    <asp:Panel ID="pnlQsKpiAll" runat="server" CssClass="card bg-light border-info p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show all active items">
+                        <small class="text-secondary fw-bold">SHOWING ITEMS</small>
+                        <h5 class="text-info mb-0 fw-bold"><span id="spnQsVisibleCount"><asp:Label ID="lblQsTotalItems" runat="server" Text="0"></asp:Label></span></h5>
+                    </asp:Panel>
+                </div>
+                <div class="col-md-3 col-6">
+                    <asp:Panel ID="pnlQsKpiHealthy" runat="server" CssClass="card bg-light border-success p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show healthy in-stock items">
+                        <small class="text-secondary fw-bold">IN STOCK (HEALTHY)</small>
+                        <h5 class="text-success mb-0 fw-bold"><asp:Label ID="lblQsInStockCount" runat="server" Text="0"></asp:Label></h5>
+                    </asp:Panel>
+                </div>
+                <div class="col-md-3 col-6">
+                    <asp:Panel ID="pnlQsKpiLow" runat="server" CssClass="card bg-light border-warning p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show low stock items">
+                        <small class="text-secondary fw-bold">LOW STOCK</small>
+                        <h5 class="text-warning mb-0 fw-bold"><asp:Label ID="lblQsLowStockCount" runat="server" Text="0"></asp:Label></h5>
+                    </asp:Panel>
+                </div>
+                <div class="col-md-3 col-6">
+                    <asp:Panel ID="pnlQsKpiOut" runat="server" CssClass="card bg-light border-danger p-2 text-center h-100 d-flex flex-column justify-content-center"
+                        style="cursor: pointer;" onclick="document.getElementById(this.getAttribute('data-btn')).click();" title="Click to show out-of-stock items">
+                        <small class="text-secondary fw-bold">OUT OF STOCK</small>
+                        <h5 class="text-danger mb-0 fw-bold"><asp:Label ID="lblQsOutOfStockCount" runat="server" Text="0"></asp:Label></h5>
+                    </asp:Panel>
+                </div>
+            </div>
+
+            <!-- QUICK SEARCH RESULTS TABLE -->
+            <div class="card shadow-sm border-secondary mb-4">
+                <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+                    <strong class="fs-6"><i class="fas fa-boxes me-1"></i> Available Bar Items &amp; Live Stock</strong>
+                    <span class="badge bg-light text-dark" id="spnQsFilterBadge">Live Instant Search Ready</span>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <asp:GridView ID="gvQuickSearchResults" runat="server" AutoGenerateColumns="false"
+                        CssClass="table table-hover table-striped table-bordered mb-0">
+                        <HeaderStyle CssClass="table-secondary text-nowrap" />
+                        <Columns>
+                            <asp:BoundField DataField="ItemCode" HeaderText="Code" ItemStyle-CssClass="fw-bold text-primary text-nowrap" />
+                            <asp:BoundField DataField="ItemName" HeaderText="Item Name" ItemStyle-CssClass="fw-bold" />
+                            <asp:BoundField DataField="CategoryName" HeaderText="Category" ItemStyle-CssClass="text-nowrap" />
+                            <asp:BoundField DataField="UnitDisplay" HeaderText="Unit (Buy -> Sell)" ItemStyle-CssClass="text-center text-nowrap" />
+                            <asp:BoundField DataField="AvailableStockDisplay" HeaderText="Available Stock" ItemStyle-CssClass="text-end fw-bold text-nowrap" />
+                            <asp:BoundField DataField="MinStockAlert" HeaderText="Min Alert" ItemStyle-CssClass="text-center text-muted text-nowrap" />
+                            <asp:BoundField DataField="SellingPrice" HeaderText="Selling Price (Rs.)" DataFormatString="{0:N2}" ItemStyle-CssClass="text-end fw-bold text-primary text-nowrap" />
+                            <asp:TemplateField HeaderText="Availability" ItemStyle-CssClass="text-center text-nowrap">
+                                <ItemTemplate>
+                                    <%# GetQuickSearchStatusBadge(Convert.ToDecimal(Eval("AvailableStock")), Convert.ToInt32(Eval("MinStockAlert"))) %>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                        <EmptyDataTemplate>
+                            <div class="text-center p-4 text-muted">No matching items found for the selected station and stock filter.</div>
+                        </EmptyDataTemplate>
+                    </asp:GridView>
+                    <div id="divQsNoClientMatch" class="text-center p-4 text-muted" style="display:none;">
+                        No items match your typed search query. Click <strong>Clear (X)</strong> or adjust the Availability filter.
+                    </div>
+                </div>
+            </div>
+        </asp:Panel>
+
+        <asp:Panel ID="pnlMasterItemManagement" runat="server" Visible="true">
         <!-- ITEM REGISTRATION / EDIT FORM -->
         <div id="productRegistrationCard" class="card shadow-sm mb-4 border-primary">
             <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
@@ -464,6 +590,7 @@
                 </div>
             </div>
         </div>
+        </asp:Panel>
     </div>
 
     <script type="text/javascript">
@@ -594,7 +721,53 @@
             if (filterBox && filterBox.value) {
                 filterItemsTable(filterBox.value);
             }
+            var qsBox = document.getElementById('<%= txtQuickSearchQuery.ClientID %>');
+            if (qsBox) {
+                qsBox.focus();
+                if (qsBox.value) filterQuickSearchTable();
+            }
         });
+
+        function clearQuickSearchQuery() {
+            var qsBox = document.getElementById('<%= txtQuickSearchQuery.ClientID %>');
+            if (qsBox) {
+                qsBox.value = "";
+                qsBox.focus();
+                filterQuickSearchTable();
+            }
+        }
+
+        function filterQuickSearchTable() {
+            var qsBox = document.getElementById('<%= txtQuickSearchQuery.ClientID %>');
+            var grid = document.getElementById('<%= gvQuickSearchResults.ClientID %>');
+            var noMatchEl = document.getElementById('divQsNoClientMatch');
+            var cntEl = document.getElementById('spnQsVisibleCount');
+            var badgeEl = document.getElementById('spnQsFilterBadge');
+            if (!grid) return;
+
+            var q = (qsBox ? qsBox.value : "").trim().toLowerCase();
+            var terms = q ? q.split(/\s+/) : [];
+            var rows = grid.querySelectorAll('tbody tr');
+            var dataRows = 0;
+            var visibleRows = 0;
+
+            rows.forEach(function (row) {
+                if (row.querySelector('th')) return;
+                if (row.cells && row.cells.length <= 1) return;
+                dataRows++;
+                var text = (row.textContent || row.innerText || "").toLowerCase();
+                var matched = true;
+                for (var i = 0; i < terms.length; i++) {
+                    if (text.indexOf(terms[i]) === -1) { matched = false; break; }
+                }
+                row.style.display = matched ? '' : 'none';
+                if (matched) visibleRows++;
+            });
+
+            if (cntEl && dataRows > 0) cntEl.textContent = visibleRows;
+            if (noMatchEl) noMatchEl.style.display = (dataRows > 0 && visibleRows === 0) ? 'block' : 'none';
+            if (badgeEl) badgeEl.textContent = q ? ('Matched ' + visibleRows + ' of ' + dataRows + ' items') : ('Showing ' + dataRows + ' items');
+        }
     </script>
 </asp:Content>
 

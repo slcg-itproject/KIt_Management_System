@@ -79,11 +79,14 @@ namespace CG_Dashboard
                 txtIndToDate.Text = todayStr;
                 txtAnaFromDate.Text = monthFirstStr;
                 txtAnaToDate.Text = todayStr;
+                txtUserLogFromDate.Text = todayStr;
+                txtUserLogToDate.Text = todayStr;
                 txtCrossMonth.Text = currentMonth;
                 txtPLMonth.Text = currentMonth;
 
                 UpdateUIForActiveSystem();
                 LoadStationsDropdown();
+                LoadStockCategoriesDropdown();
                 if (pageMode == "hub")
                 {
                     ShowReportsHub();
@@ -102,6 +105,16 @@ namespace CG_Dashboard
                 {
                     ShowCommonAnalysisView();
                     LoadCommonBarAnalysis();
+                }
+                else if (pageMode == "stock")
+                {
+                    ShowStockReportView();
+                    LoadStockReport();
+                }
+                else if (pageMode == "userlogs")
+                {
+                    ShowUserTransactionsView();
+                    LoadUserTransactionsReport();
                 }
                 else if (pageMode == "recovery")
                 {
@@ -127,7 +140,9 @@ namespace CG_Dashboard
             bool dailyMode = (pageMode == "daily");
             bool indMode = (pageMode == "indconsumption");
             bool anaMode = (pageMode == "analysis");
-            bool accountingMode = !recoveryMode && !hubMode && !dailyMode && !indMode && !anaMode;
+            bool stockMode = (pageMode == "stock");
+            bool userLogMode = (pageMode == "userlogs");
+            bool accountingMode = !recoveryMode && !hubMode && !dailyMode && !indMode && !anaMode && !stockMode && !userLogMode;
             string sysName = (activeSystem == BarDatabaseHelper.SystemSeniorSailors) ? "Senior Sailors' Bar" : "Officers' Bar";
 
             lblCurrentStation.Text = station;
@@ -137,17 +152,19 @@ namespace CG_Dashboard
             hlBackToAdminFromRecovery.NavigateUrl = $"~/Bar_Settlement_Recovery.aspx?bar={activeSystem}&mode=admin";
 
             hlBackFromReportsHub.Visible = hubMode && (activeSystem == BarDatabaseHelper.SystemOfficers);
-            hlBackToReportsHub.Visible = dailyMode || indMode || anaMode || accountingMode;
+            hlBackToReportsHub.Visible = dailyMode || indMode || anaMode || stockMode || userLogMode || accountingMode;
             hlBackToReportsHub.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=hub";
             hlGoDailyTransactionReport.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=daily";
             hlGoAccountReports.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=accounting";
             hlGoIndConsumptionRanking.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=indconsumption";
             hlGoCommonAnalysis.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=analysis";
+            hlGoStockReport.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=stock";
+            hlGoUserTransactions.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=userlogs";
 
             if (hubMode)
             {
                 lblPageTitle.Text = $"{sysName} - Report and Analysis";
-                lblPageSubtitle.InnerText = "Choose Daily Transaction Report, Account Reports, Individual Consumption, or Common Bar Analysis";
+                lblPageSubtitle.InnerText = "Choose Daily Transaction Report, Account Reports, Individual Consumption, Common Bar Analysis, Stock Report, or User Transactions";
             }
             else if (dailyMode)
             {
@@ -163,6 +180,16 @@ namespace CG_Dashboard
             {
                 lblPageTitle.Text = $"{sysName} - Common Bar Analysis";
                 lblPageSubtitle.InnerText = "Graphical decision support for item type mix, fast-moving items, sales trends, and stock reorder alerts";
+            }
+            else if (stockMode)
+            {
+                lblPageTitle.Text = $"{sysName} - Stock Report";
+                lblPageSubtitle.InnerText = "View current live stock quantities, bottle equivalents, FIFO batch cost & selling values, and stock alerts";
+            }
+            else if (userLogMode)
+            {
+                lblPageTitle.Text = $"{sysName} - User Transactions";
+                lblPageSubtitle.InnerText = "Inspect system user logs and operational activities across POS sales, purchases, approvals, recoveries, cash book, stock & audit logs";
             }
             else if (recoveryMode)
             {
@@ -182,6 +209,8 @@ namespace CG_Dashboard
             pnlDailyTransactionReport.Visible = false;
             pnlIndConsumptionAnalysis.Visible = false;
             pnlCommonAnalysis.Visible = false;
+            pnlStockReport.Visible = false;
+            pnlUserTransactions.Visible = false;
             pnlMonthlyRecovery.Visible = false;
             pnlCrossAccount.Visible = false;
             pnlCashBook.Visible = false;
@@ -194,6 +223,8 @@ namespace CG_Dashboard
             pnlDailyTransactionReport.Visible = true;
             pnlIndConsumptionAnalysis.Visible = false;
             pnlCommonAnalysis.Visible = false;
+            pnlStockReport.Visible = false;
+            pnlUserTransactions.Visible = false;
             pnlMonthlyRecovery.Visible = false;
             pnlCrossAccount.Visible = false;
             pnlCashBook.Visible = false;
@@ -206,6 +237,8 @@ namespace CG_Dashboard
             pnlDailyTransactionReport.Visible = false;
             pnlIndConsumptionAnalysis.Visible = true;
             pnlCommonAnalysis.Visible = false;
+            pnlStockReport.Visible = false;
+            pnlUserTransactions.Visible = false;
             pnlMonthlyRecovery.Visible = false;
             pnlCrossAccount.Visible = false;
             pnlCashBook.Visible = false;
@@ -218,6 +251,36 @@ namespace CG_Dashboard
             pnlDailyTransactionReport.Visible = false;
             pnlIndConsumptionAnalysis.Visible = false;
             pnlCommonAnalysis.Visible = true;
+            pnlStockReport.Visible = false;
+            pnlUserTransactions.Visible = false;
+            pnlMonthlyRecovery.Visible = false;
+            pnlCrossAccount.Visible = false;
+            pnlCashBook.Visible = false;
+            pnlProfitLoss.Visible = false;
+        }
+
+        private void ShowStockReportView()
+        {
+            pnlReportsHub.Visible = false;
+            pnlDailyTransactionReport.Visible = false;
+            pnlIndConsumptionAnalysis.Visible = false;
+            pnlCommonAnalysis.Visible = false;
+            pnlStockReport.Visible = true;
+            pnlUserTransactions.Visible = false;
+            pnlMonthlyRecovery.Visible = false;
+            pnlCrossAccount.Visible = false;
+            pnlCashBook.Visible = false;
+            pnlProfitLoss.Visible = false;
+        }
+
+        private void ShowUserTransactionsView()
+        {
+            pnlReportsHub.Visible = false;
+            pnlDailyTransactionReport.Visible = false;
+            pnlIndConsumptionAnalysis.Visible = false;
+            pnlCommonAnalysis.Visible = false;
+            pnlStockReport.Visible = false;
+            pnlUserTransactions.Visible = true;
             pnlMonthlyRecovery.Visible = false;
             pnlCrossAccount.Visible = false;
             pnlCashBook.Visible = false;
@@ -233,6 +296,7 @@ namespace CG_Dashboard
             Session["Bar_System_Mode"] = ddlSystemSelector.SelectedValue;
             UpdateUIForActiveSystem();
             LoadStationsDropdown();
+            LoadStockCategoriesDropdown();
             string mode = GetReportPageMode();
             if (mode == "hub")
             {
@@ -252,6 +316,16 @@ namespace CG_Dashboard
             {
                 ShowCommonAnalysisView();
                 LoadCommonBarAnalysis();
+            }
+            else if (mode == "stock" || pnlStockReport.Visible)
+            {
+                ShowStockReportView();
+                LoadStockReport();
+            }
+            else if (mode == "userlogs" || pnlUserTransactions.Visible)
+            {
+                ShowUserTransactionsView();
+                LoadUserTransactionsReport();
             }
             else if (mode == "recovery" || pnlMonthlyRecovery.Visible)
             {
@@ -335,6 +409,32 @@ namespace CG_Dashboard
                     ListItem liAna = ddlAnaStation.Items.FindByText(currStation);
                     if (liAna != null) ddlAnaStation.SelectedValue = liAna.Value;
                     ddlAnaStation.Enabled = isAdminUser;
+
+                    ddlStockStation.Items.Clear();
+                    if (isAdminUser)
+                    {
+                        ddlStockStation.Items.Add(new ListItem("All Stations", "0"));
+                    }
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        ddlStockStation.Items.Add(new ListItem(row["StationName"].ToString(), row["LocationID"].ToString()));
+                    }
+                    ListItem liStock = ddlStockStation.Items.FindByText(currStation);
+                    if (liStock != null) ddlStockStation.SelectedValue = liStock.Value;
+                    ddlStockStation.Enabled = isAdminUser;
+
+                    ddlUserLogStation.Items.Clear();
+                    if (isAdminUser)
+                    {
+                        ddlUserLogStation.Items.Add(new ListItem("All Stations", "0"));
+                    }
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        ddlUserLogStation.Items.Add(new ListItem(row["StationName"].ToString(), row["LocationID"].ToString()));
+                    }
+                    ListItem liUserLog = ddlUserLogStation.Items.FindByText(currStation);
+                    if (liUserLog != null) ddlUserLogStation.SelectedValue = liUserLog.Value;
+                    ddlUserLogStation.Enabled = isAdminUser;
                 }
             }
             catch (Exception ex)
@@ -379,6 +479,8 @@ namespace CG_Dashboard
             pnlDailyTransactionReport.Visible = false;
             pnlIndConsumptionAnalysis.Visible = false;
             pnlCommonAnalysis.Visible = false;
+            pnlStockReport.Visible = false;
+            pnlUserTransactions.Visible = false;
 
             tabBtnMonthlyRecovery.CssClass = (tabIndex == 1) ? "nav-link active fw-bold" : "nav-link fw-bold";
             tabBtnCrossAccount.CssClass = (tabIndex == 2) ? "nav-link active fw-bold" : "nav-link fw-bold";
@@ -468,40 +570,59 @@ namespace CG_Dashboard
             foreach (GridViewRow row in gv.Rows)
             {
                 if (row.RowType != DataControlRowType.DataRow) continue;
-                for (int colIdx = 0; colIdx < exportCols.Count; colIdx++)
-                {
-                    int srcIdx = exportCols[colIdx];
-                    string rawText = HttpUtility.HtmlDecode(row.Cells[srcIdx].Text ?? "").Replace("\u00A0", " ").Trim();
-                    var cell = ws.Cells[excelRow, colIdx + 1];
-                    BoundField bf = gv.Columns[srcIdx] as BoundField;
-                    string colHeader = HttpUtility.HtmlDecode(gv.Columns[srcIdx].HeaderText ?? "");
-                    bool isDecimalCol = bf != null &&
-                        ((bf.DataFormatString != null && (bf.DataFormatString.Contains("N2") || bf.DataFormatString.Contains("F2"))) ||
-                         Regex.IsMatch(colHeader, @"(Amount|Cost|Profit|Qty|Stock|Recovery|Cash|Rs\.)", RegexOptions.IgnoreCase));
+                WriteGridRowToExcel(ws, gv, exportCols, row, excelRow, false);
+                excelRow++;
+            }
 
-                    decimal numVal;
-                    if (isDecimalCol && decimal.TryParse(rawText, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out numVal))
-                    {
-                        cell.Value = numVal;
-                        cell.Style.Numberformat.Format = "#,##0.00";
-                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
-                    }
-                    else
-                    {
-                        cell.Value = rawText;
-                    }
-                    cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
-                    cell.Style.Border.Top.Style = ExcelBorderStyle.Thin;
-                    cell.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                    cell.Style.Border.Left.Style = ExcelBorderStyle.Thin;
-                    cell.Style.Border.Right.Style = ExcelBorderStyle.Thin;
-                }
+            if (gv.ShowFooter && gv.FooterRow != null && gv.FooterRow.Visible)
+            {
+                WriteGridRowToExcel(ws, gv, exportCols, gv.FooterRow, excelRow, true);
                 excelRow++;
             }
 
             if (exportCols.Count > 0)
             {
                 ws.Cells[1, 1, Math.Max(1, excelRow - 1), exportCols.Count].AutoFitColumns(10, 55);
+            }
+        }
+
+        private static void WriteGridRowToExcel(ExcelWorksheet ws, GridView gv, List<int> exportCols, GridViewRow row, int excelRow, bool isFooter)
+        {
+            for (int colIdx = 0; colIdx < exportCols.Count; colIdx++)
+            {
+                int srcIdx = exportCols[colIdx];
+                string rawText = HttpUtility.HtmlDecode(row.Cells[srcIdx].Text ?? "").Replace("\u00A0", " ").Trim();
+                var cell = ws.Cells[excelRow, colIdx + 1];
+                BoundField bf = gv.Columns[srcIdx] as BoundField;
+                string colHeader = HttpUtility.HtmlDecode(gv.Columns[srcIdx].HeaderText ?? "");
+                bool isDecimalCol = bf != null &&
+                    ((bf.DataFormatString != null && (bf.DataFormatString.Contains("N2") || bf.DataFormatString.Contains("F2"))) ||
+                     Regex.IsMatch(colHeader, @"(Amount|Recovery|Payment|Pending|Deduction|Balance|Cash|Total|Revenue|COGS|Profit|Cost|Sell|Qty|Stock|Rs\.)", RegexOptions.IgnoreCase));
+
+                decimal numVal;
+                if (isDecimalCol && decimal.TryParse(rawText, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out numVal))
+                {
+                    cell.Value = numVal;
+                    cell.Style.Numberformat.Format = "#,##0.00";
+                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                }
+                else
+                {
+                    cell.Value = rawText;
+                }
+
+                if (isFooter)
+                {
+                    cell.Style.Font.Bold = true;
+                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(226, 232, 240));
+                }
+
+                cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                cell.Style.Border.Top.Style = isFooter ? ExcelBorderStyle.Double : ExcelBorderStyle.Thin;
+                cell.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                cell.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                cell.Style.Border.Right.Style = ExcelBorderStyle.Thin;
             }
         }
 
@@ -803,8 +924,21 @@ namespace CG_Dashboard
                 lblDailySalesItemCount.Text = dtSales.Rows.Count.ToString("N0");
                 lblDailyOtherCount.Text = sortedOther.Rows.Count.ToString("N0");
 
+                gvDailyTransactionReport.ShowFooter = (dtSales.Rows.Count > 0);
                 gvDailyTransactionReport.DataSource = dtSales;
                 gvDailyTransactionReport.DataBind();
+                if (gvDailyTransactionReport.FooterRow != null && dtSales.Rows.Count > 0)
+                {
+                    gvDailyTransactionReport.FooterRow.CssClass = "table-secondary fw-bold";
+                    gvDailyTransactionReport.FooterRow.Cells[0].Text = "GRAND TOTAL";
+                    gvDailyTransactionReport.FooterRow.Cells[0].CssClass = "fw-bold text-dark";
+                    gvDailyTransactionReport.FooterRow.Cells[4].Text = sumAmountSell.ToString("N2");
+                    gvDailyTransactionReport.FooterRow.Cells[4].CssClass = "text-end fw-bold text-primary text-nowrap";
+                    gvDailyTransactionReport.FooterRow.Cells[7].Text = sumTotalCost.ToString("N2");
+                    gvDailyTransactionReport.FooterRow.Cells[7].CssClass = "text-end fw-bold text-danger text-nowrap";
+                    gvDailyTransactionReport.FooterRow.Cells[8].Text = sumProfit.ToString("N2");
+                    gvDailyTransactionReport.FooterRow.Cells[8].CssClass = "text-end fw-bold text-success text-nowrap";
+                }
 
                 gvDailyOtherTransactions.DataSource = sortedOther;
                 gvDailyOtherTransactions.DataBind();
@@ -1813,6 +1947,979 @@ namespace CG_Dashboard
             catch (Exception ex)
             {
                 ShowAlert("Error loading Common Bar Analysis: " + ex.Message, "danger");
+            }
+        }
+
+        #endregion
+
+        #region Stock Report
+
+        private void LoadStockCategoriesDropdown()
+        {
+            try
+            {
+                string prev = ddlStockCategory.SelectedValue;
+                ddlStockCategory.Items.Clear();
+                ddlStockCategory.Items.Add(new ListItem("All Categories", "0"));
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                using (SqlCommand cmd = new SqlCommand("SELECT CategoryID, CategoryName FROM dbo.Bar_Item_Categories WHERE IsActive = 1 ORDER BY DisplayOrder, CategoryName", conn))
+                {
+                    conn.Open();
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            ddlStockCategory.Items.Add(new ListItem(r["CategoryName"].ToString(), r["CategoryID"].ToString()));
+                        }
+                    }
+                }
+                if (!string.IsNullOrEmpty(prev) && ddlStockCategory.Items.FindByValue(prev) != null)
+                {
+                    ddlStockCategory.SelectedValue = prev;
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowAlert("Error loading stock categories: " + ex.Message, "danger");
+            }
+        }
+
+        protected void btnLoadStockReport_Click(object sender, EventArgs e)
+        {
+            lblMessage.Text = "";
+            LoadStockReport();
+        }
+
+        protected void ddlStockFilter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            lblMessage.Text = "";
+            LoadStockReport();
+        }
+
+        protected void btnStockKpiFilter_Click(object sender, EventArgs e)
+        {
+            lblMessage.Text = "";
+            LinkButton btn = sender as LinkButton;
+            string targetMode = (btn != null && !string.IsNullOrEmpty(btn.CommandArgument))
+                ? btn.CommandArgument.Trim().ToUpperInvariant()
+                : "ALL";
+            if (ddlStockStatus.Items.FindByValue(targetMode) != null)
+            {
+                ddlStockStatus.SelectedValue = targetMode;
+            }
+            LoadStockReport();
+        }
+
+        protected void btnExportStockExcel_Click(object sender, EventArgs e)
+        {
+            LoadStockReport();
+            string stamp = DateTime.Now.ToString("yyyyMMdd_HHmm");
+            ExportGridToExcel(gvStockReport, $"Bar_Stock_Report_{stamp}.xlsx", "Stock Report");
+        }
+
+        private void LoadStockReport()
+        {
+            pnlStockBatchModal.Visible = false;
+            int locId = 0;
+            if (ddlStockStation.SelectedItem != null) int.TryParse(ddlStockStation.SelectedValue, out locId);
+            int catId = 0;
+            if (ddlStockCategory.SelectedItem != null) int.TryParse(ddlStockCategory.SelectedValue, out catId);
+            string stockMode = (ddlStockStatus.SelectedValue ?? "ALL").Trim().ToUpperInvariant();
+
+            try
+            {
+                DataTable dt = new DataTable();
+                dt.Columns.Add("ItemID", typeof(int));
+                dt.Columns.Add("StationName", typeof(string));
+                dt.Columns.Add("ItemCode", typeof(string));
+                dt.Columns.Add("ItemName", typeof(string));
+                dt.Columns.Add("CategoryName", typeof(string));
+                dt.Columns.Add("BatchDisplay", typeof(string));
+                dt.Columns.Add("ReceivedDateDisplay", typeof(string));
+                dt.Columns.Add("SourceReference", typeof(string));
+                dt.Columns.Add("UnitDisplay", typeof(string));
+                dt.Columns.Add("AvailableStock", typeof(decimal));
+                dt.Columns.Add("StockQtyDisplay", typeof(string));
+                dt.Columns.Add("MinStockAlert", typeof(int));
+                dt.Columns.Add("UnitPurchasePrice", typeof(decimal));
+                dt.Columns.Add("UnitSellingPrice", typeof(decimal));
+                dt.Columns.Add("TotalCostValue", typeof(decimal));
+                dt.Columns.Add("TotalSellValue", typeof(decimal));
+                dt.Columns.Add("ExpectedProfit", typeof(decimal));
+                dt.Columns.Add("ActiveBatchCount", typeof(int));
+                dt.Columns.Add("StockStatusText", typeof(string));
+
+                int inStockCount = 0, lowStockCount = 0, outStockCount = 0;
+                decimal grandCostValue = 0m, grandSellValue = 0m;
+                HashSet<int> countedItems = new HashSet<int>();
+
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                {
+                    conn.Open();
+                    string sql = @"
+                        ;WITH itemTotals AS (
+                            SELECT ItemID,
+                                   ISNULL(SUM(RemainingQuantity), 0) AS TotalItemStock,
+                                   COUNT(*) AS ActiveBatchCount
+                            FROM dbo.Bar_Stock_Batches
+                            WHERE RemainingQuantity > 0
+                              AND (@locId = 0 OR LocationID = @locId)
+                            GROUP BY ItemID
+                        )
+                        SELECT i.ItemID,
+                               i.ItemCode,
+                               i.ItemName,
+                               c.CategoryName,
+                               i.PurchaseUnit,
+                               i.SalesUnit,
+                               CASE WHEN i.TotVolumeML > 0 THEN FLOOR(i.BottleVolumeML / i.TotVolumeML) ELSE 1 END AS TotsPerBottle,
+                               ISNULL(i.MinStockAlert, 5) AS MinStockAlert,
+                               ISNULL(it.TotalItemStock, 0) AS TotalItemStock,
+                               ISNULL(it.ActiveBatchCount, 0) AS ActiveBatchCount,
+                               ISNULL(loc.StationName, '-') AS StationName,
+                               ISNULL(b.BatchID, 0) AS BatchID,
+                               b.ReceivedDate,
+                               CASE
+                                   WHEN b.BatchID IS NULL THEN '-'
+                                   WHEN p.PurchaseID IS NOT NULL THEN
+                                       COALESCE(NULLIF(LTRIM(RTRIM(p.PurchaseReference)), ''), '#' + CONVERT(varchar(20), p.PurchaseID))
+                                       + CASE WHEN ISNULL(LTRIM(RTRIM(p.InvoiceNumber)), '') <> '' THEN ' (Inv: ' + p.InvoiceNumber + ')' ELSE '' END
+                                   WHEN b.IsOpeningStock = 1 THEN 'Opening Stock'
+                                   ELSE 'Stock Adjustment / Receipt'
+                               END AS SourceReference,
+                               ISNULL(b.RemainingQuantity, 0) AS BatchRemaining,
+                               CASE WHEN b.BatchID IS NOT NULL THEN
+                                         CASE WHEN pi.PurchaseItemID IS NOT NULL THEN (pi.UnitCostPrice * pi.ReceivedQuantity / NULLIF(b.ReceivedQuantity, 0))
+                                              WHEN i.SalesUnit = 'Tot' THEN (b.CostPerPurchaseUnit / NULLIF(FLOOR(i.BottleVolumeML / NULLIF(i.TotVolumeML, 0)), 0))
+                                              ELSE b.CostPerPurchaseUnit END
+                                    WHEN i.SalesUnit = 'Tot' AND i.TotVolumeML > 0 THEN ISNULL(i.CurrentPurchasePrice, 0) / NULLIF(FLOOR(i.BottleVolumeML / NULLIF(i.TotVolumeML, 0)), 0)
+                                    ELSE ISNULL(i.CurrentPurchasePrice, 0) END AS UnitPurchasePrice,
+                               CASE WHEN b.BatchID IS NOT NULL THEN ISNULL(b.SellingPricePerSalesUnit, 0)
+                                    ELSE ISNULL(i.CurrentSalesPrice, 0) END AS UnitSellingPrice
+                        FROM dbo.Bar_Items i
+                        INNER JOIN dbo.Bar_Item_Categories c ON c.CategoryID = i.CategoryID
+                        LEFT JOIN itemTotals it ON it.ItemID = i.ItemID
+                        LEFT JOIN dbo.Bar_Stock_Batches b ON b.ItemID = i.ItemID AND b.RemainingQuantity > 0 AND (@locId = 0 OR b.LocationID = @locId)
+                        LEFT JOIN dbo.Bar_Locations loc ON loc.LocationID = b.LocationID
+                        LEFT JOIN dbo.Bar_Purchase_Items pi ON pi.PurchaseItemID = b.PurchaseItemID
+                        LEFT JOIN dbo.Bar_Purchases p ON p.PurchaseID = pi.PurchaseID
+                        WHERE i.IsActive = 1
+                          AND (@catId = 0 OR i.CategoryID = @catId)
+                        ORDER BY c.DisplayOrder, i.ItemName, loc.StationName, b.ReceivedDate, b.BatchID";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@locId", locId);
+                        cmd.Parameters.AddWithValue("@catId", catId);
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            while (r.Read())
+                            {
+                                int itemId = Convert.ToInt32(r["ItemID"]);
+                                decimal totalItemAvail = Convert.ToDecimal(r["TotalItemStock"]);
+                                decimal batchAvail = Convert.ToDecimal(r["BatchRemaining"]);
+                                int minAlert = Convert.ToInt32(r["MinStockAlert"]);
+                                long batchId = Convert.ToInt64(r["BatchID"]);
+                                decimal unitPurchase = Convert.ToDecimal(r["UnitPurchasePrice"]);
+                                decimal unitSelling = Convert.ToDecimal(r["UnitSellingPrice"]);
+                                decimal costVal = (batchId > 0) ? batchAvail * unitPurchase : 0m;
+                                decimal sellVal = (batchId > 0) ? batchAvail * unitSelling : 0m;
+
+                                string statusText;
+                                if (totalItemAvail <= 0) statusText = "Out of Stock";
+                                else if (totalItemAvail <= minAlert) statusText = "Low Stock";
+                                else statusText = "In Stock";
+
+                                if (countedItems.Add(itemId))
+                                {
+                                    if (totalItemAvail <= 0) outStockCount++;
+                                    else if (totalItemAvail <= minAlert) lowStockCount++;
+                                    else inStockCount++;
+                                }
+
+                                if (stockMode == "INSTOCK" && batchAvail <= 0) continue;
+                                if (stockMode == "HEALTHY" && (totalItemAvail <= minAlert || batchAvail <= 0)) continue;
+                                if (stockMode == "LOW" && (totalItemAvail <= 0 || totalItemAvail > minAlert || batchAvail <= 0)) continue;
+                                if (stockMode == "OUT" && totalItemAvail > 0) continue;
+
+                                grandCostValue += costVal;
+                                grandSellValue += sellVal;
+
+                                string pUnit = r["PurchaseUnit"].ToString();
+                                string sUnit = r["SalesUnit"].ToString();
+                                decimal totsPerBottle = Convert.ToDecimal(r["TotsPerBottle"]);
+                                string unitDisp = string.Equals(pUnit, sUnit, StringComparison.OrdinalIgnoreCase) ? sUnit : $"{pUnit} -> {sUnit}";
+
+                                string qtyDisp = $"{batchAvail:0.##} {sUnit}";
+                                if (string.Equals(sUnit, "Tot", StringComparison.OrdinalIgnoreCase) && totsPerBottle > 1 && batchAvail > 0)
+                                {
+                                    decimal approxBottles = batchAvail / totsPerBottle;
+                                    qtyDisp += $" (~{approxBottles:0.#} {pUnit}s)";
+                                }
+
+                                string batchDisp = (batchId > 0) ? $"#{batchId}" : "-";
+                                string recDateDisp = (r["ReceivedDate"] != DBNull.Value)
+                                    ? Convert.ToDateTime(r["ReceivedDate"]).ToString("yyyy-MM-dd HH:mm")
+                                    : "-";
+
+                                dt.Rows.Add(
+                                    itemId,
+                                    r["StationName"].ToString(),
+                                    r["ItemCode"].ToString(),
+                                    r["ItemName"].ToString(),
+                                    r["CategoryName"].ToString(),
+                                    batchDisp,
+                                    recDateDisp,
+                                    r["SourceReference"].ToString(),
+                                    unitDisp,
+                                    batchAvail,
+                                    qtyDisp,
+                                    minAlert,
+                                    Math.Round(unitPurchase, 2),
+                                    Math.Round(unitSelling, 2),
+                                    Math.Round(costVal, 2),
+                                    Math.Round(sellVal, 2),
+                                    Math.Round(sellVal - costVal, 2),
+                                    Convert.ToInt32(r["ActiveBatchCount"]),
+                                    statusText
+                                );
+                            }
+                        }
+                    }
+                }
+
+                lblStockListedCount.Text = dt.Rows.Count.ToString("N0");
+                lblStockInStockCount.Text = inStockCount.ToString("N0");
+                lblStockLowCount.Text = lowStockCount.ToString("N0");
+                lblStockOutCount.Text = outStockCount.ToString("N0");
+                lblStockTotalCostValue.Text = grandCostValue.ToString("N2");
+                lblStockTotalSellValue.Text = grandSellValue.ToString("N2");
+                lblStockExpectedProfit.Text = (grandSellValue - grandCostValue).ToString("N2");
+
+                pnlStockKpiAll.Attributes["data-btn"] = btnStockKpiAll.ClientID;
+                pnlStockKpiHealthy.Attributes["data-btn"] = btnStockKpiHealthy.ClientID;
+                pnlStockKpiLow.Attributes["data-btn"] = btnStockKpiLow.ClientID;
+                pnlStockKpiOut.Attributes["data-btn"] = btnStockKpiOut.ClientID;
+
+                pnlStockKpiAll.Style["background-color"] = (stockMode == "ALL" || stockMode == "INSTOCK") ? "#ccfbf1" : "#f8fbfd";
+                pnlStockKpiAll.Style["border-width"] = (stockMode == "ALL" || stockMode == "INSTOCK") ? "2px" : "1px";
+                pnlStockKpiHealthy.Style["background-color"] = (stockMode == "HEALTHY") ? "#dcfce7" : "#f8fbfd";
+                pnlStockKpiHealthy.Style["border-width"] = (stockMode == "HEALTHY") ? "2px" : "1px";
+                pnlStockKpiLow.Style["background-color"] = (stockMode == "LOW") ? "#fef3c7" : "#f8fbfd";
+                pnlStockKpiLow.Style["border-width"] = (stockMode == "LOW") ? "2px" : "1px";
+                pnlStockKpiOut.Style["background-color"] = (stockMode == "OUT") ? "#fee2e2" : "#f8fbfd";
+                pnlStockKpiOut.Style["border-width"] = (stockMode == "OUT") ? "2px" : "1px";
+
+                gvStockReport.ShowFooter = (dt.Rows.Count > 0);
+                gvStockReport.DataSource = dt;
+                gvStockReport.DataBind();
+                if (gvStockReport.FooterRow != null && dt.Rows.Count > 0)
+                {
+                    gvStockReport.FooterRow.CssClass = "grand-total-row table-secondary fw-bold";
+                    gvStockReport.FooterRow.Cells[0].Text = "GRAND TOTAL";
+                    gvStockReport.FooterRow.Cells[0].CssClass = "fw-bold text-dark";
+                    gvStockReport.FooterRow.Cells[12].Text = grandCostValue.ToString("N2");
+                    gvStockReport.FooterRow.Cells[12].CssClass = "text-end fw-bold text-dark text-nowrap";
+                    gvStockReport.FooterRow.Cells[13].Text = grandSellValue.ToString("N2");
+                    gvStockReport.FooterRow.Cells[13].CssClass = "text-end fw-bold text-primary text-nowrap";
+                    gvStockReport.FooterRow.Cells[14].Text = (grandSellValue - grandCostValue).ToString("N2");
+                    gvStockReport.FooterRow.Cells[14].CssClass = "text-end fw-bold text-success text-nowrap";
+                }
+
+                if (!string.IsNullOrWhiteSpace(txtStockSearch.Text))
+                {
+                    ScriptManager.RegisterStartupScript(this, GetType(), "reapplyStockFilter", "filterStockReportTable();", true);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowAlert("Error loading Stock Report: " + ex.Message, "danger");
+            }
+        }
+
+        protected void gvStockReport_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType != DataControlRowType.DataRow) return;
+            string status = Convert.ToString(DataBinder.Eval(e.Row.DataItem, "StockStatusText"));
+            if (e.Row.Cells.Count > 15)
+            {
+                if (status == "Out of Stock") e.Row.Cells[15].CssClass = "text-center fw-bold text-danger text-nowrap";
+                else if (status == "Low Stock") e.Row.Cells[15].CssClass = "text-center fw-bold text-warning text-nowrap";
+                else e.Row.Cells[15].CssClass = "text-center fw-bold text-success text-nowrap";
+            }
+            LinkButton btnBatches = e.Row.FindControl("btnViewStockBatches") as LinkButton;
+            if (btnBatches != null)
+            {
+                int batchCnt = Convert.ToInt32(DataBinder.Eval(e.Row.DataItem, "ActiveBatchCount"));
+                btnBatches.Visible = batchCnt > 0;
+            }
+        }
+
+        protected void gvStockReport_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "ViewItemBatches")
+            {
+                int itemId;
+                if (int.TryParse(Convert.ToString(e.CommandArgument), out itemId) && itemId > 0)
+                {
+                    LoadStockItemBatchesModal(itemId);
+                }
+            }
+        }
+
+        private void LoadStockItemBatchesModal(int itemId)
+        {
+            int locId = 0;
+            if (ddlStockStation.SelectedItem != null) int.TryParse(ddlStockStation.SelectedValue, out locId);
+            string stationLabel = ddlStockStation.SelectedItem != null ? ddlStockStation.SelectedItem.Text : "All Stations";
+
+            try
+            {
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                {
+                    conn.Open();
+
+                    string itemName = "-", itemCode = "-", categoryName = "-", salesUnit = "";
+                    using (SqlCommand cmdItem = new SqlCommand(@"
+                        SELECT i.ItemName, i.ItemCode, i.SalesUnit, c.CategoryName
+                        FROM dbo.Bar_Items i
+                        INNER JOIN dbo.Bar_Item_Categories c ON c.CategoryID = i.CategoryID
+                        WHERE i.ItemID = @itemId", conn))
+                    {
+                        cmdItem.Parameters.AddWithValue("@itemId", itemId);
+                        using (SqlDataReader r = cmdItem.ExecuteReader())
+                        {
+                            if (r.Read())
+                            {
+                                itemName = r["ItemName"].ToString();
+                                itemCode = r["ItemCode"].ToString();
+                                salesUnit = r["SalesUnit"].ToString();
+                                categoryName = r["CategoryName"].ToString();
+                            }
+                        }
+                    }
+
+                    DataTable dt = new DataTable();
+                    string batchSql = @"
+                        SELECT loc.StationName,
+                               b.BatchID,
+                               b.ReceivedDate,
+                               CASE
+                                   WHEN p.PurchaseID IS NOT NULL THEN
+                                       COALESCE(NULLIF(LTRIM(RTRIM(p.PurchaseReference)), ''), '#' + CONVERT(varchar(20), p.PurchaseID))
+                                       + CASE WHEN ISNULL(LTRIM(RTRIM(p.InvoiceNumber)), '') <> '' THEN ' (Inv: ' + p.InvoiceNumber + ')' ELSE '' END
+                                   WHEN b.IsOpeningStock = 1 THEN 'Opening Stock'
+                                   ELSE 'Stock Adjustment / Receipt'
+                               END AS SourceReference,
+                               b.ReceivedQuantity,
+                               b.RemainingQuantity,
+                               CASE WHEN pi.PurchaseItemID IS NOT NULL THEN (pi.UnitCostPrice * pi.ReceivedQuantity / NULLIF(b.ReceivedQuantity, 0))
+                                    WHEN i.SalesUnit = 'Tot' THEN (b.CostPerPurchaseUnit / NULLIF(FLOOR(i.BottleVolumeML / NULLIF(i.TotVolumeML, 0)), 0))
+                                    ELSE b.CostPerPurchaseUnit END AS UnitCostPerSalesUnit,
+                               b.SellingPricePerSalesUnit,
+                               (b.RemainingQuantity *
+                                   CASE WHEN pi.PurchaseItemID IS NOT NULL THEN (pi.UnitCostPrice * pi.ReceivedQuantity / NULLIF(b.ReceivedQuantity, 0))
+                                        WHEN i.SalesUnit = 'Tot' THEN (b.CostPerPurchaseUnit / NULLIF(FLOOR(i.BottleVolumeML / NULLIF(i.TotVolumeML, 0)), 0))
+                                        ELSE b.CostPerPurchaseUnit END) AS BatchCostValue,
+                               (b.RemainingQuantity * b.SellingPricePerSalesUnit) AS BatchSellValue
+                        FROM dbo.Bar_Stock_Batches b
+                        INNER JOIN dbo.Bar_Items i ON i.ItemID = b.ItemID
+                        INNER JOIN dbo.Bar_Locations loc ON loc.LocationID = b.LocationID
+                        LEFT JOIN dbo.Bar_Purchase_Items pi ON pi.PurchaseItemID = b.PurchaseItemID
+                        LEFT JOIN dbo.Bar_Purchases p ON p.PurchaseID = pi.PurchaseID
+                        WHERE b.ItemID = @itemId
+                          AND b.RemainingQuantity > 0
+                          AND (@locId = 0 OR b.LocationID = @locId)
+                        ORDER BY b.ReceivedDate, b.BatchID";
+
+                    using (SqlCommand cmd = new SqlCommand(batchSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@itemId", itemId);
+                        cmd.Parameters.AddWithValue("@locId", locId);
+                        SqlDataAdapter da = new SqlDataAdapter(cmd);
+                        da.Fill(dt);
+                    }
+
+                    decimal totalQty = 0m, totalCost = 0m, totalSell = 0m;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        totalQty += Convert.ToDecimal(row["RemainingQuantity"]);
+                        totalCost += Convert.ToDecimal(row["BatchCostValue"]);
+                        totalSell += Convert.ToDecimal(row["BatchSellValue"]);
+                    }
+
+                    lblBatchModalItemName.Text = itemName;
+                    lblBatchModalItemCode.Text = itemCode;
+                    lblBatchModalCategory.Text = categoryName;
+                    lblBatchModalStation.Text = stationLabel;
+                    lblBatchModalTotalQty.Text = $"{totalQty:0.##} {salesUnit}";
+                    lblBatchModalCostValue.Text = totalCost.ToString("N2");
+                    lblBatchModalSellValue.Text = totalSell.ToString("N2");
+
+                    gvStockItemBatches.DataSource = dt;
+                    gvStockItemBatches.DataBind();
+                    pnlStockBatchModal.Visible = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowAlert("Error loading item batches: " + ex.Message, "danger");
+            }
+        }
+
+        protected void btnCloseStockBatchModal_Click(object sender, EventArgs e)
+        {
+            pnlStockBatchModal.Visible = false;
+        }
+
+        #endregion
+
+        #region User Transactions & System Activity Logs
+
+        private sealed class UserLogEntry
+        {
+            public DateTime EventDate;
+            public string StationName;
+            public string OperatorLoginID;
+            public string OperatorDisplay;
+            public string ModuleKey;
+            public string ModuleName;
+            public string ActionType;
+            public string ReferenceNo;
+            public string Details;
+            public decimal? AmountValue;
+            public string SourceIP;
+        }
+
+        private sealed class UserLogSummaryAccum
+        {
+            public string OperatorLoginID;
+            public string OperatorDisplay;
+            public int PosCount;
+            public int PurchaseCount;
+            public int RecoveryCount;
+            public int CashBookCount;
+            public int StockOpCount;
+            public int AuditCount;
+            public int TotalCount;
+            public DateTime LastActivity;
+        }
+
+        protected void btnLoadUserTransactions_Click(object sender, EventArgs e)
+        {
+            lblMessage.Text = "";
+            LoadUserTransactionsReport();
+        }
+
+        protected void btnExportUserLogsExcel_Click(object sender, EventArgs e)
+        {
+            LoadUserTransactionsReport();
+            string fStr = (txtUserLogFromDate.Text ?? DateTime.Now.ToString("yyyy-MM-dd")).Trim();
+            string tStr = (txtUserLogToDate.Text ?? DateTime.Now.ToString("yyyy-MM-dd")).Trim();
+            ExportTwoGridsToExcel(
+                gvUserTransactions, "User Activity Logs",
+                gvUserLogSummary, "User Summary",
+                $"Bar_User_Transactions_{fStr}_to_{tStr}.xlsx");
+        }
+
+        private void LoadUserTransactionsReport()
+        {
+            DateTime fDate, tDate;
+            if (!DateTime.TryParse((txtUserLogFromDate.Text ?? "").Trim(), out fDate))
+            {
+                ShowAlert("Enter a valid From Date for User Transactions.", "warning");
+                return;
+            }
+            if (!DateTime.TryParse((txtUserLogToDate.Text ?? "").Trim(), out tDate) || tDate.Date < fDate.Date)
+            {
+                ShowAlert("Enter a valid To Date on or after From Date.", "warning");
+                return;
+            }
+            DateTime tEnd = tDate.Date.AddDays(1);
+
+            int locId = 0;
+            if (ddlUserLogStation.SelectedItem != null) int.TryParse(ddlUserLogStation.SelectedValue, out locId);
+            string moduleFilter = (ddlUserLogModule.SelectedValue ?? "ALL").Trim().ToUpperInvariant();
+            string selectedUser = (ddlUserLogOperator.SelectedValue ?? "").Trim();
+            string search = (txtUserLogSearch.Text ?? "").Trim();
+
+            var rawEntries = new List<UserLogEntry>();
+
+            try
+            {
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                {
+                    conn.Open();
+
+                    // 1. System / Admin Audit Logs (Bar_Audit_Log)
+                    if (moduleFilter == "ALL" || moduleFilter == "AUDIT")
+                    {
+                        string auditSql = @"
+                            SELECT a.EventTime,
+                                   ISNULL(l.StationName, 'System / All') AS StationName,
+                                   ISNULL(NULLIF(LTRIM(RTRIM(a.OperatorLoginID)), ''), 'SYSTEM') AS OperatorLoginID,
+                                   a.ActionType,
+                                   a.Details,
+                                   ISNULL(a.IPAddress, '-') AS IPAddress
+                            FROM dbo.Bar_Audit_Log a
+                            LEFT JOIN dbo.Bar_Locations l ON l.LocationID = a.LocationID
+                            WHERE a.EventTime >= @fDate AND a.EventTime < @tEnd
+                              AND (@locId = 0 OR a.LocationID = @locId OR a.LocationID IS NULL)";
+                        using (SqlCommand cmd = new SqlCommand(auditSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@fDate", fDate.Date);
+                            cmd.Parameters.AddWithValue("@tEnd", tEnd);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            using (SqlDataReader r = cmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    rawEntries.Add(new UserLogEntry
+                                    {
+                                        EventDate = Convert.ToDateTime(r["EventTime"]),
+                                        StationName = r["StationName"].ToString(),
+                                        OperatorLoginID = r["OperatorLoginID"].ToString(),
+                                        ModuleKey = "AUDIT",
+                                        ModuleName = "Audit Log",
+                                        ActionType = r["ActionType"].ToString(),
+                                        ReferenceNo = "-",
+                                        Details = r["Details"].ToString(),
+                                        AmountValue = null,
+                                        SourceIP = r["IPAddress"].ToString()
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // 2. POS Sales & Cancellations
+                    if (moduleFilter == "ALL" || moduleFilter == "POS")
+                    {
+                        string posSql = @"
+                            SELECT h.SaleDate,
+                                   l.StationName,
+                                   ISNULL(NULLIF(LTRIM(RTRIM(h.OperatorLoginID)), ''), 'SYSTEM') AS OperatorLoginID,
+                                   h.ReceiptNo,
+                                   h.CustomerType,
+                                   h.CustomerName,
+                                   h.TotalAmount,
+                                   h.IsCancelled
+                            FROM dbo.Bar_Sales_Headers h
+                            INNER JOIN dbo.Bar_Locations l ON l.LocationID = h.LocationID
+                            WHERE h.SaleDate >= @fDate AND h.SaleDate < @tEnd
+                              AND (@locId = 0 OR h.LocationID = @locId)";
+                        using (SqlCommand cmd = new SqlCommand(posSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@fDate", fDate.Date);
+                            cmd.Parameters.AddWithValue("@tEnd", tEnd);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            using (SqlDataReader r = cmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    bool cancelled = Convert.ToBoolean(r["IsCancelled"]);
+                                    string cType = r["CustomerType"].ToString();
+                                    string payLabel = (cType == "MonthlyAccount") ? "Credit Sale" : "Cash Sale";
+                                    rawEntries.Add(new UserLogEntry
+                                    {
+                                        EventDate = Convert.ToDateTime(r["SaleDate"]),
+                                        StationName = r["StationName"].ToString(),
+                                        OperatorLoginID = r["OperatorLoginID"].ToString(),
+                                        ModuleKey = "POS",
+                                        ModuleName = "POS Sale",
+                                        ActionType = cancelled ? $"POS Sale Cancelled ({payLabel})" : $"POS {payLabel}",
+                                        ReferenceNo = r["ReceiptNo"].ToString(),
+                                        Details = "Customer: " + r["CustomerName"].ToString(),
+                                        AmountValue = Convert.ToDecimal(r["TotalAmount"]),
+                                        SourceIP = "POS Counter"
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // 3. Purchases & Approvals
+                    if (moduleFilter == "ALL" || moduleFilter == "PURCHASE")
+                    {
+                        string purSql = @"
+                            SELECT p.CreatedDate,
+                                   l.StationName,
+                                   ISNULL(NULLIF(LTRIM(RTRIM(p.OperatorLoginID)), ''), 'SYSTEM') AS OperatorLoginID,
+                                   COALESCE(NULLIF(LTRIM(RTRIM(p.PurchaseReference)), ''), p.InvoiceNumber) AS RefNo,
+                                   p.InvoiceNumber,
+                                   p.PaymentMethod,
+                                   ISNULL(p.ApprovalStatus, 'Approved') AS ApprovalStatus,
+                                   p.TotalAmount
+                            FROM dbo.Bar_Purchases p
+                            INNER JOIN dbo.Bar_Locations l ON l.LocationID = p.LocationID
+                            WHERE p.CreatedDate >= @fDate AND p.CreatedDate < @tEnd
+                              AND (@locId = 0 OR p.LocationID = @locId)";
+                        using (SqlCommand cmd = new SqlCommand(purSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@fDate", fDate.Date);
+                            cmd.Parameters.AddWithValue("@tEnd", tEnd);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            using (SqlDataReader r = cmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    rawEntries.Add(new UserLogEntry
+                                    {
+                                        EventDate = Convert.ToDateTime(r["CreatedDate"]),
+                                        StationName = r["StationName"].ToString(),
+                                        OperatorLoginID = r["OperatorLoginID"].ToString(),
+                                        ModuleKey = "PURCHASE",
+                                        ModuleName = "Purchase",
+                                        ActionType = "Purchase Entry (" + r["ApprovalStatus"].ToString() + ")",
+                                        ReferenceNo = r["RefNo"].ToString(),
+                                        Details = $"Inv: {r["InvoiceNumber"]} | Payment: {r["PaymentMethod"]}",
+                                        AmountValue = Convert.ToDecimal(r["TotalAmount"]),
+                                        SourceIP = "Stock Receiving"
+                                    });
+                                }
+                            }
+                        }
+
+                        string appSql = @"
+                            SELECT p.DecisionDate,
+                                   l.StationName,
+                                   LTRIM(RTRIM(p.ApproverNIC)) AS ApproverNIC,
+                                   COALESCE(NULLIF(LTRIM(RTRIM(p.PurchaseReference)), ''), p.InvoiceNumber) AS RefNo,
+                                   p.InvoiceNumber,
+                                   ISNULL(p.ApprovalStatus, 'Approved') AS ApprovalStatus,
+                                   ISNULL(p.DecisionReason, '') AS DecisionReason,
+                                   p.TotalAmount
+                            FROM dbo.Bar_Purchases p
+                            INNER JOIN dbo.Bar_Locations l ON l.LocationID = p.LocationID
+                            WHERE NULLIF(LTRIM(RTRIM(p.ApproverNIC)), '') IS NOT NULL
+                              AND p.DecisionDate IS NOT NULL
+                              AND p.DecisionDate >= @fDate AND p.DecisionDate < @tEnd
+                              AND (@locId = 0 OR p.LocationID = @locId)";
+                        using (SqlCommand cmd = new SqlCommand(appSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@fDate", fDate.Date);
+                            cmd.Parameters.AddWithValue("@tEnd", tEnd);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            using (SqlDataReader r = cmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    string reason = r["DecisionReason"].ToString().Trim();
+                                    string det = $"Inv: {r["InvoiceNumber"]}" + (string.IsNullOrEmpty(reason) ? "" : $" | Remarks: {reason}");
+                                    rawEntries.Add(new UserLogEntry
+                                    {
+                                        EventDate = Convert.ToDateTime(r["DecisionDate"]),
+                                        StationName = r["StationName"].ToString(),
+                                        OperatorLoginID = r["ApproverNIC"].ToString(),
+                                        ModuleKey = "PURCHASE",
+                                        ModuleName = "Purchase",
+                                        ActionType = "Purchase " + r["ApprovalStatus"].ToString(),
+                                        ReferenceNo = r["RefNo"].ToString(),
+                                        Details = det,
+                                        AmountValue = Convert.ToDecimal(r["TotalAmount"]),
+                                        SourceIP = "Stock Authorization"
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // 4. Recoveries & Settlements
+                    if (moduleFilter == "ALL" || moduleFilter == "RECOVERY")
+                    {
+                        string recSql = @"
+                            SELECT r.CreatedDate,
+                                   l.StationName,
+                                   ISNULL(NULLIF(LTRIM(RTRIM(r.OperatorLoginID)), ''), 'SYSTEM') AS OperatorLoginID,
+                                   r.RecoveryReceiptNo,
+                                   r.PaymentType,
+                                   r.RecoveryStatus,
+                                   ISNULL(NULLIF(LTRIM(RTRIM(ISNULL(r.Remarks, ''))), ''), 'Bill Settlement Recovery') AS Remarks,
+                                   r.AmountReceived
+                            FROM dbo.Bar_Recoveries r
+                            INNER JOIN dbo.Bar_Locations l ON l.LocationID = r.ProcessingLocationID
+                            WHERE r.CreatedDate >= @fDate AND r.CreatedDate < @tEnd
+                              AND (@locId = 0 OR r.ProcessingLocationID = @locId)";
+                        using (SqlCommand cmd = new SqlCommand(recSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@fDate", fDate.Date);
+                            cmd.Parameters.AddWithValue("@tEnd", tEnd);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            using (SqlDataReader r = cmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    rawEntries.Add(new UserLogEntry
+                                    {
+                                        EventDate = Convert.ToDateTime(r["CreatedDate"]),
+                                        StationName = r["StationName"].ToString(),
+                                        OperatorLoginID = r["OperatorLoginID"].ToString(),
+                                        ModuleKey = "RECOVERY",
+                                        ModuleName = "Recovery",
+                                        ActionType = $"Recovery ({r["PaymentType"]} - {r["RecoveryStatus"]})",
+                                        ReferenceNo = r["RecoveryReceiptNo"].ToString(),
+                                        Details = r["Remarks"].ToString(),
+                                        AmountValue = Convert.ToDecimal(r["AmountReceived"]),
+                                        SourceIP = "Settlements"
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // 5. Cash Book Transactions
+                    if (moduleFilter == "ALL" || moduleFilter == "CASHBOOK")
+                    {
+                        string cbFilter = (moduleFilter == "ALL")
+                            ? " AND c.TransType NOT IN ('CASH_SALE', 'DIRECT_BILL_PAYMENT')"
+                            : "";
+                        string cbSql = $@"
+                            SELECT c.TransactionDate,
+                                   l.StationName,
+                                   ISNULL(NULLIF(LTRIM(RTRIM(c.OperatorLoginID)), ''), 'SYSTEM') AS OperatorLoginID,
+                                   c.TransType,
+                                   ISNULL(c.ReferenceNo, '-') AS ReferenceNo,
+                                   ISNULL(c.Description, '-') AS Description,
+                                   CASE WHEN c.CashOut > 0 THEN -c.CashOut ELSE c.CashIn END AS NetAmt
+                            FROM dbo.Bar_Cash_Transactions c
+                            INNER JOIN dbo.Bar_Locations l ON l.LocationID = c.LocationID
+                            WHERE c.TransactionDate >= @fDate AND c.TransactionDate < @tEnd
+                              AND (@locId = 0 OR c.LocationID = @locId)
+                              {cbFilter}";
+                        using (SqlCommand cmd = new SqlCommand(cbSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@fDate", fDate.Date);
+                            cmd.Parameters.AddWithValue("@tEnd", tEnd);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            using (SqlDataReader r = cmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    rawEntries.Add(new UserLogEntry
+                                    {
+                                        EventDate = Convert.ToDateTime(r["TransactionDate"]),
+                                        StationName = r["StationName"].ToString(),
+                                        OperatorLoginID = r["OperatorLoginID"].ToString(),
+                                        ModuleKey = "CASHBOOK",
+                                        ModuleName = "Cash Book",
+                                        ActionType = "Cash Book: " + r["TransType"].ToString(),
+                                        ReferenceNo = r["ReferenceNo"].ToString(),
+                                        Details = r["Description"].ToString(),
+                                        AmountValue = Convert.ToDecimal(r["NetAmt"]),
+                                        SourceIP = "Cash Ledger"
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // 6. Stock Damage / Adjustments / Reversals
+                    if (moduleFilter == "ALL" || moduleFilter == "STOCK")
+                    {
+                        string stkSql = @"
+                            SELECT l.TransactionDate,
+                                   loc.StationName,
+                                   ISNULL(NULLIF(LTRIM(RTRIM(l.OperatorLoginID)), ''), 'SYSTEM') AS OperatorLoginID,
+                                   l.MovementType,
+                                   ISNULL(l.ReferenceNo, '-') AS ReferenceNo,
+                                   i.ItemName,
+                                   i.SalesUnit,
+                                   l.QtyTotsOrUnits,
+                                   ISNULL(l.Remarks, '') AS Remarks
+                            FROM dbo.Bar_Stock_Ledger l
+                            INNER JOIN dbo.Bar_Items i ON i.ItemID = l.ItemID
+                            INNER JOIN dbo.Bar_Locations loc ON loc.LocationID = l.LocationID
+                            WHERE l.MovementType IN ('DAMAGE_EXPIRED', 'STOCK_ADJUSTMENT', 'SALE_REVERSAL', 'PURCHASE_VOID')
+                              AND l.TransactionDate >= @fDate AND l.TransactionDate < @tEnd
+                              AND (@locId = 0 OR l.LocationID = @locId)";
+                        using (SqlCommand cmd = new SqlCommand(stkSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@fDate", fDate.Date);
+                            cmd.Parameters.AddWithValue("@tEnd", tEnd);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            using (SqlDataReader r = cmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    decimal qty = Convert.ToDecimal(r["QtyTotsOrUnits"]);
+                                    string rmk = r["Remarks"].ToString().Trim();
+                                    string det = $"{r["ItemName"]} ({(qty > 0 ? "+" : "")}{qty:0.##} {r["SalesUnit"]})" +
+                                                 (string.IsNullOrEmpty(rmk) ? "" : $" - {rmk}");
+                                    rawEntries.Add(new UserLogEntry
+                                    {
+                                        EventDate = Convert.ToDateTime(r["TransactionDate"]),
+                                        StationName = r["StationName"].ToString(),
+                                        OperatorLoginID = r["OperatorLoginID"].ToString(),
+                                        ModuleKey = "STOCK",
+                                        ModuleName = "Stock Op",
+                                        ActionType = r["MovementType"].ToString(),
+                                        ReferenceNo = r["ReferenceNo"].ToString(),
+                                        Details = det,
+                                        AmountValue = null,
+                                        SourceIP = "Stock Ledger"
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Resolve operator Rank & Name from CGHRMS
+                var operatorNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                string hrmsConnStr = ConfigurationManager.ConnectionStrings["CGHRMS"]?.ConnectionString;
+                if (!string.IsNullOrEmpty(hrmsConnStr) && rawEntries.Count > 0)
+                {
+                    try
+                    {
+                        using (SqlConnection hConn = new SqlConnection(hrmsConnStr))
+                        using (SqlCommand hCmd = new SqlCommand(@"
+                            SELECT LTRIM(RTRIM(ISNULL(NATIONAL_ID, ''))) AS NATIONAL_ID,
+                                   LTRIM(RTRIM(ISNULL(RANK_RATE, ''))) AS RANK_RATE,
+                                   LTRIM(RTRIM(ISNULL(NAME_initial, ''))) AS NAME_initial,
+                                   LTRIM(RTRIM(ISNULL(NAME_surname, ''))) AS NAME_surname,
+                                   LTRIM(RTRIM(ISNULL(FULL_NAME, ''))) AS FULL_NAME
+                            FROM dbo.SLCG_Person
+                            WHERE ISNULL(NATIONAL_ID, '') <> ''", hConn))
+                        {
+                            hConn.Open();
+                            using (SqlDataReader r = hCmd.ExecuteReader())
+                            {
+                                while (r.Read())
+                                {
+                                    string pNic = r["NATIONAL_ID"].ToString();
+                                    if (string.IsNullOrEmpty(pNic) || operatorNames.ContainsKey(pNic)) continue;
+                                    string rank = r["RANK_RATE"].ToString();
+                                    string initName = (r["NAME_initial"].ToString() + " " + r["NAME_surname"].ToString()).Trim();
+                                    string fullName = !string.IsNullOrEmpty(initName) ? initName : r["FULL_NAME"].ToString();
+                                    string disp = (rank + " " + fullName).Trim();
+                                    if (!string.IsNullOrEmpty(disp)) operatorNames[pNic] = disp;
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                // Populate operator dropdown while enriching each entry
+                var distinctOps = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in rawEntries)
+                {
+                    string opId = entry.OperatorLoginID;
+                    string opName;
+                    entry.OperatorDisplay = operatorNames.TryGetValue(opId, out opName) ? opName : opId;
+                    if (!distinctOps.ContainsKey(opId))
+                    {
+                        distinctOps[opId] = string.Equals(entry.OperatorDisplay, opId, StringComparison.OrdinalIgnoreCase)
+                            ? opId
+                            : $"{entry.OperatorDisplay} ({opId})";
+                    }
+                }
+
+                ddlUserLogOperator.Items.Clear();
+                ddlUserLogOperator.Items.Add(new ListItem("All System Users", ""));
+                foreach (var kv in distinctOps)
+                {
+                    ddlUserLogOperator.Items.Add(new ListItem(kv.Value, kv.Key));
+                }
+                if (!string.IsNullOrEmpty(selectedUser) && ddlUserLogOperator.Items.FindByValue(selectedUser) != null)
+                {
+                    ddlUserLogOperator.SelectedValue = selectedUser;
+                }
+                else
+                {
+                    selectedUser = "";
+                }
+
+                // Filter by selected operator + text search and build tables
+                var filtered = new List<UserLogEntry>();
+                foreach (var e in rawEntries)
+                {
+                    if (!string.IsNullOrEmpty(selectedUser) && !string.Equals(e.OperatorLoginID, selectedUser, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!MatchesDailySearch(search, e.OperatorLoginID, e.OperatorDisplay, e.StationName, e.ModuleName, e.ActionType, e.ReferenceNo, e.Details, e.SourceIP)) continue;
+                    filtered.Add(e);
+                }
+
+                filtered.Sort((a, b) => b.EventDate.CompareTo(a.EventDate));
+
+                DataTable dtDetails = new DataTable();
+                dtDetails.Columns.Add("EventDate", typeof(DateTime));
+                dtDetails.Columns.Add("StationName", typeof(string));
+                dtDetails.Columns.Add("OperatorDisplay", typeof(string));
+                dtDetails.Columns.Add("OperatorLoginID", typeof(string));
+                dtDetails.Columns.Add("ModuleName", typeof(string));
+                dtDetails.Columns.Add("ActionType", typeof(string));
+                dtDetails.Columns.Add("ReferenceNo", typeof(string));
+                dtDetails.Columns.Add("Details", typeof(string));
+                dtDetails.Columns.Add("AmountDisplay", typeof(string));
+                dtDetails.Columns.Add("SourceIP", typeof(string));
+
+                var summaryMap = new Dictionary<string, UserLogSummaryAccum>(StringComparer.OrdinalIgnoreCase);
+                int cntSalesRec = 0, cntStockPur = 0, cntAudit = 0;
+
+                foreach (var e in filtered)
+                {
+                    string amtStr = e.AmountValue.HasValue ? e.AmountValue.Value.ToString("N2") : "-";
+                    dtDetails.Rows.Add(e.EventDate, e.StationName, e.OperatorDisplay, e.OperatorLoginID,
+                        e.ModuleName, e.ActionType, e.ReferenceNo, e.Details, amtStr, e.SourceIP);
+
+                    UserLogSummaryAccum sumAcc;
+                    if (!summaryMap.TryGetValue(e.OperatorLoginID, out sumAcc))
+                    {
+                        sumAcc = new UserLogSummaryAccum
+                        {
+                            OperatorLoginID = e.OperatorLoginID,
+                            OperatorDisplay = e.OperatorDisplay,
+                            LastActivity = e.EventDate
+                        };
+                        summaryMap[e.OperatorLoginID] = sumAcc;
+                    }
+                    if (e.EventDate > sumAcc.LastActivity) sumAcc.LastActivity = e.EventDate;
+                    sumAcc.TotalCount++;
+
+                    if (e.ModuleKey == "POS") { sumAcc.PosCount++; cntSalesRec++; }
+                    else if (e.ModuleKey == "PURCHASE") { sumAcc.PurchaseCount++; cntStockPur++; }
+                    else if (e.ModuleKey == "RECOVERY") { sumAcc.RecoveryCount++; cntSalesRec++; }
+                    else if (e.ModuleKey == "CASHBOOK") { sumAcc.CashBookCount++; }
+                    else if (e.ModuleKey == "STOCK") { sumAcc.StockOpCount++; cntStockPur++; }
+                    else if (e.ModuleKey == "AUDIT") { sumAcc.AuditCount++; cntAudit++; }
+                }
+
+                var summaryList = new List<UserLogSummaryAccum>(summaryMap.Values);
+                summaryList.Sort((a, b) => b.TotalCount.CompareTo(a.TotalCount));
+
+                DataTable dtSummary = new DataTable();
+                dtSummary.Columns.Add("OperatorDisplay", typeof(string));
+                dtSummary.Columns.Add("OperatorLoginID", typeof(string));
+                dtSummary.Columns.Add("PosCount", typeof(int));
+                dtSummary.Columns.Add("PurchaseCount", typeof(int));
+                dtSummary.Columns.Add("RecoveryCount", typeof(int));
+                dtSummary.Columns.Add("CashBookCount", typeof(int));
+                dtSummary.Columns.Add("StockOpCount", typeof(int));
+                dtSummary.Columns.Add("AuditCount", typeof(int));
+                dtSummary.Columns.Add("TotalCount", typeof(int));
+                dtSummary.Columns.Add("LastActivity", typeof(DateTime));
+
+                foreach (var s in summaryList)
+                {
+                    dtSummary.Rows.Add(s.OperatorDisplay, s.OperatorLoginID, s.PosCount, s.PurchaseCount,
+                        s.RecoveryCount, s.CashBookCount, s.StockOpCount, s.AuditCount, s.TotalCount, s.LastActivity);
+                }
+
+                lblUserLogTotalCount.Text = filtered.Count.ToString("N0");
+                lblUserLogUserCount.Text = summaryList.Count.ToString("N0");
+                lblUserLogSalesRecCount.Text = cntSalesRec.ToString("N0");
+                lblUserLogStockPurCount.Text = cntStockPur.ToString("N0");
+                lblUserLogAuditCount.Text = cntAudit.ToString("N0");
+
+                gvUserLogSummary.DataSource = dtSummary;
+                gvUserLogSummary.DataBind();
+
+                gvUserTransactions.DataSource = dtDetails;
+                gvUserTransactions.DataBind();
+            }
+            catch (Exception ex)
+            {
+                ShowAlert("Error loading User Transactions & Logs: " + ex.Message, "danger");
             }
         }
 
@@ -3431,8 +4538,21 @@ namespace CG_Dashboard
                     decimal margin = (totRevenue > 0) ? (totGrossProfit / totRevenue) * 100 : 0;
                     lblCrossMarginPercent.Text = margin.ToString("F2");
 
+                    gvCrossAccount.ShowFooter = (dt.Rows.Count > 0);
                     gvCrossAccount.DataSource = dt;
                     gvCrossAccount.DataBind();
+                    if (gvCrossAccount.FooterRow != null && dt.Rows.Count > 0)
+                    {
+                        gvCrossAccount.FooterRow.CssClass = "table-secondary fw-bold";
+                        gvCrossAccount.FooterRow.Cells[0].Text = "GRAND TOTAL";
+                        gvCrossAccount.FooterRow.Cells[0].CssClass = "fw-bold text-dark";
+                        gvCrossAccount.FooterRow.Cells[12].Text = totCOGS.ToString("N2");
+                        gvCrossAccount.FooterRow.Cells[12].CssClass = "text-end fw-bold text-dark text-nowrap";
+                        gvCrossAccount.FooterRow.Cells[13].Text = totRevenue.ToString("N2");
+                        gvCrossAccount.FooterRow.Cells[13].CssClass = "text-end fw-bold text-primary text-nowrap";
+                        gvCrossAccount.FooterRow.Cells[14].Text = totGrossProfit.ToString("N2");
+                        gvCrossAccount.FooterRow.Cells[14].CssClass = "text-end fw-bold text-success text-nowrap";
+                    }
                 }
             }
             catch (Exception ex)
@@ -3610,85 +4730,9 @@ namespace CG_Dashboard
         {
             ExcelPackage.License.SetNonCommercialOrganization("Sri Lanka Coast Guard");
 
-            string safeSheet = Regex.Replace(string.IsNullOrWhiteSpace(sheetTitle) ? "Report" : sheetTitle, @"[\[\]\*\?:/\\]", " ").Trim();
-            if (safeSheet.Length > 31) safeSheet = safeSheet.Substring(0, 31);
-            if (string.IsNullOrEmpty(safeSheet)) safeSheet = "Report";
-
-            var exportCols = new List<int>();
-            for (int i = 0; i < gv.Columns.Count; i++)
-            {
-                if (!gv.Columns[i].Visible) continue;
-                if (gv.Columns[i] is BoundField)
-                {
-                    exportCols.Add(i);
-                }
-            }
-
             using (ExcelPackage package = new ExcelPackage())
             {
-                ExcelWorksheet ws = package.Workbook.Worksheets.Add(safeSheet);
-
-                for (int colIdx = 0; colIdx < exportCols.Count; colIdx++)
-                {
-                    int srcIdx = exportCols[colIdx];
-                    string headerText = HttpUtility.HtmlDecode(gv.Columns[srcIdx].HeaderText ?? "").Trim();
-                    var hCell = ws.Cells[1, colIdx + 1];
-                    hCell.Value = headerText;
-                    hCell.Style.Font.Bold = true;
-                    hCell.Style.Font.Color.SetColor(Color.White);
-                    hCell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    hCell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(26, 82, 118));
-                    hCell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                    hCell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
-                    hCell.Style.Border.Top.Style = ExcelBorderStyle.Thin;
-                    hCell.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                    hCell.Style.Border.Left.Style = ExcelBorderStyle.Thin;
-                    hCell.Style.Border.Right.Style = ExcelBorderStyle.Thin;
-                }
-                ws.Row(1).Height = 22;
-
-                int excelRow = 2;
-                foreach (GridViewRow row in gv.Rows)
-                {
-                    if (row.RowType != DataControlRowType.DataRow) continue;
-
-                    for (int colIdx = 0; colIdx < exportCols.Count; colIdx++)
-                    {
-                        int srcIdx = exportCols[colIdx];
-                        string rawText = HttpUtility.HtmlDecode(row.Cells[srcIdx].Text ?? "").Replace("\u00A0", " ").Trim();
-                        var cell = ws.Cells[excelRow, colIdx + 1];
-
-                        BoundField bf = gv.Columns[srcIdx] as BoundField;
-                        string colHeader = HttpUtility.HtmlDecode(gv.Columns[srcIdx].HeaderText ?? "");
-                        bool isDecimalCol = bf != null &&
-                            ((bf.DataFormatString != null && (bf.DataFormatString.Contains("N2") || bf.DataFormatString.Contains("F2"))) ||
-                             Regex.IsMatch(colHeader, @"(Amount|Recovery|Payment|Pending|Deduction|Balance|Cash|Total|Revenue|COGS|Profit|Cost|Sell|Rs\.)", RegexOptions.IgnoreCase));
-
-                        decimal numVal;
-                        if (isDecimalCol && decimal.TryParse(rawText, NumberStyles.Number | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out numVal))
-                        {
-                            cell.Value = numVal;
-                            cell.Style.Numberformat.Format = "#,##0.00";
-                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
-                        }
-                        else
-                        {
-                            cell.Value = rawText;
-                        }
-
-                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
-                        cell.Style.Border.Top.Style = ExcelBorderStyle.Thin;
-                        cell.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                        cell.Style.Border.Left.Style = ExcelBorderStyle.Thin;
-                        cell.Style.Border.Right.Style = ExcelBorderStyle.Thin;
-                    }
-                    excelRow++;
-                }
-
-                if (exportCols.Count > 0)
-                {
-                    ws.Cells[1, 1, Math.Max(1, excelRow - 1), exportCols.Count].AutoFitColumns(10, 55);
-                }
+                WriteGridSheet(package, gv, string.IsNullOrWhiteSpace(sheetTitle) ? "Report" : sheetTitle);
 
                 string safeName = Regex.Replace(fileName, "[^A-Za-z0-9_.-]", "_");
                 Response.Clear();

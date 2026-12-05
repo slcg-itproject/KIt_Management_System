@@ -15,6 +15,7 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Panel pnlNoLinks;
         protected global::System.Web.UI.WebControls.Panel pnlPOS;
         protected global::System.Web.UI.WebControls.Panel pnlCashPayment;
+        protected global::System.Web.UI.WebControls.Panel pnlQuickItemSearch;
         protected global::System.Web.UI.WebControls.Panel pnlProductStock;
         protected global::System.Web.UI.WebControls.Panel pnlPurchases;
         protected global::System.Web.UI.WebControls.Panel pnlStockAdjustment;

@@ -22,6 +22,20 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblPageTitle;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblPageSubtitle;
+        protected global::System.Web.UI.WebControls.HyperLink hlBackToBarSystem;
+        protected global::System.Web.UI.WebControls.Panel pnlQuickItemSearchView;
+        protected global::System.Web.UI.WebControls.TextBox txtQuickSearchQuery;
+        protected global::System.Web.UI.WebControls.DropDownList ddlQsStation;
+        protected global::System.Web.UI.WebControls.DropDownList ddlQsCategory;
+        protected global::System.Web.UI.WebControls.DropDownList ddlQsStockFilter;
+        protected global::System.Web.UI.WebControls.LinkButton btnQsRefresh;
+        protected global::System.Web.UI.WebControls.Label lblQsTotalItems;
+        protected global::System.Web.UI.WebControls.Label lblQsInStockCount;
+        protected global::System.Web.UI.WebControls.Label lblQsLowStockCount;
+        protected global::System.Web.UI.WebControls.Label lblQsOutOfStockCount;
+        protected global::System.Web.UI.WebControls.GridView gvQuickSearchResults;
+        protected global::System.Web.UI.WebControls.Panel pnlMasterItemManagement;
 
         /// <summary>
         /// lblCurrentStation control.
@@ -391,5 +405,13 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnCancelCategoryTypeModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnQsKpiAll;
+        protected global::System.Web.UI.WebControls.LinkButton btnQsKpiHealthy;
+        protected global::System.Web.UI.WebControls.LinkButton btnQsKpiLow;
+        protected global::System.Web.UI.WebControls.LinkButton btnQsKpiOut;
+        protected global::System.Web.UI.WebControls.Panel pnlQsKpiAll;
+        protected global::System.Web.UI.WebControls.Panel pnlQsKpiHealthy;
+        protected global::System.Web.UI.WebControls.Panel pnlQsKpiLow;
+        protected global::System.Web.UI.WebControls.Panel pnlQsKpiOut;
     }
 }

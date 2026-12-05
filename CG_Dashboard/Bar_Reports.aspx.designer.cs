@@ -73,6 +73,65 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.HyperLink hlGoAccountReports;
         protected global::System.Web.UI.WebControls.HyperLink hlGoIndConsumptionRanking;
         protected global::System.Web.UI.WebControls.HyperLink hlGoCommonAnalysis;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoStockReport;
+        protected global::System.Web.UI.WebControls.HyperLink hlGoUserTransactions;
+
+        /// <summary>
+        /// pnlUserTransactions control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlUserTransactions;
+        protected global::System.Web.UI.WebControls.TextBox txtUserLogFromDate;
+        protected global::System.Web.UI.WebControls.TextBox txtUserLogToDate;
+        protected global::System.Web.UI.WebControls.DropDownList ddlUserLogStation;
+        protected global::System.Web.UI.WebControls.DropDownList ddlUserLogModule;
+        protected global::System.Web.UI.WebControls.DropDownList ddlUserLogOperator;
+        protected global::System.Web.UI.WebControls.TextBox txtUserLogSearch;
+        protected global::System.Web.UI.WebControls.LinkButton btnLoadUserTransactions;
+        protected global::System.Web.UI.WebControls.LinkButton btnExportUserLogsExcel;
+        protected global::System.Web.UI.WebControls.Label lblUserLogTotalCount;
+        protected global::System.Web.UI.WebControls.Label lblUserLogUserCount;
+        protected global::System.Web.UI.WebControls.Label lblUserLogSalesRecCount;
+        protected global::System.Web.UI.WebControls.Label lblUserLogStockPurCount;
+        protected global::System.Web.UI.WebControls.Label lblUserLogAuditCount;
+        protected global::System.Web.UI.WebControls.GridView gvUserLogSummary;
+        protected global::System.Web.UI.WebControls.GridView gvUserTransactions;
+
+        /// <summary>
+        /// pnlStockReport control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlStockReport;
+        protected global::System.Web.UI.WebControls.TextBox txtStockSearch;
+        protected global::System.Web.UI.WebControls.DropDownList ddlStockStation;
+        protected global::System.Web.UI.WebControls.DropDownList ddlStockCategory;
+        protected global::System.Web.UI.WebControls.DropDownList ddlStockStatus;
+        protected global::System.Web.UI.WebControls.LinkButton btnLoadStockReport;
+        protected global::System.Web.UI.WebControls.LinkButton btnExportStockExcel;
+        protected global::System.Web.UI.WebControls.LinkButton btnStockKpiAll;
+        protected global::System.Web.UI.WebControls.LinkButton btnStockKpiHealthy;
+        protected global::System.Web.UI.WebControls.LinkButton btnStockKpiLow;
+        protected global::System.Web.UI.WebControls.LinkButton btnStockKpiOut;
+        protected global::System.Web.UI.WebControls.Panel pnlStockKpiAll;
+        protected global::System.Web.UI.WebControls.Panel pnlStockKpiHealthy;
+        protected global::System.Web.UI.WebControls.Panel pnlStockKpiLow;
+        protected global::System.Web.UI.WebControls.Panel pnlStockKpiOut;
+        protected global::System.Web.UI.WebControls.Label lblStockListedCount;
+        protected global::System.Web.UI.WebControls.Label lblStockInStockCount;
+        protected global::System.Web.UI.WebControls.Label lblStockLowCount;
+        protected global::System.Web.UI.WebControls.Label lblStockOutCount;
+        protected global::System.Web.UI.WebControls.Label lblStockTotalCostValue;
+        protected global::System.Web.UI.WebControls.Label lblStockTotalSellValue;
+        protected global::System.Web.UI.WebControls.Label lblStockExpectedProfit;
+        protected global::System.Web.UI.WebControls.GridView gvStockReport;
+        protected global::System.Web.UI.WebControls.Panel pnlStockBatchModal;
+        protected global::System.Web.UI.WebControls.LinkButton btnCloseStockBatchModal;
+        protected global::System.Web.UI.WebControls.Label lblBatchModalItemName;
+        protected global::System.Web.UI.WebControls.Label lblBatchModalItemCode;
+        protected global::System.Web.UI.WebControls.Label lblBatchModalCategory;
+        protected global::System.Web.UI.WebControls.Label lblBatchModalStation;
+        protected global::System.Web.UI.WebControls.Label lblBatchModalTotalQty;
+        protected global::System.Web.UI.WebControls.Label lblBatchModalCostValue;
+        protected global::System.Web.UI.WebControls.Label lblBatchModalSellValue;
+        protected global::System.Web.UI.WebControls.GridView gvStockItemBatches;
 
         /// <summary>
         /// pnlCommonAnalysis control.
