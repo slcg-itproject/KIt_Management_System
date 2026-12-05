@@ -1,0 +1,41 @@
+WorkbookRow,WorkbookItem,MasterSizeID,MappingStatus,ReviewNote
+1,CAPS BASE BALL (DOUBLE BREATH),,Unmatched,No baseball cap group in current UniformSizes
+2,CAPS BASE BALL (SINGLE BREATH),,Unmatched,No baseball cap group in current UniformSizes
+3,CAPS BASE BALL (OFFICERS),,Unmatched,No baseball cap group in current UniformSizes
+4,CAPS BASE BALL (SAILORS),,Unmatched,No baseball cap group in current UniformSizes
+5,CAP LIFEGUARD,110,Review,Master says Cap Life Guard
+6,CAP HEAD FOR LIFE SAVING,111,Approved,Exact master group and Standard size
+7,SHOULDER LOOPS (PO),39,Approved,Exact group and rank
+8,SHOULDER LOOPS (CPO),38,Approved,Exact group and rank
+9,SHOULDER LOOPS (FCPO),37,Approved,Exact group and rank
+10,SHOULDER LOOPS (MCPO),36,Approved,Exact group and rank
+11,SHOULDER LOOPS (S/LT),35,Review,Master rank says SLT
+12,SHOULDER LOOPS (LT),34,Approved,Exact group and rank
+13,SHOULDER LOOPS (LCDR),33,Approved,Exact group and rank
+14,SHOULDER LOOPS (CDR),32,Approved,Exact group and rank
+15,SHOULDER LOOPS (CAPT),31,Approved,Exact group and rank
+16,SHOULDER LOOPS (CMDR),30,Review,Master rank says CMDE
+17,SHOULDER LOOPS (RADM),29,Approved,Exact group and rank
+18,EPAULETTE (PO),28,Approved,Exact group and rank
+19,EPAULETTE (CPO),27,Approved,Exact group and rank
+20,EPAULETTE (FCPO),26,Approved,Exact group and rank
+21,EPAULETTE (MCPO),25,Approved,Exact group and rank
+22,EPAULETTE (S/LT),24,Review,Master rank says SLT
+23,EPAULETTE (LT),23,Approved,Exact group and rank
+24,EPAULETTE (LCDR),22,Approved,Exact group and rank
+25,EPAULETTE (CDR),21,Approved,Exact group and rank
+26,EPAULETTE (CAPT),20,Approved,Exact group and rank
+27,EPAULETTE (CMDR),19,Review,Master rank says CMDE
+28,EPAULETTE (RADM),18,Approved,Exact group and rank
+29,SHOES RUBBER BROWN 7'',40,Approved,Exact group and inch size
+30,SHOES RUBBER BROWN 8'',41,Approved,Exact group and inch size
+31,SHOES RUBBER BROWN 9'',42,Approved,Exact group and inch size
+32,SHOES RUBBER BROWN 10'',43,Approved,Exact group and inch size
+33,SHOES RUBBER BROWN 11'',,Unmatched,No 11 inch size in current UniformSizes
+34,BUTTON GILT 5/8'',8,Review,Master size is 5/8 inch
+35,BUTTON GILT 7/8'',9,Review,Master size is 7/8 inch
+36,BUTTON GILT 1'',7,Review,Master size is 1 inch
+37,BADGE PEAK ANODIZE OFFICERS,1,Review,Master says Anodice and Officers
+38,BADGE PEAK ANODIZE S/S,2,Review,Master says Anodice and Senior Sailors
+39,BADGE PEAK ANODIZE J/S,3,Review,Master says Anodice and Junior Sailors
+40,BUCKLE STEEL CG EMBOSSED,72,Approved,Exact master group and Standard size

@@ -1,0 +1,931 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site1.master.cs" Inherits="CG_Dashboard.Site1" %>
+
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>CG Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <asp:PlaceHolder ID="frameworkAssets" runat="server">
+    <!-- Bootstrap CSS -->
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- DataTables -->
+    <link href="datatables/css/dataTables.dataTables.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link href="fontawesome/css/all.css" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link href="css/CustomStyleSheet.css" rel="stylesheet" />
+
+    <!-- jQuery (required for DataTables) -->
+    <script src="bootstrap/js/jquery.slim.min.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- DataTables JS -->
+    <script src="datatables/js/dataTables.min.js"></script>
+
+     <!-- jsdelivr JS -->
+    <script src="bootstrap/js/sweetalert2@11.js"></script>
+   <%-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>--%>
+
+    <link href="~/Content/fontawesome/css/all.min.css" rel="stylesheet" runat="server" />
+    </asp:PlaceHolder>
+
+    <asp:ContentPlaceHolder ID="head" runat="server"></asp:ContentPlaceHolder>
+    <link href="css/slcg-theme.css" rel="stylesheet" />
+</head>
+
+<body id="siteBody" runat="server">
+<form id="form1" runat="server">
+
+    <!-- ================= HEADER / TOP NAVBAR ================= -->
+    <nav class="navbar navbar-expand-lg navbar-light" style="background-color:#e3f2fd;">
+        <button id="sidebarToggle" type="button" class="btn btn-outline-primary me-3">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-end">
+            <a class="navbar-brand" href="Home.aspx">
+                <img id="siteBrandImage" runat="server" src="imgs/logo-no-background.png" width="90" alt="Sri Lanka Coast Guard" />
+                <span id="homePlatformTitle" runat="server" visible="false">INTERNAL TECHNOLOGY PLATFORM</span>
+            </a>
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="Home.aspx">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="CG_Generals.aspx">CG Generals</a></li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
+                        Documentation
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="DG_Memorandum.aspx">DG Memorandums</a></li>
+                        <li><a class="dropdown-item" href="Admin_Meeting.aspx">Admin Meeting Minutes</a></li>
+                        <li><a id="lnkBookReference" runat="server" class="dropdown-item" href="Book_References.aspx">Book Reference</a></li>
+                       <%-- <li><a class="dropdown-item" href="PersonnelDetails.aspx">CG Forms</a></li>--%>
+                    </ul>
+                </li>
+
+                <!-- ================= CG FORMS DROPDOWN (NEW) ================= -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
+                        CG Forms
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="PersonnelDetails.aspx">
+                                    <i class="fas fa-id-card"></i> SLCG HRMS Request Form
+                                </a>
+                            <a class="dropdown-item" href="IdentityCardForm.aspx">
+                                <i class="fas fa-id-card"></i> Identity Card Request Form
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <!-- ================= END CG FORMS DROPDOWN ================= -->
+
+                <li class="nav-item" id="liLogin" runat="server">
+                    <asp:LinkButton class="nav-link" ID="LinkButton1" runat="server" OnClick="LinkButton1_Click">
+                        User Login
+                    </asp:LinkButton>
+                </li>
+
+                <li class="nav-item" id="liSignUp" runat="server">
+                    <asp:LinkButton class="nav-link" ID="LinkButton2" runat="server" OnClick="LinkButton2_Click">
+                        Sign Up
+                    </asp:LinkButton>
+                </li>
+                
+                <li class="nav-item" id="liNewUser" runat="server">
+                    <asp:LinkButton class="nav-link" ID="LinkButton4" runat="server" OnClick="LinkButton4_Click">
+                        New User
+                    </asp:LinkButton>
+                </li>
+
+                <li class="nav-item" id="liLogout" runat="server">
+                    <asp:LinkButton class="nav-link" ID="LinkButton3" runat="server" OnClick="LinkButton3_Click">
+                        Logout
+                    </asp:LinkButton>
+                </li>
+            </ul>
+        </div>
+        <button id="homeLinksToggle" runat="server" visible="false" type="button" class="home-links-toggle" aria-expanded="false" aria-label="Open top navigation">Links</button>
+        <div id="homeProfile" runat="server" visible="false" class="home-profile">
+            <a id="homeInboxLink" runat="server" href="Inbox.aspx" class="home-inbox-link">Inbox</a>
+            <details>
+                <summary><span id="homeAvatar" runat="server" class="home-avatar" aria-hidden="true">S</span><span id="homeProfileName" runat="server"></span><span class="home-profile-chevron" aria-hidden="true"></span></summary>
+                <div class="home-profile-menu"><asp:LinkButton ID="homeLogout" runat="server" OnClick="LinkButton3_Click">Sign out</asp:LinkButton></div>
+            </details>
+        </div>
+    </nav>
+
+    <!-- USER INFO SECTION - Will be hidden until session starts -->
+    <div id="userInfoPanel" runat="server" visible="false" class="d-flex flex-wrap justify-content-end px-3 py-3 gap-2 mb-3" style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+        <div class="d-flex align-items-center gap-2 me-3">
+            <asp:Label ID="Label7" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">Login ID :</asp:Label>
+            <asp:Label ID="Label1" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+        
+        <div class="d-flex align-items-center gap-2 me-3">
+            <asp:Label ID="Label8" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">NIC Number :</asp:Label>
+            <asp:Label ID="Label2" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+        
+        <div class="d-flex align-items-center gap-2 me-3">
+            <asp:Label ID="Label9" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">User type :</asp:Label>
+            <asp:Label ID="Label3" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+        
+        <div class="d-flex align-items-center gap-2 me-3">
+            <asp:Label ID="Label10" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">Clearance level :</asp:Label>
+            <asp:Label ID="Label4" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+        
+        <div class="d-flex align-items-center gap-2 me-3">
+            <asp:Label ID="Label11" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">U Status :</asp:Label>
+            <asp:Label ID="Label5" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+        
+        <div class="d-flex align-items-center gap-2 me-3">
+            <asp:Label ID="Label12" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">Name with Initials :</asp:Label>
+            <asp:Label ID="Label6" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 me-3">
+            <asp:Label ID="Label13" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">PRESENT STATION :</asp:Label>
+            <asp:Label ID="Label14" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <asp:Label ID="Label15" runat="server" CssClass="badge bg-warning text-dark px-3 py-2">BASE :</asp:Label>
+            <asp:Label ID="Label16" runat="server" CssClass="badge bg-light text-dark border px-3 py-2">*</asp:Label>
+        </div>
+    </div>
+
+    <!-- ================= END HEADER ================= -->
+
+    <!-- ================= MAIN LAYOUT ================= -->
+    <div class="d-flex" id="wrapper">
+
+        <!-- ================= SIDEBAR ================= -->
+        <div id="sidebar-wrapper" class="border-end bg-darkred">
+            <div class="sidebar-heading text-center py-3 fw-bold">
+                <i class="fas fa-anchor"></i> CG Dashboard
+                <p id="demo"></p>
+                <script>
+                    var myVar = setInterval(myTimer, 1000);
+                    function myTimer() {
+                        var d = new Date();
+                        document.getElementById("demo").innerHTML = d.toLocaleTimeString();
+                    }
+                </script>
+            </div>
+
+            <div class="list-group list-group-flush">
+                <a href="Home.aspx" class="list-group-item list-group-item-action">
+                    <i class="fas fa-home"></i> Home
+                </a>
+
+                <a href="Inbox.aspx" class="list-group-item list-group-item-action">
+                    <i class="fas fa-inbox"></i> Inbox
+                </a>
+
+                <!-- ================= PERSONNEL & ADMINISTRATION ================= -->
+                <div id="personnelMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#personnelSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fas fa-user-friends"></i> Personnel &amp; Administration</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="personnelSubMenu">
+                        <a id="lnkPersonalRegister" runat="server" href="SLCG_PersonalRegister.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Personal Details 
+                        </a>
+                        <a id="lnkSLCG_Registration" runat="server" href="SLCG_Registration.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Register/Update Personal 
+                        </a>
+                        <a id="lnkServiceRecord" runat="server" href="SLCGService.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Service Record
+                        </a>
+                        <a id="lnkPersonnelSearch" runat="server" href="Service.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Advance Search
+                        </a>
+                        <a id="LnkAuthorized" runat="server" href="AuthorizedRecords.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ SLCG REGISTRATION AUTHORIZE
+                        </a>
+
+                        <!-- ================= NEW: DIRECTOR APPROVAL ================= -->
+                        <a id="LnkDirectorApproval" runat="server" href="DirectorApproval.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Director Approval Identity Card
+                        </a>
+                        <a id="lnkIDCardPrinting" runat="server" href="IDCard_Printing.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ ID Card Printing &amp; Issued History
+                        </a>
+                        <!-- ================= END NEW ================= -->
+                    </div>
+                </div>
+
+                <div id="mediaMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#mediaSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fas fa-camera"></i> Media Unit</span><i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="collapse" id="mediaSubMenu">
+                        <a id="lnkIDCardMediaUpload" runat="server" href="IDCard_Media_Upload.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ ID Card Photo Upload
+                        </a>
+                    </div>
+                </div>
+
+                <!-- ================= OPERATION DEPARTMENT ================= -->
+                <div id="operationsMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#deploymentsSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fas fa-ship"></i> Operation Department</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="deploymentsSubMenu">
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center ps-5"
+                           data-bs-toggle="collapse" href="#OPSSubMenu" role="button" aria-expanded="false">
+                            <span>➤ DSO Action</span>
+                            <i class="fas fa-chevron-down small"></i>
+                        </a>
+
+                        <div class="collapse" id="OPSSubMenu">
+                            <a id="lnkOperationsDashboard" runat="server" href="Operations_Dashboard.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Operations Dashboard
+                            </a>
+                            <a id="lnkOperationsAssets" runat="server" href="Operations_Assets.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Assets & Maintenance
+                            </a>
+                            <a id="lnkAddDeployment" runat="server" href="Add_Diployment.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Add Deployment
+                            </a>
+                            <a id="lnkDroneOperation" runat="server" href="Drone_operation.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Drone Operation
+                            </a>
+                            <a id="lnkOperationsPatrol" runat="server" href="Operations_Patrol.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Patrol Operations
+                            </a>
+                            <a id="lnkFishingVessels" runat="server" href="Fishing_vessels_in_Custody.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Fishing Vessels in Custody
+                            </a>
+                            <a id="lnkLeisureBoats" runat="server" href="Leisure_Boats_yacht_Movement.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Leisure Boats / Yacht Movement
+                            </a>
+                            <a id="lnkLongDistanceVehicle" runat="server" href="Long_Distance_Vehicle_Movement.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Long Distance Vehicle Movement
+                            </a>
+                            <a id="lnkSuspiciousBoat" runat="server" href="Suspicious_Arrested_Boat.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Suspicious Arrested Boat
+                            </a>
+                            <a id="lnkVesselsDistress" runat="server" href="Vessels_On_Distress_SAR.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Vessels on Distress (SAR)
+                            </a>
+                            <a id="lnkWeatherForecast" runat="server" href="Wether Forecast.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Weather Forecast
+                            </a>
+                            <a id="lnkWhaleWatchingKalpitiya" runat="server" href="Whale_Watching_Kalpitiya.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Whale Watching – Kalpitiya
+                            </a>
+                            <a id="lnkWhaleWatchingMirissa" runat="server" href="Whale_Watching_Mirissa.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Whale Watching – Mirissa
+                            </a>
+                            <a id="lnkWhaleWatchingMonitoring" runat="server" href="Whale_Watching_monitoring.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Whale Watching – Monitoring
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= INTERNAL AUDIT UNIT – SLCG ================= -->
+                <div id="internalAuditMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#internalAuditSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fas fa-file-shield"></i> Internal Audit Unit – SLCG</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="internalAuditSubMenu">
+                        <a id="lnkIADashboard" runat="server" href="IA_Dashboard.aspx" class="list-group-item list-group-item-action ps-4 text-primary fw-bold">
+                            ▸ Audit Dashboard
+                        </a>
+                        <a id="lnkIADocumentList" runat="server" href="IA_DocumentList.aspx" class="list-group-item list-group-item-action ps-4">
+                            ▸ All Documents / Search
+                        </a>
+                        <a id="lnkIADocumentUpload" runat="server" href="IA_DocumentUpload.aspx" class="list-group-item list-group-item-action ps-4">
+                            ▸ Document Upload
+                        </a>
+
+                        <!-- Category A: Visible to All Users (Public) -->
+                        <div class="list-group-item list-group-item-light ps-4 py-1 text-uppercase fw-semibold small text-muted">
+                            Public Audit Topics
+                        </div>
+                        <a id="lnkIAAuditPlans" runat="server" href="IA_AuditPlans.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Audit Plans
+                        </a>
+                        <a id="lnkIACirculars" runat="server" href="IA_Circulars.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Circular
+                        </a>
+                        <a id="lnkIAAuditTasks" runat="server" href="IA_AuditTasks.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Audit Task
+                        </a>
+                        <a id="lnkIAReportSLCGPub" runat="server" href="IA_Report_SLCG_Pub.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ SLCG Audit Reports
+                        </a>
+                        <a id="lnkIAQueriesMODPub" runat="server" href="IA_Queries_MOD_Pub.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Audit Queries (MOD)
+                        </a>
+                        <a id="lnkIASpecialAudit" runat="server" href="IA_SpecialAudit.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Special Audit
+                        </a>
+                        <a id="lnkIAMeetingSLCG" runat="server" href="IA_Meeting_SLCG.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ AMC Meeting (SLCG)
+                        </a>
+                        <a id="lnkIAMeetingMOD" runat="server" href="IA_Meeting_MOD.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ AMC Meeting (MOD)
+                        </a>
+                        <a id="lnkIAFindings" runat="server" href="IA_Findings.aspx" class="list-group-item list-group-item-action ps-5">
+                            ▸ Findings
+                        </a>
+
+                        <!-- Category B: Not Visible to All Users (Restricted) -->
+                        <div class="list-group-item list-group-item-light ps-4 py-1 text-uppercase fw-semibold small text-danger">
+                            Restricted Audit Topics
+                        </div>
+                        <a id="lnkIAReportSLCGRes" runat="server" href="IA_Report_SLCG_Res.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ SLCG Audit Reports (Restricted)
+                        </a>
+                        <a id="lnkIAQueriesMODRes" runat="server" href="IA_Queries_MOD_Res.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ Audit Queries (MOD) (Restricted)
+                        </a>
+                        <a id="lnkIASpecialAuditReports" runat="server" href="IA_SpecialAuditReports.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ Special Audit Reports
+                        </a>
+                        <a id="lnkIAParliamentReports" runat="server" href="IA_ParliamentReports.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ Parliament Audit Report
+                        </a>
+                        <a id="lnkIAQuarterlyReturns" runat="server" href="IA_QuarterlyReturns.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ Quarterly Returns
+                        </a>
+                        <a id="lnkIAImportedLetters" runat="server" href="IA_ImportedLetters.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ Other Imported Letters
+                        </a>
+                        <a id="lnkIASpecialFundsReports" runat="server" href="IA_SpecialFundsReports.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ Other Special Funds Report
+                        </a>
+                        <a id="lnkIAOtherLetters" runat="server" href="IA_OtherLetters.aspx" class="list-group-item list-group-item-action ps-5 text-danger">
+                            ▸ Other Letters
+                        </a>
+                    </div>
+                </div>
+
+                                <!-- ================= TRAINING DEPARTMENT ================= -->
+                <div id="trainingMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" 
+                       href="#trainingSubMenu" 
+                       role="button" 
+                       aria-expanded="false">
+                        <span><i class="fas fa-graduation-cap"></i> Training Department</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="trainingSubMenu">
+                        <a id="CourseEnrollmentlnk" runat="server" href="CourseEnrollment.aspx" class="list-group-item list-group-item-action ps-5">
+                        <i class="fas fa-chalkboard-user"></i> ▸ CourseEnrollment
+                        </a>
+                        <a id="lnkCourseEnrollmentReport" runat="server" href="CourseEnrollmentReport.aspx" class="list-group-item list-group-item-action ps-5">
+                        <i class="fas fa-chalkboard-user"></i> ▸ CourseEnrollment Report
+                        </a>
+                        <a id="ConferenceEnrollmentlnk" runat="server" href="ConferenceEnrollment.aspx" class="list-group-item list-group-item-action ps-5">
+                        <i class="fas fa-chalkboard-user"></i> ▸ Conference Enrollment
+                        </a>
+                        <a id="lnkConferenceEnrollmentReport" runat="server" href="ConferenceEnrollmentReport.aspx" class="list-group-item list-group-item-action ps-5">
+                        <i class="fas fa-chalkboard-user"></i> ▸ ConferenceEnrollment Report
+                        </a>
+                        
+                        <a id="lnkOngoingTraining" runat="server" href="OnGoing_Training.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-chalkboard-user"></i> ▸ Ongoing Training
+                        </a>
+                        <a id="lnkWorkshopManagement" runat="server" href="WorkshopManagement.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-users-gear"></i> ▸ Workshop Management
+                        </a>
+                        <a id="lnkCourseManagement" runat="server" href="CourseManagement.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-book-open"></i> ▸ Course Management
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Engineering Department -->
+                <a id="lnkEngineering" runat="server" visible="false" href="Court_Details.aspx" class="list-group-item list-group-item-action">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Engineering Department
+                </a>
+
+                <!-- ================= ELECTRICAL DEPARTMENT ================= -->
+                <div id="electricalMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#electricalSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fas fa-bolt"></i> Electrical Department</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="electricalSubMenu">
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center ps-5"
+                           data-bs-toggle="collapse" href="#electricityBillSubMenu" role="button" aria-expanded="false">
+                            <span>➤ Electricity Bill</span>
+                            <i class="fas fa-chevron-down small"></i>
+                        </a>
+
+                        <div class="collapse" id="electricityBillSubMenu">
+                            <a id="lnkElectricityAccounts" runat="server" href="ELECTRICITY_ACCOUNTS.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Accounts
+                            </a>
+                            <a id="lnkMasterBill" runat="server" href="Master_Bill_Cerculation.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ View Master Bill
+                            </a>
+                            <a id="lnkSendMasterbill" runat="server" href="AddElectricity_Conformation.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Send Masterbill for Payment
+                            </a>
+                        </div>
+
+                        <!-- Telecommunication Bill Submenu -->
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center ps-5"
+                           data-bs-toggle="collapse" href="#telecomBillSubMenu" role="button" aria-expanded="false">
+                            <span>➤ Telecommunication Bill</span>
+                            <i class="fas fa-chevron-down small"></i>
+                        </a>
+
+                        <div class="collapse" id="telecomBillSubMenu">
+                            <a id="lnkTelecomAccounts" runat="server" href="Telecommunication_Accounts.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Telecommunication Accounts
+                            </a>
+                            <a id="lnkMasterTelecomBill" runat="server" href="Master_Telecommunication_Bill_Circulation.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Master Telecommunication Bill Circulation
+                            </a>
+                            <a id="lnkTelecomPaymentConfirmation" runat="server" href="AddTelecommunication_Confirmation.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Telecommunication Payment Confirmation
+                            </a>
+                            <a id="lnkTelecomBillHistory" runat="server" href="Telecommunication_Bill_History.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Telecommunication Bill History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <!-- ================= PROVOST DEPARTMENT ================= -->
+                <div id="provostMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" 
+                       href="#provostSubMenu" 
+                       role="button" 
+                       aria-expanded="false">
+                        <span><i class="fa-solid fa-handcuffs"></i> Provost Department</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="provostSubMenu">
+                        <a id="lnkGateInOut" runat="server" href="GateInOutPersonal.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-sign-in-alt"></i> ▸ Gate In/Out Personal
+                        </a>
+                        <a id="lnkCGPReport" runat="server" href="CGP_InOUT_Report.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-chart-line"></i> ▸ CGP In/Out Report
+                        </a>
+                        <a id="viewresent" runat="server" href="LastRecord.aspx" class="list-group-item list-group-item-action ps-5">
+                         <i class="fa-solid fa-person-military-to-person"></i> ▸ Last IN/OUT Personal
+                        </a>
+                        <a id="Court_Details" runat="server" href="Court_Details.aspx" class="list-group-item list-group-item-action ps-5">
+                     <i class="fa-solid fa-building-columns"></i> ▸ Court Details
+                    </a>
+                    </div>
+                </div>
+
+                <!-- Other Departments -->
+                <div id="logisticsMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#logisticsSubMenu" role="button" aria-expanded="false">
+                        <span><i class='fas fa-truck'></i> Logistics Department</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="logisticsSubMenu">
+                        <!-- Nested: Uniform Management -->
+                        <div id="uniformMainMenu" runat="server" visible="false">
+                            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                                data-bs-toggle="collapse" href="#uniformSubMenu" role="button" aria-expanded="false">
+                                <span><i class="fas fa-tshirt"></i> Uniform Management</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </a>
+                            <div class="collapse" id="uniformSubMenu">
+                                <a id="lnkCreateRequest" runat="server" href="CreateUniformRequest.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-plus"></i> ▸ Create Request
+                                </a>
+                                <a id="lnkMyRequests" runat="server" href="MyUniformRequests.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-clipboard-list"></i> ▸ My Requests
+                                </a>
+                                <a id="lnkUniformHandover" runat="server" href="Uniform_Handover.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-undo"></i> ▸ Uniform Handover / Return
+                                </a>
+                                <a id="lnkUniformHistory" runat="server" href="UniformHistory.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-history"></i> ▸ Uniform History
+                                </a>
+                                <a id="lnkUniformReports" runat="server" href="UniformHistory.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Reports &amp; History
+                                </a>
+                                <a id="UniformSizeStockMapping" runat="server" href="ManageUniformMappings.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Stock Mapping
+                                </a>
+
+                                <a id="Uniform_Authorization" runat="server" href="Uniform_Authorization.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Stock Authorization
+                                </a>
+
+                                <a id="Uniform_Issue" runat="server" href="Uniform_Issue.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Uniform Issue
+                                </a>
+                                <a id="lnkHandoverApproval" runat="server" href="Uniform_Handover_Approval.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-check"></i> ▸ Handover Approval
+                                </a>
+                                <a id="lnkHandoverInspection" runat="server" href="Uniform_Handover_Inspection.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-search"></i> ▸ Handover Inspection
+                                </a>
+                                <a id="lnkReusableStock" runat="server" href="Uniform_Reusable_Stock.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-box"></i> ▸ Reusable Stock
+                                </a>
+                                <a id="lnkDestroyedItems" runat="server" href="Uniform_Destroyed_Items.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-list"></i> ▸ Destroyed Items
+                                </a>
+                                <a id="lnkUniformIssueHistory" runat="server" href="Uniform_Issue_History.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Issue History Report
+                                </a>
+                                <a id="lnkUniformHandoverReport" runat="server" href="Uniform_Handover_Report.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Handover Report
+                                </a>
+
+                                <a id="Uniform_Authorization_Personnel" runat="server" href="Uniform_Authorization_Personnel.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Uniform Authorization Officer Management
+                                </a>
+
+                                <a id="Uniform_Stock_Entry" runat="server" href="Uniform_Stock_Entry.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Uniform Stock Entry
+                                </a>
+
+                                <a id="Uniform_Stock_View" runat="server" href="Uniform_Stock_View.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Uniform Stock View
+                                </a>
+
+                                <a id="UniformSizes" runat="server" href="UniformSizes.aspx" class="list-group-item list-group-item-action ps-5">
+                                    <i class="fas fa-chart-bar"></i> ▸ Uniform Sizes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <!-- ================= IT TECHNOLOGY DEPARTMENT ================= -->
+                <div id="itMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#itSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fa-solid fa-laptop-code"></i> IT Technology Department</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="itSubMenu">
+                        <a id="lnkMemberManagement" runat="server" href="Member_Management.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-users-cog"></i> ▸ Member Management
+                        </a>
+                        <a id="lnkQuickActivate" runat="server" href="Member_Management.aspx?quick=activate" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-user-check"></i> ▸ Activate Account
+                        </a>
+                        <a id="lnkPermissionManagement" runat="server" href="Permission_Management.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-user-shield"></i> ▸ Permission Management
+                        </a>
+                        <div id="itEquipmentSubUnit" runat="server" visible="false">
+                            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center ps-5"
+                               data-bs-toggle="collapse" href="#itEquipmentSubMenu" role="button" aria-expanded="false">
+                                <span><i class="fas fa-desktop"></i> IT Equipment Management</span><i class="fas fa-chevron-down"></i>
+                            </a>
+                            <div class="collapse" id="itEquipmentSubMenu">
+                                <a id="lnkITEquipmentDashboard" runat="server" href="IT_Equipment_Dashboard.aspx" class="list-group-item list-group-item-action ps-5">▸ Equipment Dashboard</a>
+                                <a id="lnkITEquipmentRegister" runat="server" href="IT_Equipment_Register.aspx" class="list-group-item list-group-item-action ps-5">▸ Equipment Register</a>
+                                <a id="lnkITEquipmentMovement" runat="server" href="IT_Equipment_Movement.aspx" class="list-group-item list-group-item-action ps-5">▸ Allocation, Transfer, Return and Disposal</a>
+                                <a id="lnkITEquipmentRepair" runat="server" href="IT_Equipment_Repair.aspx" class="list-group-item list-group-item-action ps-5">▸ Repair and Maintenance</a>
+                                <a id="lnkITEquipmentReports" runat="server" href="IT_Equipment_Reports.aspx" class="list-group-item list-group-item-action ps-5">▸ Equipment Reports</a>
+                                <a id="lnkITEquipmentImport" runat="server" href="IT_Equipment_Import.aspx" class="list-group-item list-group-item-action ps-5">▸ Database Import and Synchronization</a>
+                                <a id="lnkITEquipmentImportHistory" runat="server" href="IT_Equipment_Import_History.aspx" class="list-group-item list-group-item-action ps-5">▸ Import History</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <!-- ================= CIVIL ENGINEERING DEPARTMENT ================= -->
+                <div id="civilMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       data-bs-toggle="collapse" href="#civilSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fa-solid fa-person-digging"></i> Civil Engineering Department</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+
+                    <div class="collapse" id="civilSubMenu">
+                        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center ps-5"
+                           data-bs-toggle="collapse" href="#waterBillSubMenu" role="button" aria-expanded="false">
+                            <span>➤ Water Bill</span>
+                            <i class="fas fa-chevron-down small"></i>
+                        </a>
+
+                        <div class="collapse" id="waterBillSubMenu">
+                            <a id="lnkWaterAccounts" runat="server" href="Water_Accounts.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Water Accounts
+                            </a>
+                            <a id="lnkMasterWaterBill" runat="server" href="Master_Water_Bill_Circulation.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Master Water Bill Circulation
+                            </a>
+                            <a id="lnkWaterPaymentConfirmation" runat="server" href="AddWater_Confirmation.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Water Payment Confirmation
+                            </a>
+                            <a id="lnkWaterBillHistory" runat="server" href="Water_Bill_History.aspx" class="list-group-item list-group-item-action ps-5">
+                                ▸ Water Bill History
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                
+
+                <a id="lnkInternalAudit" runat="server" visible="false" href="Court_Details.aspx" class="list-group-item list-group-item-action">
+                    <i class="fa-brands fa-searchengin"></i> Internal Audit Department
+                </a>
+
+                <a id="lnkLegalService" runat="server" visible="false" href="Court_Details.aspx" class="list-group-item list-group-item-action">
+                    <i class="fas fa-gavel"></i> Legal Service Department
+                </a>
+
+                <!-- ================= WARDROOM BAR MANAGEMENT (OFFICERS) ================= -->
+                <div id="officersBarMainMenu" runat="server" visible="false">
+                    <a id="lnkOfficersBarMain" href="Officers_Bar_Quick_Access.aspx" target="_blank" rel="noopener"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center text-warning">
+                        <span><i class="fas fa-wine-glass-alt"></i> Officers' Bar</span>
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="fas fa-external-link-alt small opacity-75" title="Open Speed Access Window"></i>
+                            <span role="button" tabindex="0" class="px-1" aria-label="Toggle Officers' Bar submenu" aria-expanded="false"
+                                  onclick="event.preventDefault(); event.stopPropagation(); if (window.toggleOfficersBarSubMenu) window.toggleOfficersBarSubMenu(this);"
+                                  onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); if (window.toggleOfficersBarSubMenu) window.toggleOfficersBarSubMenu(this); }">
+                                <i class="fas fa-chevron-down"></i>
+                            </span>
+                        </span>
+                    </a>
+                    <div class="collapse" id="officersBarSubMenu">
+                        <a id="lnkOfficersPOS" runat="server" href="Bar_POS_Sales.aspx?bar=Officers" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-cash-register me-1"></i> ▸ Daily POS Sale
+                        </a>
+                        <a id="lnkOfficersStock" runat="server" href="Bar_Item_Management.aspx?bar=Officers" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-boxes me-1"></i> ▸ Product &amp; Stock
+                        </a>
+                        <a id="lnkOfficersPurchases" runat="server" href="Bar_Purchase_Management.aspx?bar=Officers" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-truck-loading me-1"></i> ▸ Purchases &amp; Invoices
+                        </a>
+                        <a id="lnkOfficersSettlement" runat="server" href="Bar_Settlement_Recovery.aspx?bar=Officers" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-file-invoice-dollar me-1"></i> ▸ Monthly Bills &amp; Recovery
+                        </a>
+                        <a id="lnkOfficersReports" runat="server" href="Bar_Reports.aspx?bar=Officers" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-chart-line me-1"></i> ▸ Accounting Reports
+                        </a>
+                    </div>
+                    <script>
+                        window.toggleOfficersBarSubMenu = function (btn) {
+                            var menu = document.getElementById('officersBarSubMenu');
+                            if (!menu) return;
+                            var isOpen = menu.classList.toggle('show');
+                            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                        };
+                    </script>
+                </div>
+
+                <!-- ================= SENIOR SAILORS' BAR MANAGEMENT ================= -->
+                <div id="seniorSailorsBarMainMenu" runat="server" visible="false">
+                    <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center text-info"
+                       data-bs-toggle="collapse" href="#seniorSailorsBarSubMenu" role="button" aria-expanded="false">
+                        <span><i class="fas fa-beer"></i> Senior Sailors' Bar</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+                    <div class="collapse" id="seniorSailorsBarSubMenu">
+                        <a id="lnkSailorsPOS" runat="server" href="Bar_POS_Sales.aspx?bar=SeniorSailors" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-cash-register me-1"></i> ▸ Daily POS Sale
+                        </a>
+                        <a id="lnkSailorsStock" runat="server" href="Bar_Item_Management.aspx?bar=SeniorSailors" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-boxes me-1"></i> ▸ Product &amp; Stock
+                        </a>
+                        <a id="lnkSailorsPurchases" runat="server" href="Bar_Purchase_Management.aspx?bar=SeniorSailors" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-truck-loading me-1"></i> ▸ Purchases &amp; Invoices
+                        </a>
+                        <a id="lnkSailorsSettlement" runat="server" href="Bar_Settlement_Recovery.aspx?bar=SeniorSailors" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-file-invoice-dollar me-1"></i> ▸ Monthly Bills &amp; Recovery
+                        </a>
+                        <a id="lnkSailorsReports" runat="server" href="Bar_Reports.aspx?bar=SeniorSailors" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-chart-line me-1"></i> ▸ Accounting Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ================= END SIDEBAR ================= -->
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div id="page-content-wrapper" class="flex-fill p-4">
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder3" runat="server" />
+        </div>
+
+        <div>
+            <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server" />
+        </div>
+        <!-- ================= END MAIN CONTENT ================= -->
+
+    </div>
+    <!-- ================= END MAIN LAYOUT ================= -->
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-dark text-white text-center py-3">
+        &copy; All Rights Reserved – Mostwanted SNJ
+    </footer>
+
+    <asp:PlaceHolder ID="legacyNavigationScripts" runat="server">
+    <!-- ================= SIDEBAR STATE MANAGEMENT SCRIPT ================= -->
+    <script>
+        // Enhanced sidebar state management to persist expanded/collapsed groups
+        (function () {
+            var STORAGE_KEY = 'CG_Dashboard_MenuStates';
+            var SAVE_DELAY = 100;
+            var saveTimer = null;
+
+            var menuIds = [
+                'personnelSubMenu',
+                'deploymentsSubMenu',
+                'OPSSubMenu',
+                'trainingSubMenu',
+                'electricalSubMenu',
+                'electricityBillSubMenu',
+                'telecomBillSubMenu',
+                'itEquipmentSubMenu',
+                'provostSubMenu',
+                'logisticsSubMenu',
+                'uniformSubMenu',
+                'itSubMenu',
+                'civilSubMenu',
+                'waterBillSubMenu',
+                'officersBarSubMenu',
+                'seniorSailorsBarSubMenu'
+            ];
+
+            function saveAllMenuStates() {
+                var states = {};
+                menuIds.forEach(function (menuId) {
+                    var el = document.getElementById(menuId);
+                    states[menuId] = !!(el && el.classList.contains('show'));
+                });
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(states)); }
+                catch (e) { console.warn('Failed to save menu states:', e); }
+            }
+
+            function debouncedSave() {
+                if (saveTimer) clearTimeout(saveTimer);
+                saveTimer = setTimeout(saveAllMenuStates, SAVE_DELAY);
+            }
+
+            function restoreAllMenuStates() {
+                var saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return;
+                try {
+                    var states = JSON.parse(saved);
+                    Object.keys(states).forEach(function (menuId) {
+                        var shouldShow = states[menuId];
+                        var el = document.getElementById(menuId);
+                        if (el) {
+                            if (shouldShow) el.classList.add('show');
+                            else el.classList.remove('show');
+                        }
+                        // ensure aria-expanded updated on toggles
+                        var toggles = document.querySelectorAll('[data-bs-toggle="collapse"][data-bs-target="#' + menuId + '"], [data-bs-toggle="collapse"][href="#' + menuId + '"]');
+                        toggles.forEach(function (t) {
+                            try { t.setAttribute('aria-expanded', shouldShow ? 'true' : 'false'); } catch (e) { }
+                        });
+                    });
+                } catch (e) { console.warn('Failed to restore menu states:', e); }
+            }
+
+            function expandParentsFor(element) {
+                if (!element) return;
+                var collapse = element.closest('.collapse');
+                if (collapse) {
+                    if (!collapse.classList.contains('show')) collapse.classList.add('show');
+                    var id = collapse.id;
+                    var toggles = document.querySelectorAll('[data-bs-toggle="collapse"][data-bs-target="#' + id + '"] , [data-bs-toggle="collapse"][href="#' + id + '"]');
+                    toggles.forEach(function (t) { t.setAttribute('aria-expanded', 'true'); });
+                    // recursively expand higher-level parents
+                    expandParentsFor(collapse.parentElement);
+                }
+            }
+
+            function markActiveLinkAndOpenParents() {
+                var current = window.location.pathname.split('/').pop() || window.location.pathname;
+                var links = document.querySelectorAll('#sidebar-wrapper a.list-group-item-action');
+                var found = false;
+                links.forEach(function (link) {
+                    var href = link.getAttribute('href');
+                    if (!href) return;
+                    // normalize
+                    var hrefFile = href.split('/').pop().split('?')[0];
+                    if (hrefFile === current || (hrefFile && current.indexOf(hrefFile) !== -1)) {
+                        link.classList.add('active');
+                        expandParentsFor(link);
+                        found = true;
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                if (found) saveAllMenuStates();
+            }
+
+            function setupMenuEventListeners() {
+                var toggles = document.querySelectorAll('[data-bs-toggle="collapse"]');
+                toggles.forEach(function (toggle) {
+                    toggle.removeEventListener('click', debouncedSave);
+                    toggle.addEventListener('click', debouncedSave);
+                });
+
+                // listen to bootstrap collapse events on tracked menus to save state
+                menuIds.forEach(function (menuId) {
+                    var el = document.getElementById(menuId);
+                    if (!el) return;
+                    el.removeEventListener('shown.bs.collapse', debouncedSave);
+                    el.removeEventListener('hidden.bs.collapse', debouncedSave);
+                    el.addEventListener('shown.bs.collapse', debouncedSave);
+                    el.addEventListener('hidden.bs.collapse', debouncedSave);
+                });
+            }
+
+            // Initialize on load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    restoreAllMenuStates();
+                    setupMenuEventListeners();
+                    markActiveLinkAndOpenParents();
+                });
+            } else {
+                restoreAllMenuStates();
+                setupMenuEventListeners();
+                markActiveLinkAndOpenParents();
+            }
+
+            // ensure states saved before unload
+            window.addEventListener('beforeunload', saveAllMenuStates);
+
+            // Save immediately when clicking a navigation link (not a collapse toggle)
+            document.addEventListener('click', function (e) {
+                var sidebarLink = e.target.closest('#sidebar-wrapper .list-group-item-action');
+                if (sidebarLink && sidebarLink.getAttribute('data-bs-toggle') !== 'collapse') {
+                    saveAllMenuStates();
+                }
+            });
+        })();
+    </script>
+
+    <!-- ================= SIDEBAR TOGGLE SCRIPT ================= -->
+    <script>
+        // Sidebar toggle functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            var sidebarToggle = document.getElementById("sidebarToggle");
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener("click", function () {
+                    var sidebar = document.getElementById("sidebar-wrapper");
+                    sidebar.classList.toggle("d-none");
+                    // Save sidebar visibility state
+                    localStorage.setItem('sidebarVisible', !sidebar.classList.contains('d-none'));
+                });
+
+                // Restore sidebar visibility
+                var savedSidebarVisible = localStorage.getItem('sidebarVisible');
+                if (savedSidebarVisible === 'false') {
+                    document.getElementById("sidebar-wrapper").classList.add("d-none");
+                }
+            }
+        });
+    </script>
+    </asp:PlaceHolder>
+
+</form>
+</body>
+</html>

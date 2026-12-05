@@ -1,0 +1,41 @@
+# Visual Studio / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+
+# Build results & NuGet packages
+bin/
+obj/
+packages/
+CG_Dashboard/bin/
+CG_Dashboard/obj/
+CG_Dashboard/packages/
+*.Publish.xml
+
+# Duplicate / nested backup directory
+CG_Dashboard/CG_Dashboard/
+
+# Large binaries, archives, databases & backups
+*.accdb
+*.bak
+*.rar
+*.zip
+*.mdf
+*.ldf
+
+# Logs & runtime uploads
+*.log
+CG_Dashboard/Uploads/
+
+# Generated test staging / harnesses / screenshots / pdfs
+tests/*-staging/
+tests/home-chrome-profile/
+tests/ops-compile/
+tests/equipment-access-exports/
+tests/*.dll
+tests/*.exe
+tests/*.exe.config
+tests/*.png
+tests/*.pdf
