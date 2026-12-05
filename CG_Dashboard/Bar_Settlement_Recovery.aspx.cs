@@ -124,7 +124,7 @@ namespace CG_Dashboard
             string systemDisplay = (activeSystem == BarDatabaseHelper.SystemSeniorSailors) ? "Senior Sailors' Bar" : "Officers' Bar";
             ulRecoveryTabs.Visible = (pageMode == "billing");
 
-            hlBackToQuickAccess.Visible = ((pageMode == "cash" || pageMode == "admin") && activeSystem == BarDatabaseHelper.SystemOfficers);
+            hlBackToQuickAccess.Visible = (activeSystem == BarDatabaseHelper.SystemOfficers);
             hlBackToCashHub.Visible = (pageMode == "recovery" || pageMode == "cashio");
             hlBackToCashHub.NavigateUrl = $"~/Bar_Settlement_Recovery.aspx?bar={activeSystem}&mode=cash";
             hlBackToAdminHub.Visible = (pageMode == "messsub");

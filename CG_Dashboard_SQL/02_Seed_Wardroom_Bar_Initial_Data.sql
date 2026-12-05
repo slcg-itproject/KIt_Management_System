@@ -1,12 +1,12 @@
 -- ==============================================================================
--- SRI LANKA COAST GUARD - WARDROOM BAR MANAGEMENT SYSTEM
--- SCRIPT 02: Initial Seed Data for OfficersBarDB & SeniorSailorsBarDB
+-- SRI LANKA COAST GUARD - BAR MANAGEMENT SYSTEM
+-- SCRIPT 02: Initial Seed Data for OfficersBarDB
 -- Seeds Default Stations, Categories, and Verified Product Items
 -- ==============================================================================
 
 DECLARE @DbName NVARCHAR(100);
 DECLARE db_cursor CURSOR FOR 
-SELECT 'OfficersBarDB' UNION ALL SELECT 'SeniorSailorsBarDB';
+SELECT 'OfficersBarDB';
 
 OPEN db_cursor;
 FETCH NEXT FROM db_cursor INTO @DbName;

@@ -76,6 +76,11 @@
                 <small class="text-muted"><asp:Label ID="lblPageSubtitle" runat="server" Text="Receive beverage shipments, supplier invoices, and inventory conversions" /></small>
             </div>
             <div class="d-flex align-items-center">
+                <a id="lnkBackToDashboard" href="Officers_Bar_Quick_Access.aspx"
+                    class="btn btn-sm font-weight-bold text-white shadow-sm btn-back-dashboard mr-2"
+                    title="Back to Bar Management System">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+                </a>
                 <asp:LinkButton ID="btnViewOnchargeHistory" runat="server" CssClass="btn btn-sm btn-outline-primary font-weight-bold mr-2" OnClick="btnViewOnchargeHistory_Click" CausesValidation="false">
                     <i class="fas fa-history mr-1"></i> Oncharge History
                 </asp:LinkButton>
@@ -86,7 +91,6 @@
                     <label class="font-weight-bold mb-0 mr-2 text-secondary">System:</label>
                     <asp:DropDownList ID="ddlSystemSelector" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlSystemSelector_SelectedIndexChanged" CssClass="form-control form-control-sm font-weight-bold border-primary" style="width: auto;">
                         <asp:ListItem Value="Officers">Officers' Bar</asp:ListItem>
-                        <asp:ListItem Value="SeniorSailors">Senior Sailors' Bar</asp:ListItem>
                     </asp:DropDownList>
                 </div>
             </div>

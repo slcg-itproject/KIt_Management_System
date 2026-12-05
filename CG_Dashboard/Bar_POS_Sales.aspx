@@ -173,10 +173,21 @@
                 </span>
             </div>
             <div class="d-flex flex-wrap align-items-center">
+                <a id="lnkBackToDashboard" href="Officers_Bar_Quick_Access.aspx"
+                    class="btn btn-sm font-weight-bold text-white shadow-sm mr-2"
+                    style="background: linear-gradient(135deg, #0f5478, #19729d); border: 1px solid #0b3f5b;"
+                    title="Back to Bar Management System">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+                </a>
+                <a id="lnkPosQuickItemSearch" href="Bar_Item_Management.aspx?bar=Officers&amp;mode=quicksearch" target="_blank" rel="noopener"
+                    class="btn btn-sm font-weight-bold text-white shadow-sm mr-2"
+                    style="background: linear-gradient(135deg, #0ea5e9, #0284c7); border: 1px solid #0369a1;"
+                    title="Quickly search available bar items, live stock &amp; selling prices">
+                    <i class="fas fa-search mr-1"></i> Quick Item Search
+                </a>
                 <div id="divSystemSwitcher" runat="server" visible="false" class="d-flex align-items-center mr-2">
                     <asp:DropDownList ID="ddlSystemSelector" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlSystemSelector_SelectedIndexChanged" CssClass="form-control form-control-sm font-weight-bold border-primary" style="width: auto;">
                         <asp:ListItem Value="Officers">Officers' Bar</asp:ListItem>
-                        <asp:ListItem Value="SeniorSailors">Senior Sailors' Bar</asp:ListItem>
                     </asp:DropDownList>
                 </div>
                 <asp:LinkButton ID="btnShowTodaySales" runat="server" CssClass="btn btn-sm btn-outline-secondary mr-2" OnClick="btnShowTodaySales_Click" CausesValidation="false">
@@ -216,6 +227,7 @@
                     <asp:RadioButtonList ID="rblCustomerType" runat="server" RepeatDirection="Horizontal" RepeatLayout="Table" AutoPostBack="true" OnSelectedIndexChanged="rblCustomerType_SelectedIndexChanged" CssClass="pos-mode-switch">
                         <asp:ListItem Value="MonthlyAccount" Selected="True">Monthly Account</asp:ListItem>
                         <asp:ListItem Value="DirectCash">Direct Cash</asp:ListItem>
+                        <asp:ListItem Value="SharedBill">Shared Bill</asp:ListItem>
                     </asp:RadioButtonList>
                 </div>
 
@@ -234,8 +246,15 @@
                                 </div>
                             </div>
                             <div class="col-md-5">
-                                <asp:DropDownList ID="ddlCustomerResults" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlCustomerResults_SelectedIndexChanged" onkeydown="return handleCustomerSelectKey(event);" Visible="false">
-                                </asp:DropDownList>
+                                <div class="input-group">
+                                    <asp:DropDownList ID="ddlCustomerResults" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlCustomerResults_SelectedIndexChanged" onchange="return handleCustomerSelectChange(this);" onkeydown="return handleCustomerSelectKey(event);" Visible="false">
+                                    </asp:DropDownList>
+                                    <div class="input-group-append" id="divAddFromDropdownAppend" runat="server" visible="false">
+                                        <asp:LinkButton ID="btnAddFromDropdown" runat="server" CssClass="btn btn-success font-weight-bold" OnClick="btnAddFromDropdown_Click" CausesValidation="false" ToolTip="Add selected personnel to Shared Bill">
+                                            <i class="fas fa-user-plus mr-1"></i>Add
+                                        </asp:LinkButton>
+                                    </div>
+                                </div>
                                 <div id="divCustomerPrompt" runat="server" class="form-control bg-light text-muted d-flex align-items-center small text-truncate">
                                     Enter name / official no / NIC &amp; press Enter
                                 </div>
@@ -280,9 +299,61 @@
                         NIC: <asp:Label ID="lblCustNIC" runat="server"></asp:Label>
                     </span>
                 </div>
-                <asp:LinkButton ID="btnClearCustomer" runat="server" CssClass="btn btn-sm btn-link text-muted py-0" OnClick="btnClearCustomer_Click" CausesValidation="false">
-                    <i class="fas fa-times mr-1"></i>Clear
-                </asp:LinkButton>
+                <div class="d-flex align-items-center">
+                    <asp:LinkButton ID="btnAddSharedMember" runat="server" Visible="false" CssClass="btn btn-sm btn-success font-weight-bold py-0 px-2 mr-2" OnClick="btnAddSharedMember_Click" CausesValidation="false">
+                        <i class="fas fa-user-plus mr-1"></i>Add to Shared Bill
+                    </asp:LinkButton>
+                    <asp:LinkButton ID="btnClearCustomer" runat="server" CssClass="btn btn-sm btn-link text-muted py-0" OnClick="btnClearCustomer_Click" CausesValidation="false">
+                        <i class="fas fa-times mr-1"></i>Clear
+                    </asp:LinkButton>
+                </div>
+            </div>
+
+            <!-- SHARED BILL PERSONNEL LIST -->
+            <div id="pnlSharedBillMembers" runat="server" visible="false" class="mt-2 pt-2 border-top">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                    <div class="small font-weight-bold text-dark">
+                        <i class="fas fa-users text-primary mr-1"></i> Shared Bill Personnel
+                        <span class="badge badge-primary ml-1"><asp:Label ID="lblSharedMemberCount" runat="server" Text="0"></asp:Label></span>
+                        <span class="text-muted font-weight-normal ml-2">Final bill is divided equally among all selected members (Monthly A/C).</span>
+                    </div>
+                    <div class="d-flex align-items-center mt-1 mt-md-0">
+                        <span class="badge badge-light border border-primary text-primary px-2 py-1 mr-2" style="font-size: 0.82rem;">
+                            Each Share: Rs. <asp:Label ID="lblSharedPerPerson" runat="server" Text="0.00"></asp:Label>
+                        </span>
+                        <asp:LinkButton ID="btnClearSharedMembers" runat="server" CssClass="btn btn-xs btn-sm btn-outline-danger py-0 px-2" OnClick="btnClearSharedMembers_Click" CausesValidation="false">
+                            <i class="fas fa-trash-alt mr-1"></i>Clear List
+                        </asp:LinkButton>
+                    </div>
+                </div>
+                <div class="table-responsive" style="max-height: 185px; overflow-y: auto;">
+                    <asp:GridView ID="gvSharedMembers" runat="server" AutoGenerateColumns="false" OnRowCommand="gvSharedMembers_RowCommand"
+                        CssClass="table table-sm table-bordered table-hover mb-0 bg-white" GridLines="Horizontal" ShowHeaderWhenEmpty="true">
+                        <HeaderStyle CssClass="bg-light text-muted small font-weight-bold" />
+                        <Columns>
+                            <asp:TemplateField HeaderText="#" ItemStyle-CssClass="text-center align-middle small" HeaderStyle-CssClass="text-center" HeaderStyle-Width="40px">
+                                <ItemTemplate><%# Container.DataItemIndex + 1 %></ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField DataField="CustomerOfficialNo" HeaderText="Official No" ItemStyle-CssClass="font-weight-bold text-primary align-middle small text-nowrap" />
+                            <asp:BoundField DataField="CustomerName" HeaderText="Member Name" ItemStyle-CssClass="font-weight-bold text-dark align-middle small" />
+                            <asp:BoundField DataField="Station" HeaderText="Station" ItemStyle-CssClass="text-muted align-middle small" />
+                            <asp:BoundField DataField="ShareAmount" HeaderText="Equal Share (Rs.)" DataFormatString="{0:N2}" HeaderStyle-CssClass="text-right" ItemStyle-CssClass="text-right font-weight-bold text-success align-middle small text-nowrap" />
+                            <asp:TemplateField HeaderText="Remove" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center align-middle" HeaderStyle-Width="65px">
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="btnRemoveSharedMember" runat="server" CommandName="RemoveSharedMember" CommandArgument='<%# Eval("CustomerNIC") %>'
+                                        CssClass="btn btn-xs btn-sm btn-outline-danger py-0 px-2" CausesValidation="false" ToolTip="Remove from shared bill">
+                                        <i class="fas fa-times"></i>
+                                    </asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                        <EmptyDataTemplate>
+                            <div class="text-center text-muted small py-2">
+                                Search by Name, Official No, or NIC above and select personnel to add to this shared bill (minimum 2).
+                            </div>
+                        </EmptyDataTemplate>
+                    </asp:GridView>
+                </div>
             </div>
         </div>
 
@@ -435,6 +506,10 @@
                                 <label class="pos-kpi-label mb-1">Change Due</label>
                                 <asp:TextBox ID="txtChangeReturned" runat="server" CssClass="form-control form-control-sm text-right font-weight-bold bg-white text-danger" ReadOnly="true" Text="0.00"></asp:TextBox>
                             </div>
+                        </div>
+
+                        <div id="pnlSharedCheckoutSummary" runat="server" visible="false" class="alert alert-info py-2 px-3 small mb-2">
+                            <i class="fas fa-users mr-1"></i> <asp:Label ID="lblSharedCheckoutNote" runat="server"></asp:Label>
                         </div>
 
                         <asp:LinkButton ID="btnProcessSale" runat="server" CssClass="btn btn-primary btn-block w-100 font-weight-bold py-2 shadow-sm" OnClick="btnProcessSale_Click">
@@ -873,6 +948,21 @@
                                 </div>
                             </div>
 
+                            <div id="pnlBillSharedSplit" runat="server" visible="false" style="font-size: 10.5px; margin-top: 6px;">
+                                <div class="pos-receipt-dashed"></div>
+                                <div class="font-weight-bold mb-1">
+                                    <asp:Label ID="lblBillSharedHeader" runat="server"></asp:Label>
+                                </div>
+                                <asp:GridView ID="gvBillSharedMembers" runat="server" AutoGenerateColumns="false" GridLines="None" CssClass="pos-receipt-table">
+                                    <Columns>
+                                        <asp:BoundField DataField="MemberOrder" HeaderText="#" HeaderStyle-CssClass="text-left" ItemStyle-CssClass="text-left" />
+                                        <asp:BoundField DataField="CustomerOfficialNo" HeaderText="Off No" HeaderStyle-CssClass="text-left" ItemStyle-CssClass="text-left text-nowrap" />
+                                        <asp:BoundField DataField="CustomerName" HeaderText="Member" HeaderStyle-CssClass="text-left" ItemStyle-CssClass="text-left" />
+                                        <asp:BoundField DataField="ShareAmount" HeaderText="Share" DataFormatString="{0:N2}" HeaderStyle-CssClass="text-right" ItemStyle-CssClass="text-right font-weight-bold text-nowrap" />
+                                    </Columns>
+                                </asp:GridView>
+                            </div>
+
                             <div class="pos-receipt-dashed"></div>
 
                             <div style="font-size: 10px; margin-top: 18px;">
@@ -1095,8 +1185,54 @@
             }
         }
 
+        var _sharedSelectKeyNav = false;
+
+        function isSharedBillModeActive() {
+            var rbl = document.getElementById('<%= rblCustomerType.ClientID %>');
+            if (!rbl) return false;
+            var checked = rbl.querySelector('input[type="radio"]:checked');
+            return !!(checked && checked.value === 'SharedBill');
+        }
+
+        function handleCustomerSelectChange(ddl) {
+            if (!isSharedBillModeActive()) {
+                return true;
+            }
+            if (_sharedSelectKeyNav) {
+                _sharedSelectKeyNav = false;
+                return false;
+            }
+            if (ddl && ddl.value) {
+                var addBtn = document.getElementById('<%= btnAddFromDropdown.ClientID %>');
+                if (addBtn) {
+                    addBtn.click();
+                }
+            }
+            return false;
+        }
+
         function handleCustomerSelectKey(e) {
-            if (e && e.key === 'Enter') {
+            if (!e) return true;
+            if (isSharedBillModeActive()) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    _sharedSelectKeyNav = true;
+                    return true;
+                }
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    _sharedSelectKeyNav = false;
+                    var ddl = document.getElementById('<%= ddlCustomerResults.ClientID %>');
+                    if (ddl && ddl.value) {
+                        var addBtn = document.getElementById('<%= btnAddFromDropdown.ClientID %>');
+                        if (addBtn) addBtn.click();
+                    }
+                    return false;
+                }
+                _sharedSelectKeyNav = false;
+                return true;
+            }
+
+            if (e.key === 'Enter') {
                 e.preventDefault();
                 jumpToProductSearch();
                 return false;

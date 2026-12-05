@@ -248,11 +248,6 @@
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="uniformDetails-tab" data-bs-toggle="tab" data-bs-target="#uniformDetails" type="button" role="tab" onclick="setActiveTab('uniformDetails')">
-                        <i class="fas fa-tshirt me-2"></i>Personal Uniform
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
                     <button class="nav-link" id="loginCredentials-tab" data-bs-toggle="tab" data-bs-target="#loginCredentials" type="button" role="tab" onclick="setActiveTab('loginCredentials')">
                         <i class="fas fa-key me-2"></i>Login Credentials
                     </button>
@@ -582,187 +577,9 @@
                     </div>
                 </div>
 
-                <!-- ==================== TAB 3: PERSONAL UNIFORM ==================== -->
-                <div class="tab-pane fade" id="uniformDetails" role="tabpanel">
-                    
-                    <div class="uniform-header">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h5><i class="fas fa-tshirt me-2"></i>My Uniform Sizes</h5>
-                            <div>
-                                <a href="Uniform_Handover.aspx" class="btn btn-light">Uniform Handover / Return</a>
-                                <asp:Button ID="btnAddUniform" runat="server" Text="+ Add Uniform" CssClass="btn btn-light" OnClick="btnAddUniform_Click" />
-                            </div>
-                        </div>
-                    </div>
+                <asp:HiddenField ID="hfActiveTab" runat="server" Value="personalDetails" />
 
-                    <!-- Add Uniform Section -->
-                    <div class="add-uniform-section" id="addUniformPanel" runat="server">
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <h6><i class="fas fa-plus-circle me-2"></i>Add New Uniform Size</h6>
-                                <small class="text-muted">Note: You can only have one size per Kit Group.</small>
-                            </div>
-                            <div class="col-md-5">
-                                <label class="form-label">Kit Group <span class="text-danger">*</span></label>
-                                <asp:DropDownList ID="ddlKitGroup" runat="server" CssClass="form-select" AutoPostBack="True" OnSelectedIndexChanged="ddlKitGroup_SelectedIndexChanged">
-                                    <asp:ListItem Value="">Select Kit Group</asp:ListItem>
-                                </asp:DropDownList>
-                            </div>
-                            <div class="col-md-5">
-                                <label class="form-label">Kit Size <span class="text-danger">*</span></label>
-                                <asp:DropDownList ID="ddlKitSize" runat="server" CssClass="form-select">
-                                    <asp:ListItem Value="">Select Size</asp:ListItem>
-                                </asp:DropDownList>
-                            </div>
-                            <div class="col-md-2 d-flex align-items-end">
-                                <asp:Button ID="btnSaveUniform" runat="server" Text="Save" CssClass="btn btn-success btn-add-uniform w-100" OnClick="btnSaveUniform_Click" />
-                            </div>
-                            
-                            <!-- Course Selection Section (Shows when Priority < 5) -->
-                            <div class="col-md-12 mt-3" id="courseSelectionPanel" runat="server" style="display:none;">
-                                <div class="alert alert-warning">
-                                    <i class="fas fa-exclamation-triangle me-2"></i>
-                                    <strong>Priority Alert:</strong> This Kit Group requires course verification. Please select your completed course.
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-8">
-                                        <label class="form-label">Select Course <span class="text-danger">*</span></label>
-                                        <asp:DropDownList ID="ddlCourse" runat="server" CssClass="form-select">
-                                            <asp:ListItem Value="">Select Course</asp:ListItem>
-                                        </asp:DropDownList>
-                                    </div>
-                                    <div class="col-md-4 d-flex align-items-end">
-                                        <asp:Button ID="btnVerifyCourse" runat="server" Text="Verify Course" CssClass="btn btn-info w-100" OnClick="btnVerifyCourse_Click" />
-                                    </div>
-                                </div>
-                                <div class="mt-2">
-                                    <asp:Label ID="lblCourseStatus" runat="server" CssClass="text-muted"></asp:Label>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-12 mt-2">
-                                <asp:Button ID="btnCancelUniform" runat="server" Text="Cancel" CssClass="btn btn-secondary" OnClick="btnCancelUniform_Click" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Personal Uniform List -->
-                    <div class="row mt-3">
-                        <div class="col-md-12">
-                            <asp:Repeater ID="rptUniforms" runat="server" OnItemCommand="rptUniforms_ItemCommand">
-                                <HeaderTemplate>
-                                    <div class="row">
-                                </HeaderTemplate>
-                                <ItemTemplate>
-                                    <div class="col-md-6 col-lg-4">
-                                        <div class="uniform-item">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <div class="kit-group">
-                                                        <i class="fas fa-tshirt me-2"></i>
-                                                        <%# Eval("KitGroup") %>
-                                                        <span class="kit-group-badge"><%# Eval("Gender") %></span>
-                                                        <span class="priority-badge priority-<%# GetPriorityClass(Eval("Priority")) %>">
-                                                            Priority: <%# Eval("Priority") %>
-                                                        </span>
-                                                    </div>
-                                                    <div class="mt-2">
-                                                        <span class="size-badge size-<%# GetSizeClass(Eval("KitSize").ToString()) %>">
-                                                            <strong>Size:</strong> <%# Eval("KitSize") %>
-                                                        </span>
-                                                    </div>
-                                                    <div class="mt-1 text-muted small">
-                                                        <span class="status-<%# Eval("Status").ToString().ToLower() %>">
-                                                            <i class="fas fa-circle me-1" style="font-size: 8px;"></i>
-                                                            <%# Eval("Status") %>
-                                                        </span>
-                                                        <%# !string.IsNullOrEmpty(Eval("CourseVerified").ToString()) && Eval("CourseVerified").ToString() == "True" ? " | <span class='text-success'><i class='fas fa-check-circle'></i> Course Verified</span>" : "" %>
-                                                    </div>
-                                                    <div class="mt-1 small text-muted">
-                                                        <i class="far fa-calendar-alt me-1"></i>
-                                                        Added: <%# Convert.ToDateTime(Eval("Created_Date")).ToString("dd MMM yyyy") %>
-                                                    </div>
-                                                </div>
-                                                <div class="uniform-actions">
-                                                    <asp:LinkButton ID="btnDeleteUniform" runat="server" 
-                                                        CommandName="DeleteUniform" 
-                                                        CommandArgument='<%# Eval("ID") %>' 
-                                                        CssClass="btn btn-sm btn-outline-danger"
-                                                        OnClientClick="return confirm('Are you sure you want to remove this uniform size?');"
-                                                        ToolTip="Delete">
-                                                        <i class="fas fa-trash-alt"></i>
-                                                    </asp:LinkButton>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </ItemTemplate>
-                                <AlternatingItemTemplate>
-                                    <div class="col-md-6 col-lg-4">
-                                        <div class="uniform-item" style="background: #f5f8fa;">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <div class="kit-group">
-                                                        <i class="fas fa-tshirt me-2"></i>
-                                                        <%# Eval("KitGroup") %>
-                                                        <span class="kit-group-badge"><%# Eval("Gender") %></span>
-                                                        <span class="priority-badge priority-<%# GetPriorityClass(Eval("Priority")) %>">
-                                                            Priority: <%# Eval("Priority") %>
-                                                        </span>
-                                                    </div>
-                                                    <div class="mt-2">
-                                                        <span class="size-badge size-<%# GetSizeClass(Eval("KitSize").ToString()) %>">
-                                                            <strong>Size:</strong> <%# Eval("KitSize") %>
-                                                        </span>
-                                                    </div>
-                                                    <div class="mt-1 text-muted small">
-                                                        <span class="status-<%# Eval("Status").ToString().ToLower() %>">
-                                                            <i class="fas fa-circle me-1" style="font-size: 8px;"></i>
-                                                            <%# Eval("Status") %>
-                                                        </span>
-                                                        <%# !string.IsNullOrEmpty(Eval("CourseVerified").ToString()) && Eval("CourseVerified").ToString() == "True" ? " | <span class='text-success'><i class='fas fa-check-circle'></i> Course Verified</span>" : "" %>
-                                                    </div>
-                                                    <div class="mt-1 small text-muted">
-                                                        <i class="far fa-calendar-alt me-1"></i>
-                                                        Added: <%# Convert.ToDateTime(Eval("Created_Date")).ToString("dd MMM yyyy") %>
-                                                    </div>
-                                                </div>
-                                                <div class="uniform-actions">
-                                                    <asp:LinkButton ID="LinkButton1" runat="server" 
-                                                        CommandName="DeleteUniform" 
-                                                        CommandArgument='<%# Eval("ID") %>' 
-                                                        CssClass="btn btn-sm btn-outline-danger"
-                                                        OnClientClick="return confirm('Are you sure you want to remove this uniform size?');"
-                                                        ToolTip="Delete">
-                                                        <i class="fas fa-trash-alt"></i>
-                                                    </asp:LinkButton>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </AlternatingItemTemplate>
-                                <FooterTemplate>
-                                    </div>
-                                </FooterTemplate>
-                            </asp:Repeater>
-
-                            <!-- Empty State -->
-                            <asp:Panel ID="pnlEmptyUniform" runat="server" Visible="false" CssClass="empty-uniform">
-                                <i class="fas fa-tshirt"></i>
-                                <h5 class="text-muted">No Uniform Sizes Added</h5>
-                                <p class="text-muted">Click the "Add Uniform" button to add your uniform sizes.</p>
-                            </asp:Panel>
-                        </div>
-                    </div>
-
-                    <!-- Hidden Fields -->
-                    <asp:HiddenField ID="hfEditUniformID" runat="server" Value="0" />
-                    <asp:HiddenField ID="hfActiveTab" runat="server" Value="personalDetails" />
-                    <asp:HiddenField ID="hfSelectedPriority" runat="server" Value="0" />
-                    <asp:HiddenField ID="hfCourseVerified" runat="server" Value="false" />
-                </div>
-
-                <!-- ==================== TAB 4: LOGIN CREDENTIALS ==================== -->
+                <!-- ==================== TAB 3: LOGIN CREDENTIALS ==================== -->
                 <div class="tab-pane fade" id="loginCredentials" role="tabpanel">
                     
                     <div class="section-title">
@@ -773,17 +590,17 @@
                         <div class="col-md-12">
                             <div class="alert alert-info">
                                 <i class="fas fa-info-circle me-2"></i>
-                                Use this form to change your username and password.
+                                Use this form to change your Login ID and password.
                             </div>
                         </div>
                         
                         <div class="col-md-6">
-                            <label class="form-label">Current Username</label>
+                            <label class="form-label">Current Login ID</label>
                             <asp:TextBox ID="txtCurrentUsername" runat="server" CssClass="form-control bg-light" ReadOnly="true" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">New Username</label>
-                            <asp:TextBox ID="txtNewUsername" runat="server" CssClass="form-control" placeholder="Enter new username" />
+                            <label class="form-label">New Login ID</label>
+                            <asp:TextBox ID="txtNewUsername" runat="server" CssClass="form-control" placeholder="Enter new Login ID" />
                         </div>
                         
                         <div class="col-md-6">

@@ -10,8 +10,6 @@ namespace CG_Dashboard
         protected Label lblMessage;
         protected Label lblOfficersAuthCount;
         protected Label lblOfficersPendingCount;
-        protected Label lblSailorsAuthCount;
-        protected Label lblSailorsPendingCount;
         protected Panel pnlOfficerSearch;
         protected TextBox txtSearchOfficer;
         protected Button btnSearchOfficer;
@@ -35,17 +33,8 @@ namespace CG_Dashboard
             }
             if (!IsPostBack)
             {
-                string barQs = Request.QueryString["bar"];
-                if (string.Equals(barQs, BarDatabaseHelper.SystemSeniorSailors, StringComparison.OrdinalIgnoreCase))
-                {
-                    ddlAssignBar.SelectedValue = BarDatabaseHelper.SystemSeniorSailors;
-                    ddlFilterBar.SelectedValue = BarDatabaseHelper.SystemSeniorSailors;
-                }
-                else if (string.Equals(barQs, BarDatabaseHelper.SystemOfficers, StringComparison.OrdinalIgnoreCase))
-                {
-                    ddlAssignBar.SelectedValue = BarDatabaseHelper.SystemOfficers;
-                    ddlFilterBar.SelectedValue = BarDatabaseHelper.SystemOfficers;
-                }
+                ddlAssignBar.SelectedValue = BarDatabaseHelper.SystemOfficers;
+                ddlFilterBar.SelectedValue = BarDatabaseHelper.SystemOfficers;
                 LoadCandidates("");
                 BindDashboard();
             }
@@ -99,9 +88,7 @@ namespace CG_Dashboard
             try
             {
                 lblOfficersAuthCount.Text = StockAuthorizationService.GetAuthorizingOfficers(BarDatabaseHelper.SystemOfficers, true).Rows.Count.ToString();
-                lblSailorsAuthCount.Text = StockAuthorizationService.GetAuthorizingOfficers(BarDatabaseHelper.SystemSeniorSailors, true).Rows.Count.ToString();
                 lblOfficersPendingCount.Text = StockAuthorizationService.PendingCount(BarDatabaseHelper.SystemOfficers).ToString();
-                lblSailorsPendingCount.Text = StockAuthorizationService.PendingCount(BarDatabaseHelper.SystemSeniorSailors).ToString();
             }
             catch (Exception ex)
             {
@@ -168,10 +155,7 @@ namespace CG_Dashboard
 
             try
             {
-                if (barSel == "Both" || barSel == BarDatabaseHelper.SystemOfficers)
-                    StockAuthorizationService.SetBarAuthorizationPermission(officerNic, BarDatabaseHelper.SystemOfficers, true, allowActions, actorNic, actorLogin, reason);
-                if (barSel == "Both" || barSel == BarDatabaseHelper.SystemSeniorSailors)
-                    StockAuthorizationService.SetBarAuthorizationPermission(officerNic, BarDatabaseHelper.SystemSeniorSailors, true, allowActions, actorNic, actorLogin, reason);
+                StockAuthorizationService.SetBarAuthorizationPermission(officerNic, BarDatabaseHelper.SystemOfficers, true, allowActions, actorNic, actorLogin, reason);
 
                 txtAssignReason.Text = string.Empty;
                 BindDashboard();

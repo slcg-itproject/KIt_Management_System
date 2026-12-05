@@ -36,11 +36,11 @@
                 <div class="small" style="opacity: 0.9;">Assign, review, and manage officers authorized to approve or reject Bar Stock On-Charge invoices.</div>
             </div>
             <div class="d-flex flex-wrap align-items-center">
+                <a id="lnkBackToDashboard" href="Officers_Bar_Quick_Access.aspx" class="btn btn-sm font-weight-bold text-white shadow-sm btn-back-dashboard mr-2 mb-1" title="Back to Bar Management System">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+                </a>
                 <a href="Officer_Bar_Stock_Authorization.aspx" class="btn btn-light btn-sm font-weight-bold mr-2 mb-1">
                     <i class="fas fa-clipboard-check mr-1 text-primary"></i> Officers' Bar Queue
-                </a>
-                <a href="Senior_Sailors_Bar_Stock_Authorization.aspx" class="btn btn-light btn-sm font-weight-bold mr-2 mb-1">
-                    <i class="fas fa-clipboard-check mr-1 text-info"></i> Senior Sailors' Bar Queue
                 </a>
                 <a href="Permission_Management.aspx" class="btn btn-outline-light btn-sm mb-1">
                     <i class="fas fa-sliders-h mr-1"></i> Full Permission Matrix
@@ -52,31 +52,17 @@
 
         <!-- KPI STRIP -->
         <div class="row mb-4">
-            <div class="col-sm-6 col-lg-3 mb-3 mb-lg-0">
+            <div class="col-sm-6 mb-3 mb-sm-0">
                 <div class="bar-auth-kpi border-left border-primary" style="border-left-width: 4px !important;">
                     <div class="bar-auth-kpi-title">Officers' Bar Authorizers</div>
                     <div class="bar-auth-kpi-val"><asp:Label ID="lblOfficersAuthCount" runat="server" Text="0" /></div>
                     <div class="small text-muted">Active eligible officers with Approve/Reject rights</div>
                 </div>
             </div>
-            <div class="col-sm-6 col-lg-3 mb-3 mb-lg-0">
+            <div class="col-sm-6">
                 <div class="bar-auth-kpi border-left border-warning" style="border-left-width: 4px !important;">
                     <div class="bar-auth-kpi-title">Officers' Bar Pending</div>
                     <div class="bar-auth-kpi-val"><asp:Label ID="lblOfficersPendingCount" runat="server" Text="0" /></div>
-                    <div class="small text-muted">On-charge invoices awaiting authorization</div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3 mb-3 mb-sm-0">
-                <div class="bar-auth-kpi border-left border-info" style="border-left-width: 4px !important;">
-                    <div class="bar-auth-kpi-title">Senior Sailors' Bar Authorizers</div>
-                    <div class="bar-auth-kpi-val"><asp:Label ID="lblSailorsAuthCount" runat="server" Text="0" /></div>
-                    <div class="small text-muted">Active eligible officers with Approve/Reject rights</div>
-                </div>
-            </div>
-            <div class="col-sm-6 col-lg-3">
-                <div class="bar-auth-kpi border-left border-warning" style="border-left-width: 4px !important;">
-                    <div class="bar-auth-kpi-title">Senior Sailors' Bar Pending</div>
-                    <div class="bar-auth-kpi-val"><asp:Label ID="lblSailorsPendingCount" runat="server" Text="0" /></div>
                     <div class="small text-muted">On-charge invoices awaiting authorization</div>
                 </div>
             </div>
@@ -116,8 +102,6 @@
                                 <label class="bar-auth-label" for="<%= ddlAssignBar.ClientID %>">3. Bar System <span class="text-danger">*</span></label>
                                 <asp:DropDownList ID="ddlAssignBar" runat="server" CssClass="form-control">
                                     <asp:ListItem Value="Officers">Officers' Bar</asp:ListItem>
-                                    <asp:ListItem Value="SeniorSailors">Senior Sailors' Bar</asp:ListItem>
-                                    <asp:ListItem Value="Both">Both Bars</asp:ListItem>
                                 </asp:DropDownList>
                             </div>
                             <div class="col-sm-6 mb-3">
@@ -146,9 +130,7 @@
                         <strong class="text-dark"><i class="fas fa-users-cog mr-1 text-primary"></i> Assigned Bar Authorization Officers</strong>
                         <div style="min-width: 190px;">
                             <asp:DropDownList ID="ddlFilterBar" runat="server" CssClass="form-control form-control-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlFilterBar_SelectedIndexChanged">
-                                <asp:ListItem Value="All">All Bar Systems</asp:ListItem>
-                                <asp:ListItem Value="Officers">Officers' Bar Only</asp:ListItem>
-                                <asp:ListItem Value="SeniorSailors">Senior Sailors' Bar Only</asp:ListItem>
+                                <asp:ListItem Value="Officers">Officers' Bar</asp:ListItem>
                             </asp:DropDownList>
                         </div>
                     </div>

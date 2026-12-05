@@ -15,8 +15,8 @@
                 <asp:HyperLink ID="hlBackToAdminFromRecovery" runat="server" Visible="false" CssClass="btn btn-outline-secondary btn-sm fw-bold">
                     <i class="fas fa-arrow-left me-1"></i> Admin User Options
                 </asp:HyperLink>
-                <asp:HyperLink ID="hlBackFromReportsHub" runat="server" NavigateUrl="~/Officers_Bar_Quick_Access.aspx" Visible="false" CssClass="btn btn-outline-secondary btn-sm fw-bold">
-                    <i class="fas fa-arrow-left me-1"></i> Quick Access
+                <asp:HyperLink ID="hlBackFromReportsHub" runat="server" NavigateUrl="~/Officers_Bar_Quick_Access.aspx" Visible="false" CssClass="btn btn-sm font-weight-bold text-white shadow-sm btn-back-dashboard mr-2" ToolTip="Back to Bar Management System">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
                 </asp:HyperLink>
                 <asp:HyperLink ID="hlBackToReportsHub" runat="server" Visible="false" CssClass="btn btn-outline-secondary btn-sm fw-bold">
                     <i class="fas fa-arrow-left me-1"></i> Report &amp; Analysis Options
@@ -28,7 +28,6 @@
                     <label class="fw-bold mb-0 text-secondary">System:</label>
                     <asp:DropDownList ID="ddlSystemSelector" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlSystemSelector_SelectedIndexChanged" CssClass="form-select form-select-sm fw-bold border-primary">
                         <asp:ListItem Value="Officers">Officers' Bar</asp:ListItem>
-                        <asp:ListItem Value="SeniorSailors">Senior Sailors' Bar</asp:ListItem>
                     </asp:DropDownList>
                 </div>
             </div>

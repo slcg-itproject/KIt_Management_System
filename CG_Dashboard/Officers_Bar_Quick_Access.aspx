@@ -52,7 +52,10 @@
                 </h3>
                 <small class="text-muted">Select a Bar Management System module below to open it directly</small>
             </div>
-            <div>
+            <div class="d-flex flex-wrap align-items-center">
+                <a id="lnkBackToHome" href="Home.aspx" class="btn btn-sm font-weight-bold text-white shadow-sm btn-back-dashboard mr-2" title="Back to Home Page">
+                    <i class="fas fa-home mr-1"></i> Back to Home Page
+                </a>
                 <span class="badge px-3 py-2 fs-6" style="background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9;">
                     <i class="fas fa-map-marker-alt text-danger mr-1"></i> Current Station: <asp:Label ID="lblCurrentStation" runat="server"></asp:Label>
                 </span>

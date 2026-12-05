@@ -13,6 +13,9 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
             <h2 class="mb-2 mb-md-0">Stock On-Charge Review</h2>
             <div class="d-flex flex-wrap align-items-center">
+                <a id="lnkBackToDashboard" href="Officers_Bar_Quick_Access.aspx" class="btn btn-sm font-weight-bold text-white shadow-sm btn-back-dashboard mr-2" title="Back to Bar Management System">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+                </a>
                 <asp:HyperLink ID="lnkBackToQueue" runat="server" CssClass="btn btn-outline-secondary btn-sm mr-2" Text="Back to Authorization Queue" Visible="false" />
                 <asp:HyperLink ID="lnkBackToOncharge" runat="server" CssClass="btn btn-outline-secondary btn-sm" Text="Back to Oncharge" />
             </div>

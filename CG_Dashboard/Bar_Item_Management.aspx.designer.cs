@@ -31,6 +31,8 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.DropDownList ddlQsStockFilter;
         protected global::System.Web.UI.WebControls.LinkButton btnQsRefresh;
         protected global::System.Web.UI.WebControls.Label lblQsTotalItems;
+        protected global::System.Web.UI.WebControls.Label lblQsTotalStockQty;
+        protected global::System.Web.UI.WebControls.Label lblQsStockUnitSummary;
         protected global::System.Web.UI.WebControls.Label lblQsInStockCount;
         protected global::System.Web.UI.WebControls.Label lblQsLowStockCount;
         protected global::System.Web.UI.WebControls.Label lblQsOutOfStockCount;

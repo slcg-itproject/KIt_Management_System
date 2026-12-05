@@ -15,6 +15,11 @@ namespace CG_Dashboard
     {
 
         protected global::System.Web.UI.WebControls.Panel adminPanel;
+        protected global::System.Web.UI.WebControls.Panel pnlPendingRequests;
+        protected global::System.Web.UI.WebControls.Label lblPendingRequestCount;
+        protected global::System.Web.UI.WebControls.Button btnRefreshPending;
+        protected global::System.Web.UI.WebControls.Panel pnlNoPendingRequests;
+        protected global::System.Web.UI.WebControls.GridView gvPendingRequests;
         protected global::System.Web.UI.WebControls.Panel quickActivatePanel;
         protected global::System.Web.UI.WebControls.TextBox quickNic;
         protected global::System.Web.UI.WebControls.Button btnLookupActivation;

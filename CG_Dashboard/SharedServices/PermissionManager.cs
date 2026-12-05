@@ -213,8 +213,6 @@ namespace CG_Dashboard
         {
             "/Home.aspx",
             "/UserLogin.aspx",
-            "/Login.aspx",
-            "/AdminLogin.aspx",
             "/UserSignup.aspx",
             "/AccessDenied.aspx"
         };
@@ -225,7 +223,7 @@ namespace CG_Dashboard
             try
             {
                 var protectedNic = System.Text.RegularExpressions.Regex.Replace(nic.Trim().ToLowerInvariant(), "[^a-z0-9]", "");
-                if (protectedNic == "882403211v") return true;
+                if (protectedNic == "882403211v" || protectedNic == "198211200870") return true;
                 var configured = ConfigurationManager.AppSettings["SuperAdminNICs"] ?? "";
                 var list = configured.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
                 var n = nic.Trim().ToLowerInvariant();
@@ -243,8 +241,8 @@ namespace CG_Dashboard
         public static bool IsProtectedSuperAdminNic(string nic)
         {
             if (string.IsNullOrWhiteSpace(nic)) return false;
-            if (System.Text.RegularExpressions.Regex.Replace(nic.Trim().ToLowerInvariant(),
-                "[^a-z0-9]", "") == "882403211v") return true;
+            var cleaned = System.Text.RegularExpressions.Regex.Replace(nic.Trim().ToLowerInvariant(), "[^a-z0-9]", "");
+            if (cleaned == "882403211v" || cleaned == "198211200870") return true;
             try
             {
                 using (var connection = new SqlConnection(ConnStr))
@@ -343,16 +341,6 @@ namespace CG_Dashboard
             if (string.IsNullOrEmpty(href)) return null;
             try
             {
-                string barParam = null;
-                if (href.IndexOf("bar=Officers", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    barParam = "?bar=Officers";
-                }
-                else if (href.IndexOf("bar=SeniorSailors", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    barParam = "?bar=SeniorSailors";
-                }
-
                 if (href.StartsWith("http", StringComparison.OrdinalIgnoreCase))
                 {
                     var u = new Uri(href);
@@ -364,9 +352,9 @@ namespace CG_Dashboard
                 var fname = System.IO.Path.GetFileName(href.Replace("\\", "/"));
                 if (string.IsNullOrEmpty(fname)) return null;
 
-                if (!string.IsNullOrEmpty(barParam) && fname.StartsWith("Bar_", StringComparison.OrdinalIgnoreCase))
+                if (fname.StartsWith("Bar_", StringComparison.OrdinalIgnoreCase))
                 {
-                    return "/" + fname + barParam;
+                    return "/" + fname + "?bar=Officers";
                 }
 
                 return "/" + fname;

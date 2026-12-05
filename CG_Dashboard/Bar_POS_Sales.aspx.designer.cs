@@ -28,6 +28,8 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.TextBox txtCustomerSearch;
         protected global::System.Web.UI.WebControls.LinkButton btnSearchCustomer;
         protected global::System.Web.UI.WebControls.DropDownList ddlCustomerResults;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divAddFromDropdownAppend;
+        protected global::System.Web.UI.WebControls.LinkButton btnAddFromDropdown;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divCustomerPrompt;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlCashCustomer;
         protected global::System.Web.UI.WebControls.TextBox txtCashCustomerName;
@@ -41,7 +43,13 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Label lblCustRank;
         protected global::System.Web.UI.WebControls.Label lblCustStation;
         protected global::System.Web.UI.WebControls.Label lblCustNIC;
+        protected global::System.Web.UI.WebControls.LinkButton btnAddSharedMember;
         protected global::System.Web.UI.WebControls.LinkButton btnClearCustomer;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlSharedBillMembers;
+        protected global::System.Web.UI.WebControls.Label lblSharedMemberCount;
+        protected global::System.Web.UI.WebControls.Label lblSharedPerPerson;
+        protected global::System.Web.UI.WebControls.LinkButton btnClearSharedMembers;
+        protected global::System.Web.UI.WebControls.GridView gvSharedMembers;
         protected global::System.Web.UI.WebControls.DropDownList ddlCategory;
         protected global::System.Web.UI.WebControls.Label lblBillDateBadge;
         protected global::System.Web.UI.WebControls.TextBox txtPosItemSearch;
@@ -59,6 +67,8 @@ namespace CG_Dashboard
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlCashCalculation;
         protected global::System.Web.UI.WebControls.TextBox txtCashReceived;
         protected global::System.Web.UI.WebControls.TextBox txtChangeReturned;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlSharedCheckoutSummary;
+        protected global::System.Web.UI.WebControls.Label lblSharedCheckoutNote;
         protected global::System.Web.UI.WebControls.LinkButton btnProcessSale;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlTodaySalesModal;
         protected global::System.Web.UI.WebControls.LinkButton btnRefreshTodaySales;
@@ -136,6 +146,9 @@ namespace CG_Dashboard
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlBillCashRow;
         protected global::System.Web.UI.WebControls.Label lblBillCashReceived;
         protected global::System.Web.UI.WebControls.Label lblBillChangeReturned;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlBillSharedSplit;
+        protected global::System.Web.UI.WebControls.Label lblBillSharedHeader;
+        protected global::System.Web.UI.WebControls.GridView gvBillSharedMembers;
         protected global::System.Web.UI.WebControls.LinkButton btnPrintBillThermal;
         protected global::System.Web.UI.WebControls.Button btnCloseBillModal;
     }

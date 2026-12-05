@@ -1,12 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data.SqlClient;
+using System.Configuration;
 using System.Data;
-using System.Linq;
-using System.Web;
+using System.Data.SqlClient;
+using System.Text.RegularExpressions;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using System.Configuration;
 
 namespace CG_Dashboard
 {
@@ -19,18 +17,71 @@ namespace CG_Dashboard
         {
             if (!IsPostBack)
             {
-                // Enable all fields initially
                 SetFieldsEditable(true);
-                // Clear all fields
                 ClearForm();
 
-                // Disable Sign Up button initially until search is done
                 Button1.Enabled = false;
-                Button1.CssClass = "btn btn-secondary btn-block btn-lg";
+                Button1.CssClass = "btn btn-secondary btn-signup";
             }
         }
 
-        // Method to check if member already exists and load their data
+        private string NormalizeLoginToken(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return string.Empty;
+            return Regex.Replace(value.Trim().ToLowerInvariant(), "[^a-z0-9]+", string.Empty);
+        }
+
+        private string GenerateBaseLoginId(string initials, string surname)
+        {
+            string left = NormalizeLoginToken(initials);
+            string right = NormalizeLoginToken(surname);
+
+            if (!string.IsNullOrEmpty(left) && !string.IsNullOrEmpty(right))
+                return left + "-" + right;
+            if (!string.IsNullOrEmpty(right))
+                return right;
+            return left;
+        }
+
+        private bool IsLoginIdInUse(string loginId)
+        {
+            if (string.IsNullOrWhiteSpace(loginId)) return false;
+            try
+            {
+                using (SqlConnection con = new SqlConnection(PCGDASHBOARD))
+                using (SqlCommand cmd = new SqlCommand(
+                    "SELECT COUNT(*) FROM Member_Sign_Up WHERE LOWER(LTRIM(RTRIM(Login_ID))) = @loginId", con))
+                {
+                    cmd.Parameters.AddWithValue("@loginId", loginId.Trim().ToLowerInvariant());
+                    con.Open();
+                    int count = Convert.ToInt32(cmd.ExecuteScalar());
+                    return count > 0;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private string GenerateUniqueLoginId(string initials, string surname)
+        {
+            string baseId = GenerateBaseLoginId(initials, surname);
+            if (string.IsNullOrEmpty(baseId)) return string.Empty;
+
+            if (!IsLoginIdInUse(baseId))
+                return baseId;
+
+            for (int suffix = 2; suffix <= 99; suffix++)
+            {
+                string candidate = baseId + "-" + suffix;
+                if (!IsLoginIdInUse(candidate))
+                    return candidate;
+            }
+
+            return baseId;
+        }
+
         private bool LoadExistingMemberData(string nicNumber)
         {
             try
@@ -47,17 +98,16 @@ namespace CG_Dashboard
 
                     if (dr.Read())
                     {
-                        // Load Appointment and Status
-                        Label3.Text = dr["SLCG_Appoinment"].ToString();
-                        Label4.Text = dr["U_Status"].ToString();
+                        string appt = dr["SLCG_Appoinment"].ToString();
+                        string status = dr["U_Status"].ToString();
+                        Label3.Text = string.IsNullOrWhiteSpace(appt) ? "Not Assigned" : appt;
+                        Label4.Text = string.IsNullOrWhiteSpace(status) ? "Registered" : status;
 
-                        // Load all other data
                         TextBox1.Text = dr["Initials"].ToString();
                         TextBox2.Text = dr["SurName"].ToString();
                         TextBox11.Text = dr["Name_with_Initials"].ToString();
                         TextBox3.Text = dr["NAVY_Official_Number"].ToString();
 
-                        // Set dropdown value
                         string slcgType = dr["SLCG_ID_TYPE"].ToString();
                         if (DropDownList1.Items.FindByText(slcgType) != null)
                         {
@@ -70,17 +120,14 @@ namespace CG_Dashboard
                         TextBox9.Text = dr["Contact_No1"].ToString();
                         TextBox10.Text = dr["Login_ID"].ToString();
 
-                        // Disable all fields since member already exists
                         SetAllFieldsDisabled();
 
-                        // Change button text and disable signup
                         Button1.Enabled = false;
                         Button1.Text = "Already Registered";
-                        Button1.CssClass = "btn btn-secondary btn-block btn-lg";
+                        Button1.CssClass = "btn btn-secondary btn-signup";
 
-                        // Show message
                         ScriptManager.RegisterStartupScript(this, this.GetType(),
-                            "alert", "alert('Member already registered! Status: " + dr["U_Status"].ToString() + "');", true);
+                            "alert", "alert('Member already registered! Status: " + status.Replace("'", "") + "');", true);
 
                         return true;
                     }
@@ -94,29 +141,27 @@ namespace CG_Dashboard
             return false;
         }
 
-        // Method to disable all fields when member already exists
         private void SetAllFieldsDisabled()
         {
             TextBox1.Enabled = false;
             TextBox2.Enabled = false;
             TextBox3.Enabled = false;
             TextBox4.Enabled = false;
-            TextBox5.Enabled = true;  // Keep NIC enabled for search
+            TextBox5.Enabled = true;
             TextBox6.Enabled = false;
             TextBox7.Enabled = false;
             TextBox8.Enabled = false;
             TextBox9.Enabled = false;
+            TextBox10.ReadOnly = true;
             TextBox10.Enabled = false;
             TextBox11.Enabled = false;
             TextBox12.Enabled = false;
             TextBox13.Enabled = false;
             DropDownList1.Enabled = false;
 
-            // Apply disabled styles
             DisableFieldStyles();
         }
 
-        // Method to apply disabled styles
         private void DisableFieldStyles()
         {
             TextBox1.CssClass = "form-control disabled-field";
@@ -128,44 +173,40 @@ namespace CG_Dashboard
             TextBox7.CssClass = "form-control disabled-field";
             TextBox8.CssClass = "form-control disabled-field";
             TextBox9.CssClass = "form-control disabled-field";
-            TextBox10.CssClass = "form-control disabled-field";
+            TextBox10.CssClass = "form-control readonly-auto-field";
             TextBox11.CssClass = "form-control disabled-field";
             TextBox12.CssClass = "form-control disabled-field";
             TextBox13.CssClass = "form-control disabled-field";
-            DropDownList1.CssClass = "disabled-field";
+            DropDownList1.CssClass = "form-control disabled-field";
         }
 
-        // Method to set fields as editable or disabled
         private void SetFieldsEditable(bool enable)
         {
             if (enable)
             {
-                // Make all fields enabled/editable
                 TextBox1.Enabled = false;
                 TextBox2.Enabled = false;
                 TextBox3.Enabled = false;
                 TextBox4.Enabled = false;
-                TextBox5.Enabled = true;  // NIC should be enabled for search
-                TextBox6.Enabled = true;  // Email - enabled for user input
-                TextBox7.Enabled = true;  // Contact No 01 - enabled for user input
-                TextBox9.Enabled = true;  // Contact No 02 - enabled for user input
+                TextBox5.Enabled = true;
+                TextBox6.Enabled = true;
+                TextBox7.Enabled = true;
+                TextBox9.Enabled = true;
                 TextBox11.Enabled = false;
-                TextBox12.Enabled = true; // SLCG Appoinment - enabled for user input
+                TextBox12.Enabled = true;
                 DropDownList1.Enabled = false;
-                TextBox8.Enabled = true;  // Login Credentials
-                TextBox10.Enabled = true; // Login Credentials
-                TextBox13.Enabled = true; // Login Credentials
+                TextBox8.Enabled = true;
+                TextBox10.Enabled = true;
+                TextBox10.ReadOnly = true;
+                TextBox13.Enabled = true;
 
-                // Reset label texts to default
-                Label3.Text = "Appoinment";
+                Label3.Text = "Appointment";
                 Label4.Text = "Your status";
 
-                // Apply CSS classes for visual feedback
                 ApplyFieldStyles();
             }
             else
             {
-                // Disable all fields (not used currently)
                 foreach (Control ctrl in Controls)
                 {
                     if (ctrl is TextBox)
@@ -174,29 +215,25 @@ namespace CG_Dashboard
             }
         }
 
-        // Apply visual styles to enabled/disabled fields
         private void ApplyFieldStyles()
         {
-            // Disabled fields (loaded from DB)
             TextBox1.CssClass = "form-control disabled-field";
             TextBox2.CssClass = "form-control disabled-field";
             TextBox3.CssClass = "form-control disabled-field";
             TextBox4.CssClass = "form-control disabled-field";
             TextBox11.CssClass = "form-control disabled-field";
-            DropDownList1.CssClass = "disabled-field";
+            DropDownList1.CssClass = "form-control disabled-field";
 
-            // Enabled fields (user can edit)
             TextBox5.CssClass = "form-control enabled-field";
             TextBox6.CssClass = "form-control enabled-field";
             TextBox7.CssClass = "form-control enabled-field";
             TextBox9.CssClass = "form-control enabled-field";
             TextBox12.CssClass = "form-control enabled-field";
             TextBox8.CssClass = "form-control enabled-field";
-            TextBox10.CssClass = "form-control enabled-field";
+            TextBox10.CssClass = "form-control readonly-auto-field";
             TextBox13.CssClass = "form-control enabled-field";
         }
 
-        // Method to check if NATIONAL_ID exists in SLCG_Person table
         private bool CheckNationalIDExists(string nationalId)
         {
             try
@@ -225,21 +262,20 @@ namespace CG_Dashboard
 
         protected void Button1_Click(object sender, EventArgs e)
         {
-            // Check if NIC is entered and search was performed
             if (string.IsNullOrEmpty(TextBox5.Text.Trim()))
             {
-                Response.Write("<script>alert('Please search and load your details first using NIC number');</script>");
+                ClientScript.RegisterStartupScript(this.GetType(), "alert",
+                    "alert('Please search and load your details first using NIC number.');", true);
                 return;
             }
 
-            // Check if data was loaded from SLCG_Person (verify if disabled fields have data)
             if (string.IsNullOrEmpty(TextBox1.Text.Trim()) && string.IsNullOrEmpty(TextBox2.Text.Trim()))
             {
-                Response.Write("<script>alert('Please click Search button first to verify your NIC number in SLCG database');</script>");
+                ClientScript.RegisterStartupScript(this.GetType(), "alert",
+                    "alert('Please click Search NIC first to verify your NIC number in the SLCG database.');", true);
                 return;
             }
 
-            // Check if NATIONAL_ID exists in SLCG_Person table
             if (!CheckNationalIDExists(TextBox5.Text.Trim()))
             {
                 ClientScript.RegisterStartupScript(
@@ -251,50 +287,54 @@ namespace CG_Dashboard
                 return;
             }
 
-            // sign up button click event
             if (checkMemberExists())
             {
-                Response.Write("<script>alert('Member Already Exist with this Member NIC, try other ID or Contact System Administrator for reset your Password');</script>");
+                ClientScript.RegisterStartupScript(this.GetType(), "alert",
+                    "alert('Member already exists with this NIC. Please sign in or contact your Administrator to reset your password.');", true);
             }
             else
             {
                 signUpNewMember();
             }
 
-            // user defined method
             bool checkMemberExists()
             {
                 try
                 {
-                    SqlConnection con = new SqlConnection(PCGDASHBOARD);
-                    if (con.State == ConnectionState.Closed)
+                    using (SqlConnection con = new SqlConnection(PCGDASHBOARD))
+                    using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Member_Sign_Up WHERE NIC_Number = @nic", con))
                     {
+                        cmd.Parameters.AddWithValue("@nic", TextBox5.Text.Trim());
                         con.Open();
-                    }
-                    SqlCommand cmd = new SqlCommand("SELECT * from Member_Sign_Up where NIC_Number='" + TextBox5.Text.Trim() + "';", con);
-                    SqlDataAdapter da = new SqlDataAdapter(cmd);
-                    DataTable dt = new DataTable();
-                    da.Fill(dt);
-                    if (dt.Rows.Count >= 1)
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
+                        return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
                     }
                 }
                 catch (Exception ex)
                 {
-                    Response.Write("<script>alert('" + ex.Message + "');</script>");
+                    ClientScript.RegisterStartupScript(this.GetType(), "alert",
+                        $"alert('{ex.Message.Replace("'", "")}');", true);
                     return false;
                 }
             }
 
             void signUpNewMember()
             {
-                // Check password match FIRST
-                if (TextBox8.Text.Trim() != TextBox13.Text.Trim())
+                string password = TextBox8.Text.Trim();
+                string confirmPassword = TextBox13.Text.Trim();
+
+                if (string.IsNullOrEmpty(password))
+                {
+                    ClientScript.RegisterStartupScript(
+                        this.GetType(),
+                        "alert",
+                        "alert('Please enter a password.');",
+                        true
+                    );
+                    TextBox8.Focus();
+                    return;
+                }
+
+                if (password != confirmPassword)
                 {
                     ClientScript.RegisterStartupScript(
                         this.GetType(),
@@ -304,34 +344,55 @@ namespace CG_Dashboard
                     );
                     TextBox8.Text = "";
                     TextBox13.Text = "";
-                    TextBox13.Focus();
+                    TextBox8.Focus();
                     return;
                 }
 
-                // Check if required fields are filled
                 if (string.IsNullOrEmpty(TextBox6.Text.Trim()))
                 {
                     ClientScript.RegisterStartupScript(
                         this.GetType(),
                         "alert",
-                        "alert('Email is required.');",
+                        "alert('Email address is required.');",
                         true
                     );
+                    TextBox6.Focus();
                     return;
                 }
 
-                if (string.IsNullOrEmpty(TextBox10.Text.Trim()))
+                if (string.IsNullOrEmpty(TextBox7.Text.Trim()))
                 {
                     ClientScript.RegisterStartupScript(
                         this.GetType(),
                         "alert",
-                        "alert('Login ID is required.');",
+                        "alert('Primary Contact No 01 is required.');",
+                        true
+                    );
+                    TextBox7.Focus();
+                    return;
+                }
+
+                string generatedLoginId = GenerateUniqueLoginId(TextBox1.Text, TextBox2.Text);
+                if (string.IsNullOrEmpty(generatedLoginId))
+                {
+                    generatedLoginId = TextBox10.Text.Trim().ToLowerInvariant();
+                }
+                else
+                {
+                    TextBox10.Text = generatedLoginId;
+                }
+
+                if (string.IsNullOrEmpty(generatedLoginId))
+                {
+                    ClientScript.RegisterStartupScript(
+                        this.GetType(),
+                        "alert",
+                        "alert('Unable to generate Login ID from Initials and Surname.');",
                         true
                     );
                     return;
                 }
 
-                // Proceed to INSERT
                 try
                 {
                     using (SqlConnection con = new SqlConnection(PCGDASHBOARD))
@@ -363,8 +424,8 @@ namespace CG_Dashboard
                         cmd.Parameters.AddWithValue("@email", TextBox6.Text.Trim());
                         cmd.Parameters.AddWithValue("@Contact_No", TextBox7.Text.Trim());
                         cmd.Parameters.AddWithValue("@Contact_No1", TextBox9.Text.Trim());
-                        cmd.Parameters.AddWithValue("@Login_ID", TextBox10.Text.Trim());
-                        cmd.Parameters.AddWithValue("@UPassword", TextBox13.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Login_ID", generatedLoginId);
+                        cmd.Parameters.AddWithValue("@UPassword", confirmPassword);
                         cmd.Parameters.AddWithValue("@SLCG_Appoinment", TextBox12.Text.Trim());
                         cmd.Parameters.AddWithValue("@User_type", "User");
                         cmd.Parameters.AddWithValue("@Clearance_level", "Level 01");
@@ -372,23 +433,21 @@ namespace CG_Dashboard
 
                         cmd.ExecuteNonQuery();
 
-                        // Update the appointment and status labels after successful signup
-                        Label3.Text = TextBox12.Text.Trim();
+                        Label3.Text = string.IsNullOrWhiteSpace(TextBox12.Text) ? "User" : TextBox12.Text.Trim();
                         Label4.Text = "Pending";
                     }
 
                     ClientScript.RegisterStartupScript(
                         this.GetType(),
                         "alert",
-                        "alert('Sign Up Successful. Go to User Login to Login');",
+                        $"alert('Registration request submitted! Your Login ID is: {generatedLoginId}. Your request has been sent to the System Administrator for approval.');",
                         true
                     );
 
                     ClearForm();
 
-                    // Disable Sign Up button again after successful signup
                     Button1.Enabled = false;
-                    Button1.CssClass = "btn btn-secondary btn-block btn-lg";
+                    Button1.CssClass = "btn btn-secondary btn-signup";
                 }
                 catch (Exception ex)
                 {
@@ -411,22 +470,18 @@ namespace CG_Dashboard
             DropDownList1.ClearSelection();
             TextBox5.Focus();
 
-            // Reset the labels
-            Label3.Text = "Appoinment";
+            Label3.Text = "Appointment";
             Label4.Text = "Your status";
 
-            // Reset field states after clear
             SetFieldsEditable(true);
 
-            // Reset button
             Button1.Enabled = false;
             Button1.Text = "Sign Up";
-            Button1.CssClass = "btn btn-secondary btn-block btn-lg";
+            Button1.CssClass = "btn btn-secondary btn-signup";
         }
 
         protected void Button2_Click(object sender, EventArgs e)
         {
-            // Validate NIC input
             if (string.IsNullOrEmpty(TextBox5.Text.Trim()))
             {
                 ScriptManager.RegisterStartupScript(this, this.GetType(),
@@ -435,14 +490,11 @@ namespace CG_Dashboard
                 return;
             }
 
-            // First, check if member already exists in Member_Sign_Up
             if (LoadExistingMemberData(TextBox5.Text.Trim()))
             {
-                // Member exists, data loaded and fields disabled
                 return;
             }
 
-            // If member doesn't exist, proceed to search in SLCG_Person
             try
             {
                 using (SqlConnection con = new SqlConnection(PCGHRMS))
@@ -455,24 +507,29 @@ namespace CG_Dashboard
 
                     if (dr.Read())
                     {
-                        // Load data from database
-                        TextBox1.Text = dr["NAME_initial"].ToString();
+                        string initials = dr["NAME_initial"].ToString().Trim();
+                        string surname = dr["NAME_surname"].ToString().Trim();
+
+                        TextBox1.Text = initials;
+                        TextBox2.Text = surname;
                         TextBox11.Text = dr["FULL_NAME"].ToString();
 
-                        // Set dropdown value
                         string slcgType = dr["SLCG_ID_TYPE"].ToString();
                         if (DropDownList1.Items.FindByText(slcgType) != null)
                         {
                             DropDownList1.SelectedValue = slcgType;
                         }
 
-                        TextBox2.Text = dr["NAME_surname"].ToString();
                         TextBox3.Text = dr["OFFICIAL_NO_Navy"].ToString();
                         TextBox4.Text = dr["OCGN_SLCG_number"].ToString();
                         TextBox7.Text = dr["PERMANENT_TELEPHONE"].ToString();
                         TextBox9.Text = dr["mobile"].ToString();
 
-                        // Set the loaded fields as disabled (read-only)
+                        // Auto-generate lowercase initial-surname Login ID
+                        TextBox10.Text = GenerateUniqueLoginId(initials, surname);
+                        TextBox10.Enabled = true;
+                        TextBox10.ReadOnly = true;
+
                         TextBox1.Enabled = false;
                         TextBox2.Enabled = false;
                         TextBox3.Enabled = false;
@@ -480,30 +537,25 @@ namespace CG_Dashboard
                         TextBox11.Enabled = false;
                         DropDownList1.Enabled = false;
 
-                        // Keep these fields enabled for user input
-                        TextBox6.Enabled = true;  // Email
-                        TextBox12.Enabled = true; // SLCG Appoinment
-                        TextBox7.Enabled = true;  // Contact No 01
-                        TextBox9.Enabled = true;  // Contact No 02
-                        TextBox8.Enabled = true;  // Password
-                        TextBox10.Enabled = true; // Login ID
-                        TextBox13.Enabled = true; // Confirm Password
-                        TextBox5.Enabled = true;  // NIC (keep enabled)
+                        TextBox6.Enabled = true;
+                        TextBox12.Enabled = true;
+                        TextBox7.Enabled = true;
+                        TextBox9.Enabled = true;
+                        TextBox8.Enabled = true;
+                        TextBox13.Enabled = true;
+                        TextBox5.Enabled = true;
 
-                        // Apply visual styles
                         ApplyFieldStyles();
 
-                        // Reset labels to default for new registration
-                        Label3.Text = "Appoinment";
-                        Label4.Text = "Your status";
+                        Label3.Text = "Appointment";
+                        Label4.Text = "Ready to Register";
 
-                        // Enable Sign Up button after successful search
                         Button1.Enabled = true;
                         Button1.Text = "Sign Up";
-                        Button1.CssClass = "btn btn-success btn-block btn-lg";
+                        Button1.CssClass = "btn btn-success btn-signup shadow-sm";
 
                         ScriptManager.RegisterStartupScript(this, this.GetType(),
-                            "alert", "alert('Record found! NIC verified in SLCG Database. Please complete the enabled fields and Sign Up.');", true);
+                            "alert", $"alert('Record found! NIC verified in SLCG Database. Your auto-generated Login ID is: {TextBox10.Text.Replace("'", "")}. Please complete the enabled fields and set your password.');", true);
                     }
                     else
                     {

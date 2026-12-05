@@ -17,156 +17,27 @@ namespace CG_Dashboard
         // Existing department mapping based exactly on Site1.Master navigation structure
         private static readonly Dictionary<string, string> PageDepartmentMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            // Personnel & Administration
-            { "SLCG_PersonalRegister.aspx", "Personnel & Administration" },
-            { "SLCG_Registration.aspx", "Personnel & Administration" },
-            { "SLCGService.aspx", "Personnel & Administration" },
-            { "Service.aspx", "Personnel & Administration" },
-            { "AuthorizedRecords.aspx", "Personnel & Administration" },
-            { "DirectorApproval.aspx", "Personnel & Administration" },
-            { "PersonnelDetails.aspx", "Personnel & Administration" },
-            { "IdentityCardForm.aspx", "Personnel & Administration" },
-            { "IdentityCardPrint.aspx", "Personnel & Administration" },
-            { "IdentityCardReport.aspx", "Personnel & Administration" },
-            { "IDCard_Printing.aspx", "Personnel & Administration" },
-            { "IDCard_Media_Upload.aspx", "Media Unit" },
-            { "Admin_Meeting.aspx", "Personnel & Administration" },
-            { "CG_Generals.aspx", "Personnel & Administration" },
-            { "DG_Memorandum.aspx", "Personnel & Administration" },
-            { "Book_References.aspx", "Personnel & Administration" },
-            { "PersonalProfile.aspx", "Personnel & Administration" },
-            { "UserProfile.aspx", "Personnel & Administration" },
-            { "Profile.aspx", "Personnel & Administration" },
+            // User Profile & Account
+            { "PersonalProfile.aspx", "User Account & Profile" },
 
-            // Operation Department
-            { "Add_Diployment.aspx", "Operation Department" },
-            { "Drone_operation.aspx", "Operation Department" },
-            { "Operations_Patrol.aspx", "Operation Department" },
-            { "Operations_Dashboard.aspx", "Operation Department" },
-            { "Operations_Assets.aspx", "Operation Department" },
-            { "Fishing_vessels_in_Custody.aspx", "Operation Department" },
-            { "Leisure_Boats_yacht_Movement.aspx", "Operation Department" },
-            { "Long_Distance_Vehicle_Movement.aspx", "Operation Department" },
-            { "Suspicious_Arrested_Boat.aspx", "Operation Department" },
-            { "Vessels_On_Distress_SAR.aspx", "Operation Department" },
-            { "Wether Forecast.aspx", "Operation Department" },
-            { "Whale_Watching_Kalpitiya .aspx", "Operation Department" },
-            { "Whale_Watching_Kalpitiya.aspx", "Operation Department" },
-            { "Whale_Watching_Mirissa.aspx", "Operation Department" },
-            { "Whale_Watching_monitoring.aspx", "Operation Department" },
-            { "Ship_Craft.aspx", "Operation Department" },
-            { "SLCG_Ships_Craft.aspx", "Operation Department" },
+            // User Activation & Permissions
+            { "Member_Management.aspx", "User & Access Management" },
+            { "Permission_Management.aspx", "User & Access Management" },
+            { "Stock_Authorization_Management.aspx", "User & Access Management" },
+            { "Stock_Authorization_Dashboard.aspx", "User & Access Management" },
 
-            // Internal Audit Unit
-            { "IA_Dashboard.aspx", "Internal Audit Unit" },
-            { "IA_DocumentList.aspx", "Internal Audit Unit" },
-            { "IA_DocumentUpload.aspx", "Internal Audit Unit" },
-            { "IA_AuditPlans.aspx", "Internal Audit Unit" },
-            { "IA_Circulars.aspx", "Internal Audit Unit" },
-            { "IA_AuditTasks.aspx", "Internal Audit Unit" },
-            { "IA_Report_SLCG_Pub.aspx", "Internal Audit Unit" },
-            { "IA_Queries_MOD_Pub.aspx", "Internal Audit Unit" },
-            { "IA_SpecialAudit.aspx", "Internal Audit Unit" },
-            { "IA_Meeting_SLCG.aspx", "Internal Audit Unit" },
-            { "IA_Meeting_MOD.aspx", "Internal Audit Unit" },
-            { "IA_Findings.aspx", "Internal Audit Unit" },
-            { "IA_Report_SLCG_Res.aspx", "Internal Audit Unit" },
-            { "IA_Queries_MOD_Res.aspx", "Internal Audit Unit" },
-            { "IA_SpecialAuditReports.aspx", "Internal Audit Unit" },
-            { "IA_ParliamentReports.aspx", "Internal Audit Unit" },
-            { "IA_QuarterlyReturns.aspx", "Internal Audit Unit" },
-            { "IA_ImportedLetters.aspx", "Internal Audit Unit" },
-            { "IA_SpecialFundsReports.aspx", "Internal Audit Unit" },
-            { "IA_OtherLetters.aspx", "Internal Audit Unit" },
-
-            // Training Department
-            { "CourseEnrollment.aspx", "Training Department" },
-            { "CourseEnrollmentReport.aspx", "Training Department" },
-            { "ConferenceEnrollment.aspx", "Training Department" },
-            { "ConferenceEnrollmentReport.aspx", "Training Department" },
-            { "OnGoing_Training.aspx", "Training Department" },
-            { "WorkshopManagement.aspx", "Training Department" },
-            { "CourseManagement.aspx", "Training Department" },
-
-            // Electrical Department (Electricity & Telecommunication)
-            { "ELECTRICITY_ACCOUNTS.aspx", "Electrical Department" },
-            { "Master_Bill_Cerculation.aspx", "Electrical Department" },
-            { "AddElectricity_Conformation.aspx", "Electrical Department" },
-            { "Electricity_View.aspx", "Electrical Department" },
-            { "Telecommunication_Accounts.aspx", "Electrical Department" },
-            { "Master_Telecommunication_Bill_Circulation.aspx", "Electrical Department" },
-            { "AddTelecommunication_Confirmation.aspx", "Electrical Department" },
-            { "Telecommunication_Bill_History.aspx", "Electrical Department" },
-            { "Telecommunication_View.aspx", "Electrical Department" },
-
-            // Civil Engineering Department (Water Bill)
-            { "Water_Accounts.aspx", "Civil Engineering Department" },
-            { "Master_Water_Bill_Circulation.aspx", "Civil Engineering Department" },
-            { "AddWater_Confirmation.aspx", "Civil Engineering Department" },
-            { "Water_Bill_History.aspx", "Civil Engineering Department" },
-            { "Water_View.aspx", "Civil Engineering Department" },
-
-            // Provost Department
-            { "GateInOutPersonal.aspx", "Provost Department" },
-            { "CGP_InOUT_Report.aspx", "Provost Department" },
-            { "LastRecord.aspx", "Provost Department" },
-            { "Court_Details.aspx", "Provost Department" },
-
-            // Logistics Department (Uniform Management)
-            { "CreateUniformRequest.aspx", "Logistics Department" },
-            { "MyUniformRequests.aspx", "Logistics Department" },
-            { "ViewUniformRequest.aspx", "Logistics Department" },
-            { "UniformHistory.aspx", "Logistics Department" },
-            { "UniformReports.aspx", "Logistics Department" },
-            { "ManageUniformMappings.aspx", "Logistics Department" },
-            { "Uniform_Authorization.aspx", "Logistics Department" },
-            { "Uniform_Issue.aspx", "Logistics Department" },
-            { "Uniform_Authorization_Personnel.aspx", "Logistics Department" },
-            { "Uniform_Stock_Entry.aspx", "Logistics Department" },
-            { "Uniform_Stock_View.aspx", "Logistics Department" },
-            { "UniformSizes.aspx", "Logistics Department" },
-            { "Uniform_Handover.aspx", "Logistics Department" },
-            { "Uniform_Return.aspx", "Logistics Department" },
-            { "Uniform_Handover_Approval.aspx", "Logistics Department" },
-            { "Uniform_Handover_Inspection.aspx", "Logistics Department" },
-            { "Uniform_Reusable_Stock.aspx", "Logistics Department" },
-            { "Uniform_Destroyed_Items.aspx", "Logistics Department" },
-            { "Uniform_Issue_History.aspx", "Logistics Department" },
-            { "Uniform_Handover_Report.aspx", "Logistics Department" },
-            { "DivisionalOfficerApproval.aspx", "Logistics Department" },
-            { "KITOICApproval.aspx", "Logistics Department" },
-            { "IssueConfirmation.aspx", "Logistics Department" },
-
-            // IT Technology Department
-            { "Member_Management.aspx", "IT Technology Department" },
-            { "Permission_Management.aspx", "IT Technology Department" },
-            { "IT_Equipment_Dashboard.aspx", "IT Technology Department" },
-            { "IT_Equipment_Register.aspx", "IT Technology Department" },
-            { "IT_Equipment_Movement.aspx", "IT Technology Department" },
-            { "IT_Equipment_Repair.aspx", "IT Technology Department" },
-            { "IT_Equipment_Reports.aspx", "IT Technology Department" },
-            { "IT_Equipment_Import.aspx", "IT Technology Department" },
-            { "IT_Equipment_Import_History.aspx", "IT Technology Department" },
-
-            // Core / Dashboard System
+            // Core / Dashboard
             { "Home.aspx", "Core & Dashboard" },
-            { "Inbox.aspx", "Core & Dashboard" },
 
-            // Officers' Bar Management
-            { "Bar_POS_Sales.aspx?bar=Officers", "Officers' Bar" },
-            { "Bar_Item_Management.aspx?bar=Officers", "Officers' Bar" },
-            { "Bar_Purchase_Management.aspx?bar=Officers", "Officers' Bar" },
-            { "Bar_Settlement_Recovery.aspx?bar=Officers", "Officers' Bar" },
-            { "Bar_Reports.aspx?bar=Officers", "Officers' Bar" },
-            { "Officer_Bar_Stock_Authorization.aspx", "Officers' Bar" },
-
-            // Senior Sailors' Bar Management
-            { "Bar_POS_Sales.aspx?bar=SeniorSailors", "Senior Sailors' Bar" },
-            { "Bar_Item_Management.aspx?bar=SeniorSailors", "Senior Sailors' Bar" },
-            { "Bar_Purchase_Management.aspx?bar=SeniorSailors", "Senior Sailors' Bar" },
-            { "Bar_Settlement_Recovery.aspx?bar=SeniorSailors", "Senior Sailors' Bar" },
-            { "Bar_Reports.aspx?bar=SeniorSailors", "Senior Sailors' Bar" },
-            { "Senior_Sailors_Bar_Stock_Authorization.aspx", "Senior Sailors' Bar" }
+            // Bar Management System (Officers' Bar)
+            { "Officers_Bar_Quick_Access.aspx", "Bar Management System" },
+            { "Bar_POS_Sales.aspx?bar=Officers", "Bar Management System" },
+            { "Bar_Item_Management.aspx?bar=Officers", "Bar Management System" },
+            { "Bar_Purchase_Management.aspx?bar=Officers", "Bar Management System" },
+            { "Bar_Purchase_Approval.aspx?bar=Officers", "Bar Management System" },
+            { "Bar_Settlement_Recovery.aspx?bar=Officers", "Bar Management System" },
+            { "Bar_Reports.aspx?bar=Officers", "Bar Management System" },
+            { "Officer_Bar_Stock_Authorization.aspx", "Bar Management System" }
         };
 
         protected void Page_Load(object sender, EventArgs e)
@@ -701,13 +572,10 @@ ELSE
 SET XACT_ABORT ON;
 BEGIN TRAN;
 IF NOT EXISTS (SELECT 1 FROM ApplicationPages WITH (UPDLOCK,HOLDLOCK) WHERE PageUrl = @url1) 
-    INSERT INTO ApplicationPages (PageName, PageUrl, ModuleName, IsActive) VALUES (@pname + ' (Officers)', @url1, 'Officers'' Bar', 1);
-IF NOT EXISTS (SELECT 1 FROM ApplicationPages WITH (UPDLOCK,HOLDLOCK) WHERE PageUrl = @url2) 
-    INSERT INTO ApplicationPages (PageName, PageUrl, ModuleName, IsActive) VALUES (@pname + ' (Senior Sailors)', @url2, 'Senior Sailors'' Bar', 1);
+    INSERT INTO ApplicationPages (PageName, PageUrl, ModuleName, IsActive) VALUES (@pname, @url1, 'Bar Management System', 1);
 COMMIT;";
                             cmd.Parameters.Clear();
                             cmd.Parameters.AddWithValue("@url1", "/" + fname + "?bar=Officers");
-                            cmd.Parameters.AddWithValue("@url2", "/" + fname + "?bar=SeniorSailors");
                             cmd.Parameters.AddWithValue("@pname", name);
                             try { cmd.ExecuteNonQuery(); } catch (Exception ex) { System.Diagnostics.Trace.TraceError("Page registration: " + ex); }
                             continue;
@@ -717,10 +585,7 @@ COMMIT;";
                         cmd.Parameters.Clear();
                         cmd.Parameters.AddWithValue("@url", url);
                         cmd.Parameters.AddWithValue("@pname", name);
-                        string module = fname.Equals("Officer_Bar_Stock_Authorization.aspx", StringComparison.OrdinalIgnoreCase)
-                            ? "Officers' Bar" : fname.Equals("Senior_Sailors_Bar_Stock_Authorization.aspx", StringComparison.OrdinalIgnoreCase)
-                            ? "Senior Sailors' Bar" : PageDepartmentMap.ContainsKey(fname) ? PageDepartmentMap[fname] :
-                            fname.StartsWith("Uniform", StringComparison.OrdinalIgnoreCase) ? "Logistics Department" : "General & Others";
+                        string module = PageDepartmentMap.ContainsKey(fname) ? PageDepartmentMap[fname] : "General";
                         cmd.Parameters.AddWithValue("@module", module);
                         try { cmd.ExecuteNonQuery(); } catch (Exception ex) { System.Diagnostics.Trace.TraceError("Page registration: " + ex); }
                     }

@@ -5,7 +5,8 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion></ProductVersion>
+    <ProductVersion>
+    </ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{37EAC224-41B7-4C19-A17D-E07E3F470BBA}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -21,7 +22,8 @@
     <IISExpressWindowsAuthentication />
     <IISExpressUseClassicPipelineMode />
     <UseGlobalApplicationHostFile />
-    <NuGetPackageImportStamp></NuGetPackageImportStamp>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -143,12 +145,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="AccessDenied.aspx" />
-    <Content Include="AddElectricity_Conformation.aspx" />
-    <Content Include="Add_Diployment.aspx" />
-    <Content Include="AdminLogin.aspx" />
-    <Content Include="Admin_Meeting.aspx" />
-    <Content Include="App_Data\DocumentArchive\README.txt" />
-    <Content Include="AuthorizedRecords.aspx" />
     <Content Include="Bar_Item_Management.aspx" />
     <Content Include="Bar_POS_Sales.aspx" />
     <Content Include="Bar_Purchase_Management.aspx" />
@@ -157,7 +153,6 @@
     <Content Include="Stock_Authorization_Dashboard.aspx" />
     <Content Include="Officer_Bar_Stock_Authorization.aspx" />
     <Content Include="Officers_Bar_Quick_Access.aspx" />
-    <Content Include="Senior_Sailors_Bar_Stock_Authorization.aspx" />
     <Content Include="Bar_Settlement_Recovery.aspx" />
     <Content Include="Bar_Reports.aspx" />
     <Content Include="bootstrap\css\bootstrap.min.css" />
@@ -166,43 +161,12 @@
     <Content Include="bootstrap\js\jquery.slim.min.js" />
     <Content Include="bootstrap\js\popper.min.js" />
     <Content Include="bootstrap\js\sweetalert2%4011.js" />
-    <Content Include="CGP_InOUT_Report.aspx" />
-    <Content Include="CG_Generals.aspx" />
-    <Content Include="Book_References.aspx" />
-    <Content Include="ConferenceEnrollment.aspx" />
-    <Content Include="ConferenceEnrollmentReport.aspx" />
-    <Content Include="CourseEnrollment.aspx" />
-    <Content Include="CourseEnrollmentReport.aspx" />
-    <Content Include="CourseManagement.aspx" />
-    <Content Include="Court_Details.aspx" />
-    <Content Include="CreateUniformRequest.aspx" />
     <Content Include="css\CustomStyleSheet.css" />
     <Content Include="css\user-login.css" />
     <Content Include="css\home-dashboard.css" />
     <Content Include="css\slcg-theme.css" />
-    <Content Include="css\it-equipment.css" />
-    <Content Include="StandaloneSessionHeader.ascx" />
     <Content Include="datatables\css\dataTables.dataTables.min.css" />
     <Content Include="datatables\js\dataTables.min.js" />
-    <Content Include="DG_Memorandum.aspx" />
-    <Content Include="DocumentArchive.ascx" />
-    <Content Include="DirectorApproval.aspx" />
-    <Content Include="DivisionalOfficerApproval.aspx" />
-    <Content Include="Drone_operation.aspx" />
-    <Content Include="OperationsRecordBrowser.ascx" />
-    <Content Include="Operations_Patrol.aspx" />
-    <Content Include="Operations_Dashboard.aspx" />
-    <Content Include="Operations_Assets.aspx" />
-    <Content Include="ELECTRICITY_ACCOUNTS.aspx" />
-    <Content Include="Electricity_View.aspx" />
-    <Content Include="IT_Equipment_Dashboard.aspx" />
-    <Content Include="IT_Equipment_Register.aspx" />
-    <Content Include="IT_Equipment_Movement.aspx" />
-    <Content Include="IT_Equipment_Repair.aspx" />
-    <Content Include="IT_Equipment_Reports.aspx" />
-    <Content Include="IT_Equipment_Import.aspx" />
-    <Content Include="IT_Equipment_Import_History.aspx" />
-    <Content Include="Fishing_vessels_in_Custody.aspx" />
     <Content Include="fontawesome\css\all.css" />
     <Content Include="fontawesome\css\all.min.css" />
     <Content Include="fontawesome\css\brands.css" />
@@ -2284,15 +2248,8 @@
     <Content Include="fontawesome\svgs\solid\yen-sign.svg" />
     <Content Include="fontawesome\svgs\solid\yin-yang.svg" />
     <Content Include="fontawesome\svgs\solid\z.svg" />
-    <Content Include="GateInOutPersonal.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Home.aspx" />
-    <Content Include="HRMSDocument.aspx" />
-    <Content Include="IdentityCardForm.aspx" />
-    <Content Include="IdentityCardPrint.aspx" />
-    <Content Include="IDCard_Media_Upload.aspx" />
-    <Content Include="IDCard_Printing.aspx" />
-    <Content Include="IdentityCardReport.aspx" />
     <Content Include="imgs\AdminUser.png" />
     <Content Include="imgs\banner.png" />
     <Content Include="imgs\generaluser.png" />
@@ -2314,26 +2271,9 @@
     <Content Include="imgs\slider1.jpg" />
     <Content Include="imgs\slider2.jpg" />
     <Content Include="imgs\slider3.jpg" />
-    <Content Include="Inbox.aspx" />
-    <Content Include="KITOICApproval.aspx" />
-    <Content Include="LastRecord.aspx" />
-    <Content Include="Leisure_Boats_yacht_Movement.aspx" />
-    <Content Include="Long_Distance_Vehicle_Movement.aspx" />
-    <Content Include="ManageUniformMappings.aspx" />
-    <Content Include="Master_Bill_Cerculation.aspx" />
-    <Content Include="MyUniformRequests.aspx" />
-    <Content Include="OnGoing_Training.aspx" />
     <Content Include="Permission_Management.aspx" />
     <Content Include="PersonalProfile.aspx" />
-    <Content Include="PersonnelDetails.aspx" />
-    <Content Include="Profile.aspx" />
-    <Content Include="Service.aspx" />
-    <Content Include="Ship_Craft.aspx" />
     <Content Include="Member_Management.aspx" />
-    <Content Include="SLCGService.aspx" />
-    <Content Include="SLCG_PersonalRegister.aspx" />
-    <Content Include="SLCG_Registration.aspx" />
-    <Content Include="SLCG_Ships_Craft.aspx" />
     <Content Include="SqlServerTypes\readme.htm" />
     <Content Include="SqlServerTypes\x64\msvcr120.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -2347,68 +2287,11 @@
     <Content Include="SqlServerTypes\x86\SqlServerSpatial140.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Suspicious_Arrested_Boat.aspx" />
-    <Content Include="UniformHistory.aspx" />
-    <Content Include="UniformSizes.aspx" />
-    <Content Include="Uniform_Authorization.aspx" />
-    <Content Include="Uniform_Authorization_Personnel.aspx" />
-    <Content Include="Uniform_Issue.aspx" />
-    <Content Include="Uniform_Handover.aspx" />
-    <Content Include="Uniform_Return.aspx" />
-    <Content Include="Uniform_Handover_Approval.aspx" />
-    <Content Include="Uniform_Handover_Inspection.aspx" />
-    <Content Include="Uniform_Reusable_Stock.aspx" />
-    <Content Include="Uniform_Destroyed_Items.aspx" />
-    <Content Include="Uniform_Issue_History.aspx" />
-    <Content Include="Uniform_Handover_Report.aspx" />
-    <Content Include="Uniform_Stock_Entry.aspx" />
-    <Content Include="Uniform_Stock_View.aspx" />
     <Content Include="UserLogin.aspx" />
     <Content Include="js\user-login.js" />
     <Content Include="js\home-dashboard.js" />
-    <Content Include="UserProfile.aspx" />
     <Content Include="UserSignup.aspx" />
-    <Content Include="Vessels_On_Distress_SAR.aspx" />
-    <Content Include="ViewUniformRequest.aspx" />
     <Content Include="Web.config" />
-    <Content Include="WebForm1.aspx" />
-    <Content Include="Wether Forecast.aspx" />
-    <Content Include="Whale_Watching_Kalpitiya.aspx" />
-    <Content Include="Whale_Watching_Mirissa.aspx" />
-    <Content Include="Whale_Watching_monitoring.aspx" />
-    <Content Include="WorkshopManagement.aspx" />
-    <Content Include="Water_Accounts.aspx" />
-    <Content Include="Master_Water_Bill_Circulation.aspx" />
-    <Content Include="Water_View.aspx" />
-    <Content Include="AddWater_Confirmation.aspx" />
-    <Content Include="Water_Bill_History.aspx" />
-    <Content Include="Telecommunication_Accounts.aspx" />
-    <Content Include="Master_Telecommunication_Bill_Circulation.aspx" />
-    <Content Include="AddTelecommunication_Confirmation.aspx" />
-    <Content Include="Telecommunication_View.aspx" />
-    <Content Include="Telecommunication_Bill_History.aspx" />
-    <Content Include="IA_DocumentManager.ascx" />
-    <Content Include="IA_DownloadHandler.ashx" />
-    <Content Include="IA_Dashboard.aspx" />
-    <Content Include="IA_DocumentList.aspx" />
-    <Content Include="IA_DocumentUpload.aspx" />
-    <Content Include="IA_AuditPlans.aspx" />
-    <Content Include="IA_Circulars.aspx" />
-    <Content Include="IA_AuditTasks.aspx" />
-    <Content Include="IA_Report_SLCG_Pub.aspx" />
-    <Content Include="IA_Queries_MOD_Pub.aspx" />
-    <Content Include="IA_SpecialAudit.aspx" />
-    <Content Include="IA_Meeting_SLCG.aspx" />
-    <Content Include="IA_Meeting_MOD.aspx" />
-    <Content Include="IA_Findings.aspx" />
-    <Content Include="IA_Report_SLCG_Res.aspx" />
-    <Content Include="IA_Queries_MOD_Res.aspx" />
-    <Content Include="IA_SpecialAuditReports.aspx" />
-    <Content Include="IA_ParliamentReports.aspx" />
-    <Content Include="IA_QuarterlyReturns.aspx" />
-    <Content Include="IA_ImportedLetters.aspx" />
-    <Content Include="IA_SpecialFundsReports.aspx" />
-    <Content Include="IA_OtherLetters.aspx" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccessDenied.aspx.cs">
@@ -2418,41 +2301,11 @@
     <Compile Include="AccessDenied.aspx.designer.cs">
       <DependentUpon>AccessDenied.aspx</DependentUpon>
     </Compile>
-    <Compile Include="AddElectricity_Conformation.aspx.cs">
-      <DependentUpon>AddElectricity_Conformation.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="AddElectricity_Conformation.aspx.designer.cs">
-      <DependentUpon>AddElectricity_Conformation.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Add_Diployment.aspx.cs">
-      <DependentUpon>Add_Diployment.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Add_Diployment.aspx.designer.cs">
-      <DependentUpon>Add_Diployment.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="AdminLogin.aspx.cs">
-      <DependentUpon>AdminLogin.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="AdminLogin.aspx.designer.cs">
-      <DependentUpon>AdminLogin.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Admin_Meeting.aspx.cs">
-      <DependentUpon>Admin_Meeting.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Admin_Meeting.aspx.designer.cs">
-      <DependentUpon>Admin_Meeting.aspx</DependentUpon>
-    </Compile>
     <Compile Include="SharedServices\PermissionManager.cs" />
     <Compile Include="SharedServices\AccessControlService.cs" />
     <Compile Include="SharedServices\BaseSecurePage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="SharedServices\ITEquipmentService.cs" />
-    <Compile Include="SharedServices\ITEquipmentImportService.cs" />
     <Compile Include="SharedServices\PermissionService.cs" />
     <Compile Include="SharedServices\BarDatabaseHelper.cs" />
     <Compile Include="SharedServices\BarPurchaseWorkflow.cs" />
@@ -2461,7 +2314,6 @@
     <Compile Include="SharedServices\BarStockAuthorizationPageBase.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="SharedServices\IDCardWorkflow.cs" />
     <Compile Include="SharedServices\BarThermalPrinter.cs" />
     <Compile Include="Bar_Item_Management.aspx.cs">
       <DependentUpon>Bar_Item_Management.aspx</DependentUpon>
@@ -2504,10 +2356,6 @@
     <Compile Include="Officers_Bar_Quick_Access.aspx.designer.cs">
       <DependentUpon>Officers_Bar_Quick_Access.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Senior_Sailors_Bar_Stock_Authorization.aspx.cs">
-      <DependentUpon>Senior_Sailors_Bar_Stock_Authorization.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
     <Compile Include="Bar_Purchase_Management.aspx.designer.cs">
       <DependentUpon>Bar_Purchase_Management.aspx</DependentUpon>
     </Compile>
@@ -2525,184 +2373,8 @@
     <Compile Include="Bar_Reports.aspx.designer.cs">
       <DependentUpon>Bar_Reports.aspx</DependentUpon>
     </Compile>
-    <Compile Include="AuthorizedRecords.aspx.cs">
-      <DependentUpon>AuthorizedRecords.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="AuthorizedRecords.aspx.designer.cs">
-      <DependentUpon>AuthorizedRecords.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CGP_InOUT_Report.aspx.cs">
-      <DependentUpon>CGP_InOUT_Report.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="CGP_InOUT_Report.aspx.designer.cs">
-      <DependentUpon>CGP_InOUT_Report.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Book_References.aspx.cs">
-      <DependentUpon>Book_References.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Book_References.aspx.designer.cs">
-      <DependentUpon>Book_References.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CG_Generals.aspx.cs">
-      <DependentUpon>CG_Generals.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="CG_Generals.aspx.designer.cs">
-      <DependentUpon>CG_Generals.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="ConferenceEnrollment.aspx.cs">
-      <DependentUpon>ConferenceEnrollment.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ConferenceEnrollment.aspx.designer.cs">
-      <DependentUpon>ConferenceEnrollment.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="ConferenceEnrollmentReport.aspx.cs">
-      <DependentUpon>ConferenceEnrollmentReport.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ConferenceEnrollmentReport.aspx.designer.cs">
-      <DependentUpon>ConferenceEnrollmentReport.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CourseEnrollment.aspx.cs">
-      <DependentUpon>CourseEnrollment.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="CourseEnrollment.aspx.designer.cs">
-      <DependentUpon>CourseEnrollment.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CourseEnrollmentReport.aspx.cs">
-      <DependentUpon>CourseEnrollmentReport.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="CourseEnrollmentReport.aspx.designer.cs">
-      <DependentUpon>CourseEnrollmentReport.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CourseManagement.aspx.cs">
-      <DependentUpon>CourseManagement.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="CourseManagement.aspx.designer.cs">
-      <DependentUpon>CourseManagement.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Court_Details.aspx.cs">
-      <DependentUpon>Court_Details.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Court_Details.aspx.designer.cs">
-      <DependentUpon>Court_Details.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CreateUniformRequest.aspx.cs">
-      <DependentUpon>CreateUniformRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="CreateUniformRequest.aspx.designer.cs">
-      <DependentUpon>CreateUniformRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="DocumentArchive.ascx.cs">
-      <DependentUpon>DocumentArchive.ascx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="DocumentArchive.ascx.designer.cs">
-      <DependentUpon>DocumentArchive.ascx</DependentUpon>
-    </Compile>
-    <Compile Include="DG_Memorandum.aspx.cs">
-      <DependentUpon>DG_Memorandum.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="DG_Memorandum.aspx.designer.cs">
-      <DependentUpon>DG_Memorandum.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="DirectorApproval.aspx.cs">
-      <DependentUpon>DirectorApproval.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="DirectorApproval.aspx.designer.cs">
-      <DependentUpon>DirectorApproval.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="DivisionalOfficerApproval.aspx.cs">
-      <DependentUpon>DivisionalOfficerApproval.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="DivisionalOfficerApproval.aspx.designer.cs">
-      <DependentUpon>DivisionalOfficerApproval.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Drone_operation.aspx.cs">
-      <DependentUpon>Drone_operation.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Drone_operation.aspx.designer.cs">
-      <DependentUpon>Drone_operation.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="OperationsRecordBrowser.ascx.cs">
-      <DependentUpon>OperationsRecordBrowser.ascx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="OperationsRecordBrowser.ascx.designer.cs">
-      <DependentUpon>OperationsRecordBrowser.ascx</DependentUpon>
-    </Compile>
-    <Compile Include="Operations_Patrol.aspx.cs">
-      <DependentUpon>Operations_Patrol.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Operations_Patrol.aspx.designer.cs">
-      <DependentUpon>Operations_Patrol.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Operations_Dashboard.aspx.cs">
-      <DependentUpon>Operations_Dashboard.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Operations_Dashboard.aspx.designer.cs">
-      <DependentUpon>Operations_Dashboard.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Operations_Assets.aspx.cs">
-      <DependentUpon>Operations_Assets.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Operations_Assets.aspx.designer.cs">
-      <DependentUpon>Operations_Assets.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="ELECTRICITY_ACCOUNTS.aspx.cs">
-      <DependentUpon>ELECTRICITY_ACCOUNTS.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ELECTRICITY_ACCOUNTS.aspx.designer.cs">
-      <DependentUpon>ELECTRICITY_ACCOUNTS.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="CertifiedOfficerSearch.cs" />
-    <Compile Include="Electricity_View.aspx.cs">
-      <DependentUpon>Electricity_View.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Electricity_View.aspx.designer.cs">
-      <DependentUpon>Electricity_View.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Fishing_vessels_in_Custody.aspx.cs">
-      <DependentUpon>Fishing_vessels_in_Custody.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Fishing_vessels_in_Custody.aspx.designer.cs">
-      <DependentUpon>Fishing_vessels_in_Custody.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="GateInOutPersonal.aspx.cs">
-      <DependentUpon>GateInOutPersonal.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="GateInOutPersonal.aspx.designer.cs">
-      <DependentUpon>GateInOutPersonal.aspx</DependentUpon>
-    </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
-    </Compile>
-    <Compile Include="HRMSDocument.aspx.cs">
-      <DependentUpon>HRMSDocument.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="HRMSDocument.aspx.designer.cs">
-      <DependentUpon>HRMSDocument.aspx</DependentUpon>
     </Compile>
     <Compile Include="Home.aspx.cs">
       <DependentUpon>Home.aspx</DependentUpon>
@@ -2710,98 +2382,6 @@
     </Compile>
     <Compile Include="Home.aspx.designer.cs">
       <DependentUpon>Home.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IdentityCardForm.aspx.cs">
-      <DependentUpon>IdentityCardForm.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IdentityCardForm.aspx.designer.cs">
-      <DependentUpon>IdentityCardForm.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IDCard_Media_Upload.aspx.cs">
-      <DependentUpon>IDCard_Media_Upload.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IDCard_Printing.aspx.cs">
-      <DependentUpon>IDCard_Printing.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IdentityCardPrint.aspx.cs">
-      <DependentUpon>IdentityCardPrint.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IdentityCardPrint.aspx.designer.cs">
-      <DependentUpon>IdentityCardPrint.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IdentityCardReport.aspx.cs">
-      <DependentUpon>IdentityCardReport.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IdentityCardReport.aspx.designer.cs">
-      <DependentUpon>IdentityCardReport.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Inbox.aspx.cs">
-      <DependentUpon>Inbox.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Inbox.aspx.designer.cs">
-      <DependentUpon>Inbox.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="KITOICApproval.aspx.cs">
-      <DependentUpon>KITOICApproval.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="KITOICApproval.aspx.designer.cs">
-      <DependentUpon>KITOICApproval.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="LastRecord.aspx.cs">
-      <DependentUpon>LastRecord.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="LastRecord.aspx.designer.cs">
-      <DependentUpon>LastRecord.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Leisure_Boats_yacht_Movement.aspx.cs">
-      <DependentUpon>Leisure_Boats_yacht_Movement.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Leisure_Boats_yacht_Movement.aspx.designer.cs">
-      <DependentUpon>Leisure_Boats_yacht_Movement.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Long_Distance_Vehicle_Movement.aspx.cs">
-      <DependentUpon>Long_Distance_Vehicle_Movement.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Long_Distance_Vehicle_Movement.aspx.designer.cs">
-      <DependentUpon>Long_Distance_Vehicle_Movement.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="ManageUniformMappings.aspx.cs">
-      <DependentUpon>ManageUniformMappings.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ManageUniformMappings.aspx.designer.cs">
-      <DependentUpon>ManageUniformMappings.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Master_Bill_Cerculation.aspx.cs">
-      <DependentUpon>Master_Bill_Cerculation.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Master_Bill_Cerculation.aspx.designer.cs">
-      <DependentUpon>Master_Bill_Cerculation.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="MyUniformRequests.aspx.cs">
-      <DependentUpon>MyUniformRequests.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="MyUniformRequests.aspx.designer.cs">
-      <DependentUpon>MyUniformRequests.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="OnGoing_Training.aspx.cs">
-      <DependentUpon>OnGoing_Training.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="OnGoing_Training.aspx.designer.cs">
-      <DependentUpon>OnGoing_Training.aspx</DependentUpon>
     </Compile>
     <Compile Include="Permission_Management.aspx.cs">
       <DependentUpon>Permission_Management.aspx</DependentUpon>
@@ -2816,34 +2396,6 @@
     </Compile>
     <Compile Include="PersonalProfile.aspx.designer.cs">
       <DependentUpon>PersonalProfile.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="PersonnelDetails.aspx.cs">
-      <DependentUpon>PersonnelDetails.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="PersonnelDetails.aspx.designer.cs">
-      <DependentUpon>PersonnelDetails.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Profile.aspx.cs">
-      <DependentUpon>Profile.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Profile.aspx.designer.cs">
-      <DependentUpon>Profile.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Service.aspx.cs">
-      <DependentUpon>Service.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Service.aspx.designer.cs">
-      <DependentUpon>Service.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Ship_Craft.cs">
-      <DependentUpon>Ship_Craft.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Ship_Craft.aspx.designer.cs">
-      <DependentUpon>Ship_Craft.aspx</DependentUpon>
     </Compile>
     <Compile Include="Member_Management.aspx.cs">
       <DependentUpon>Member_Management.aspx</DependentUpon>
@@ -2865,119 +2417,13 @@
     <Compile Include="Site1.Master.designer.cs">
       <DependentUpon>Site1.Master</DependentUpon>
     </Compile>
-    <Compile Include="SLCGService.aspx.cs">
-      <DependentUpon>SLCGService.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="SLCGService.aspx.designer.cs">
-      <DependentUpon>SLCGService.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="SLCG_PersonalRegister.aspx.cs">
-      <DependentUpon>SLCG_PersonalRegister.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="SLCG_PersonalRegister.aspx.designer.cs">
-      <DependentUpon>SLCG_PersonalRegister.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="SLCG_Registration.aspx.cs">
-      <DependentUpon>SLCG_Registration.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="SLCG_Registration.aspx.designer.cs">
-      <DependentUpon>SLCG_Registration.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="SLCG_Ships_Craft.aspx.cs">
-      <DependentUpon>SLCG_Ships_Craft.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="SLCG_Ships_Craft.aspx.designer.cs">
-      <DependentUpon>SLCG_Ships_Craft.aspx</DependentUpon>
-    </Compile>
     <Compile Include="SqlServerTypes\Loader.cs" />
-    <Compile Include="Suspicious_Arrested_Boat.aspx.cs">
-      <DependentUpon>Suspicious_Arrested_Boat.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Suspicious_Arrested_Boat.aspx.designer.cs">
-      <DependentUpon>Suspicious_Arrested_Boat.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="UniformHistory.aspx.cs">
-      <DependentUpon>UniformHistory.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="UniformHistory.aspx.designer.cs">
-      <DependentUpon>UniformHistory.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="UniformSizes.aspx.cs">
-      <DependentUpon>UniformSizes.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="UniformSizes.aspx.designer.cs">
-      <DependentUpon>UniformSizes.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Uniform_Authorization.aspx.cs">
-      <DependentUpon>Uniform_Authorization.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Uniform_Authorization.aspx.designer.cs">
-      <DependentUpon>Uniform_Authorization.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Uniform_Authorization_Personnel.aspx.cs">
-      <DependentUpon>Uniform_Authorization_Personnel.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Uniform_Authorization_Personnel.aspx.designer.cs">
-      <DependentUpon>Uniform_Authorization_Personnel.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Uniform_Issue.aspx.cs">
-      <DependentUpon>Uniform_Issue.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Uniform_Issue.aspx.designer.cs">
-      <DependentUpon>Uniform_Issue.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Uniform_Handover.aspx.cs"><DependentUpon>Uniform_Handover.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Handover.aspx.designer.cs"><DependentUpon>Uniform_Handover.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Return.aspx.cs"><DependentUpon>Uniform_Return.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Handover_Approval.aspx.cs"><DependentUpon>Uniform_Handover_Approval.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Handover_Approval.aspx.designer.cs"><DependentUpon>Uniform_Handover_Approval.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Handover_Inspection.aspx.cs"><DependentUpon>Uniform_Handover_Inspection.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Handover_Inspection.aspx.designer.cs"><DependentUpon>Uniform_Handover_Inspection.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Reusable_Stock.aspx.cs"><DependentUpon>Uniform_Reusable_Stock.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Reusable_Stock.aspx.designer.cs"><DependentUpon>Uniform_Reusable_Stock.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Destroyed_Items.aspx.cs"><DependentUpon>Uniform_Destroyed_Items.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Destroyed_Items.aspx.designer.cs"><DependentUpon>Uniform_Destroyed_Items.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Issue_History.aspx.cs"><DependentUpon>Uniform_Issue_History.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Issue_History.aspx.designer.cs"><DependentUpon>Uniform_Issue_History.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Handover_Report.aspx.cs"><DependentUpon>Uniform_Handover_Report.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Handover_Report.aspx.designer.cs"><DependentUpon>Uniform_Handover_Report.aspx</DependentUpon></Compile>
-    <Compile Include="Uniform_Stock_Entry.aspx.cs">
-      <DependentUpon>Uniform_Stock_Entry.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Uniform_Stock_Entry.aspx.designer.cs">
-      <DependentUpon>Uniform_Stock_Entry.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Uniform_Stock_View.aspx.cs">
-      <DependentUpon>Uniform_Stock_View.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Uniform_Stock_View.aspx.designer.cs">
-      <DependentUpon>Uniform_Stock_View.aspx</DependentUpon>
-    </Compile>
     <Compile Include="UserLogin.aspx.cs">
       <DependentUpon>UserLogin.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="UserLogin.aspx.designer.cs">
       <DependentUpon>UserLogin.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="UserProfile.aspx.cs">
-      <DependentUpon>UserProfile.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="UserProfile.aspx.designer.cs">
-      <DependentUpon>UserProfile.aspx</DependentUpon>
     </Compile>
     <Compile Include="UserSignup.aspx.cs">
       <DependentUpon>UserSignup.aspx</DependentUpon>
@@ -2986,283 +2432,7 @@
     <Compile Include="UserSignup.aspx.designer.cs">
       <DependentUpon>UserSignup.aspx</DependentUpon>
     </Compile>
-    <Compile Include="Vessels_On_Distress_SAR.aspx.cs">
-      <DependentUpon>Vessels_On_Distress_SAR.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Vessels_On_Distress_SAR.aspx.designer.cs">
-      <DependentUpon>Vessels_On_Distress_SAR.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="ViewUniformRequest.aspx.cs">
-      <DependentUpon>ViewUniformRequest.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ViewUniformRequest.aspx.designer.cs">
-      <DependentUpon>ViewUniformRequest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="WebForm1.aspx.cs">
-      <DependentUpon>WebForm1.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="WebForm1.aspx.designer.cs">
-      <DependentUpon>WebForm1.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Wether Forecast.aspx.cs">
-      <DependentUpon>Wether Forecast.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Wether Forecast.aspx.designer.cs">
-      <DependentUpon>Wether Forecast.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Whale_Watching_Kalpitiya.aspx.cs">
-      <DependentUpon>Whale_Watching_Kalpitiya.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Whale_Watching_Kalpitiya.aspx.designer.cs">
-      <DependentUpon>Whale_Watching_Kalpitiya.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Whale_Watching_Mirissa.aspx.cs">
-      <DependentUpon>Whale_Watching_Mirissa.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Whale_Watching_Mirissa.aspx.designer.cs">
-      <DependentUpon>Whale_Watching_Mirissa.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Whale_Watching_monitoring.aspx.cs">
-      <DependentUpon>Whale_Watching_monitoring.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Whale_Watching_monitoring.aspx.designer.cs">
-      <DependentUpon>Whale_Watching_monitoring.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="WorkshopManagement.aspx.cs">
-      <DependentUpon>WorkshopManagement.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="WorkshopManagement.aspx.designer.cs">
-      <DependentUpon>WorkshopManagement.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Water_Accounts.aspx.cs">
-      <DependentUpon>Water_Accounts.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Water_Accounts.aspx.designer.cs">
-      <DependentUpon>Water_Accounts.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Master_Water_Bill_Circulation.aspx.cs">
-      <DependentUpon>Master_Water_Bill_Circulation.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Master_Water_Bill_Circulation.aspx.designer.cs">
-      <DependentUpon>Master_Water_Bill_Circulation.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Water_View.aspx.cs">
-      <DependentUpon>Water_View.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Water_View.aspx.designer.cs">
-      <DependentUpon>Water_View.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="AddWater_Confirmation.aspx.cs">
-      <DependentUpon>AddWater_Confirmation.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="AddWater_Confirmation.aspx.designer.cs">
-      <DependentUpon>AddWater_Confirmation.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Water_Bill_History.aspx.cs">
-      <DependentUpon>Water_Bill_History.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Water_Bill_History.aspx.designer.cs">
-      <DependentUpon>Water_Bill_History.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Telecommunication_Accounts.aspx.cs">
-      <DependentUpon>Telecommunication_Accounts.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Telecommunication_Accounts.aspx.designer.cs">
-      <DependentUpon>Telecommunication_Accounts.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Master_Telecommunication_Bill_Circulation.aspx.cs">
-      <DependentUpon>Master_Telecommunication_Bill_Circulation.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Master_Telecommunication_Bill_Circulation.aspx.designer.cs">
-      <DependentUpon>Master_Telecommunication_Bill_Circulation.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="AddTelecommunication_Confirmation.aspx.cs">
-      <DependentUpon>AddTelecommunication_Confirmation.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="AddTelecommunication_Confirmation.aspx.designer.cs">
-      <DependentUpon>AddTelecommunication_Confirmation.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Telecommunication_View.aspx.cs">
-      <DependentUpon>Telecommunication_View.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Telecommunication_View.aspx.designer.cs">
-      <DependentUpon>Telecommunication_View.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="Telecommunication_Bill_History.aspx.cs">
-      <DependentUpon>Telecommunication_Bill_History.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="Telecommunication_Bill_History.aspx.designer.cs">
-      <DependentUpon>Telecommunication_Bill_History.aspx</DependentUpon>
-    </Compile>
     <Compile Include="SLCGPersonnelHelper.cs" />
-    <Compile Include="IA_DocumentManager.ascx.cs">
-      <DependentUpon>IA_DocumentManager.ascx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_DocumentManager.ascx.designer.cs">
-      <DependentUpon>IA_DocumentManager.ascx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_DownloadHandler.ashx.cs">
-      <DependentUpon>IA_DownloadHandler.ashx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Dashboard.aspx.cs">
-      <DependentUpon>IA_Dashboard.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Dashboard.aspx.designer.cs">
-      <DependentUpon>IA_Dashboard.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_DocumentList.aspx.cs">
-      <DependentUpon>IA_DocumentList.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_DocumentList.aspx.designer.cs">
-      <DependentUpon>IA_DocumentList.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_DocumentUpload.aspx.cs">
-      <DependentUpon>IA_DocumentUpload.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_DocumentUpload.aspx.designer.cs">
-      <DependentUpon>IA_DocumentUpload.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_AuditPlans.aspx.cs">
-      <DependentUpon>IA_AuditPlans.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_AuditPlans.aspx.designer.cs">
-      <DependentUpon>IA_AuditPlans.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Circulars.aspx.cs">
-      <DependentUpon>IA_Circulars.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Circulars.aspx.designer.cs">
-      <DependentUpon>IA_Circulars.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_AuditTasks.aspx.cs">
-      <DependentUpon>IA_AuditTasks.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_AuditTasks.aspx.designer.cs">
-      <DependentUpon>IA_AuditTasks.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Report_SLCG_Pub.aspx.cs">
-      <DependentUpon>IA_Report_SLCG_Pub.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Report_SLCG_Pub.aspx.designer.cs">
-      <DependentUpon>IA_Report_SLCG_Pub.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Queries_MOD_Pub.aspx.cs">
-      <DependentUpon>IA_Queries_MOD_Pub.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Queries_MOD_Pub.aspx.designer.cs">
-      <DependentUpon>IA_Queries_MOD_Pub.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_SpecialAudit.aspx.cs">
-      <DependentUpon>IA_SpecialAudit.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_SpecialAudit.aspx.designer.cs">
-      <DependentUpon>IA_SpecialAudit.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Meeting_SLCG.aspx.cs">
-      <DependentUpon>IA_Meeting_SLCG.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Meeting_SLCG.aspx.designer.cs">
-      <DependentUpon>IA_Meeting_SLCG.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Meeting_MOD.aspx.cs">
-      <DependentUpon>IA_Meeting_MOD.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Meeting_MOD.aspx.designer.cs">
-      <DependentUpon>IA_Meeting_MOD.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Findings.aspx.cs">
-      <DependentUpon>IA_Findings.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Findings.aspx.designer.cs">
-      <DependentUpon>IA_Findings.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Report_SLCG_Res.aspx.cs">
-      <DependentUpon>IA_Report_SLCG_Res.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Report_SLCG_Res.aspx.designer.cs">
-      <DependentUpon>IA_Report_SLCG_Res.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_Queries_MOD_Res.aspx.cs">
-      <DependentUpon>IA_Queries_MOD_Res.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_Queries_MOD_Res.aspx.designer.cs">
-      <DependentUpon>IA_Queries_MOD_Res.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_SpecialAuditReports.aspx.cs">
-      <DependentUpon>IA_SpecialAuditReports.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_SpecialAuditReports.aspx.designer.cs">
-      <DependentUpon>IA_SpecialAuditReports.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_ParliamentReports.aspx.cs">
-      <DependentUpon>IA_ParliamentReports.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_ParliamentReports.aspx.designer.cs">
-      <DependentUpon>IA_ParliamentReports.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_QuarterlyReturns.aspx.cs">
-      <DependentUpon>IA_QuarterlyReturns.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_QuarterlyReturns.aspx.designer.cs">
-      <DependentUpon>IA_QuarterlyReturns.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_ImportedLetters.aspx.cs">
-      <DependentUpon>IA_ImportedLetters.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_ImportedLetters.aspx.designer.cs">
-      <DependentUpon>IA_ImportedLetters.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_SpecialFundsReports.aspx.cs">
-      <DependentUpon>IA_SpecialFundsReports.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_SpecialFundsReports.aspx.designer.cs">
-      <DependentUpon>IA_SpecialFundsReports.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="IA_OtherLetters.aspx.cs">
-      <DependentUpon>IA_OtherLetters.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="IA_OtherLetters.aspx.designer.cs">
-      <DependentUpon>IA_OtherLetters.aspx</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <Content Include="fontawesome\less\brands.less" />
@@ -3332,9 +2502,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Reports\IdentityCardReport.rdlc" />
-    <Content Include="Reports\IDPRINT.rdlc" />
-    <Content Include="Reports\ReportBack.rdlc" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
@@ -3354,7 +2521,8 @@
           <IISUrl>https://localhost:44371/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl></CustomServerUrl>
+          <CustomServerUrl>
+          </CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>

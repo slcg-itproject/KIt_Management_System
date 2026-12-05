@@ -5,8 +5,47 @@ using System.Collections.Generic;
 
 namespace CG_Dashboard
 {
+    public class SharedBillMemberInfo
+    {
+        public string CustomerNIC { get; set; }
+        public string CustomerOfficialNo { get; set; }
+        public string CustomerName { get; set; }
+    }
+
     public static class BarInventoryService
     {
+        public class ConsumedBatchSlice
+        {
+            public int ItemId { get; set; }
+            public string ServingUnit { get; set; }
+            public long BatchId { get; set; }
+            public decimal Quantity { get; set; }
+            public decimal UnitPrice { get; set; }
+        }
+
+        public static void EnsureSharedBillSchema(SqlConnection conn, SqlTransaction tx)
+        {
+            const string sql = @"
+                IF OBJECT_ID('dbo.Bar_Shared_Bill_Links', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.Bar_Shared_Bill_Links (
+                        LinkID BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                        SharedGroupCode VARCHAR(50) NOT NULL,
+                        SaleID BIGINT NOT NULL,
+                        MemberOrder INT NOT NULL,
+                        TotalMembers INT NOT NULL,
+                        GrandTotal DECIMAL(18,2) NOT NULL,
+                        ShareAmount DECIMAL(18,2) NOT NULL,
+                        CreatedDate DATETIME NOT NULL DEFAULT GETDATE()
+                    );
+                    CREATE NONCLUSTERED INDEX IX_Bar_Shared_Bill_Links_Group ON dbo.Bar_Shared_Bill_Links(SharedGroupCode);
+                    CREATE UNIQUE NONCLUSTERED INDEX UX_Bar_Shared_Bill_Links_Sale ON dbo.Bar_Shared_Bill_Links(SaleID);
+                END;";
+            using (var cmd = new SqlCommand(sql, conn, tx))
+            {
+                cmd.ExecuteNonQuery();
+            }
+        }
         public static DataTable PreviewSale(SqlConnection conn, int locationId, int itemId, decimal quantity,
             IDictionary<long, decimal> reservedBatchQuantities = null)
         {
@@ -60,6 +99,53 @@ namespace CG_Dashboard
             int locationId, int itemId, string servingUnit, decimal quantity,
             DateTime saleDate, string receiptNo, string operatorNic, long? specificBatchId = null)
         {
+            var slices = ConsumeBatchesForItem(conn, tx, locationId, itemId, servingUnit, quantity, saleDate, receiptNo, operatorNic, specificBatchId);
+            decimal total = 0;
+            foreach (var slice in slices)
+            {
+                decimal sub = Math.Round(slice.Quantity * slice.UnitPrice, 2, MidpointRounding.AwayFromZero);
+                InsertDetailAndBatchAllocation(conn, tx, saleId, slice.ItemId, slice.ServingUnit,
+                    slice.Quantity, slice.UnitPrice, sub, slice.BatchId, slice.Quantity);
+                total += sub;
+            }
+            return total;
+        }
+
+        private static void InsertDetailAndBatchAllocation(SqlConnection conn, SqlTransaction tx,
+            long saleId, int itemId, string servingUnit, decimal detailQty, decimal unitPrice,
+            decimal subTotal, long batchId, decimal allocQty)
+        {
+            long detailId;
+            using (var cmd = new SqlCommand(@"
+                INSERT dbo.Bar_Sale_Details(SaleID,ItemID,ServingUnit,Quantity,UnitPrice,SubTotal)
+                VALUES(@sale,@item,@unit,@qty,@price,@subtotal);
+                SELECT CONVERT(bigint,SCOPE_IDENTITY());", conn, tx))
+            {
+                cmd.Parameters.AddWithValue("@sale", saleId);
+                cmd.Parameters.AddWithValue("@item", itemId);
+                cmd.Parameters.AddWithValue("@unit", servingUnit);
+                cmd.Parameters.AddWithValue("@qty", detailQty);
+                cmd.Parameters.AddWithValue("@price", unitPrice);
+                cmd.Parameters.AddWithValue("@subtotal", subTotal);
+                detailId = Convert.ToInt64(cmd.ExecuteScalar());
+            }
+
+            using (var cmd = new SqlCommand(@"
+                INSERT dbo.Bar_Sale_Batch_Allocations(SaleDetailID,BatchID,Quantity,UnitPrice)
+                VALUES(@detail,@batch,@qty,@price);", conn, tx))
+            {
+                cmd.Parameters.AddWithValue("@detail", detailId);
+                cmd.Parameters.AddWithValue("@batch", batchId);
+                cmd.Parameters.AddWithValue("@qty", allocQty);
+                cmd.Parameters.AddWithValue("@price", unitPrice);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        private static List<ConsumedBatchSlice> ConsumeBatchesForItem(SqlConnection conn, SqlTransaction tx,
+            int locationId, int itemId, string servingUnit, decimal quantity,
+            DateTime saleDate, string receiptNo, string operatorNic, long? specificBatchId)
+        {
             if (quantity <= 0) throw new InvalidOperationException("Sale quantity must be positive.");
             var batches = new DataTable();
             using (var cmd = new SqlCommand(@"
@@ -91,7 +177,7 @@ namespace CG_Dashboard
             if (ledgerBalance < quantity || ledgerBalance != available)
                 throw new InvalidOperationException("Stock ledger and FIFO batches do not match. Reconcile stock before sale.");
 
-            decimal remaining = quantity, total = 0;
+            var slices = new List<ConsumedBatchSlice>();
             if (specificBatchId.HasValue && specificBatchId.Value > 0)
             {
                 DataRow chosenBatch = null;
@@ -112,26 +198,10 @@ namespace CG_Dashboard
 
                 long batchId = specificBatchId.Value;
                 decimal price = Convert.ToDecimal(chosenBatch["SellingPricePerSalesUnit"]);
-                long detailId;
-                using (var cmd = new SqlCommand(@"
-                    INSERT dbo.Bar_Sale_Details(SaleID,ItemID,ServingUnit,Quantity,UnitPrice,SubTotal)
-                    VALUES(@sale,@item,@unit,@qty,@price,@subtotal);
-                    SELECT CONVERT(bigint,SCOPE_IDENTITY());", conn, tx))
-                {
-                    cmd.Parameters.AddWithValue("@sale", saleId);
-                    cmd.Parameters.AddWithValue("@item", itemId);
-                    cmd.Parameters.AddWithValue("@unit", servingUnit);
-                    cmd.Parameters.AddWithValue("@qty", quantity);
-                    cmd.Parameters.AddWithValue("@price", price);
-                    cmd.Parameters.AddWithValue("@subtotal", quantity * price);
-                    detailId = Convert.ToInt64(cmd.ExecuteScalar());
-                }
                 using (var cmd = new SqlCommand(@"
                     UPDATE dbo.Bar_Stock_Batches SET RemainingQuantity=RemainingQuantity-@qty
                     WHERE BatchID=@batch AND RemainingQuantity>=@qty;
                     IF @@ROWCOUNT<>1 THROW 50002,'Selected stock lot changed during sale',1;
-                    INSERT dbo.Bar_Sale_Batch_Allocations(SaleDetailID,BatchID,Quantity,UnitPrice)
-                    VALUES(@detail,@batch,@qty,@price);
                     INSERT dbo.Bar_Stock_Ledger
                       (LocationID,ItemID,TransactionDate,MovementType,QtyTotsOrUnits,
                        BalanceStockTotsOrUnits,ReferenceNo,Remarks,OperatorLoginID)
@@ -139,9 +209,7 @@ namespace CG_Dashboard
                            'Selected lot '+CONVERT(varchar(30),@batch),@operator);", conn, tx))
                 {
                     cmd.Parameters.AddWithValue("@batch", batchId);
-                    cmd.Parameters.AddWithValue("@detail", detailId);
                     cmd.Parameters.AddWithValue("@qty", quantity);
-                    cmd.Parameters.AddWithValue("@price", price);
                     cmd.Parameters.AddWithValue("@loc", locationId);
                     cmd.Parameters.AddWithValue("@item", itemId);
                     cmd.Parameters.AddWithValue("@date", saleDate);
@@ -150,35 +218,29 @@ namespace CG_Dashboard
                     cmd.Parameters.AddWithValue("@operator", operatorNic);
                     cmd.ExecuteNonQuery();
                 }
-                return quantity * price;
+
+                slices.Add(new ConsumedBatchSlice
+                {
+                    ItemId = itemId,
+                    ServingUnit = servingUnit,
+                    BatchId = batchId,
+                    Quantity = quantity,
+                    UnitPrice = price
+                });
+                return slices;
             }
 
+            decimal remaining = quantity;
             foreach (DataRow batch in batches.Rows)
             {
                 if (remaining <= 0) break;
                 long batchId = Convert.ToInt64(batch["BatchID"]);
                 decimal take = Math.Min(remaining, Convert.ToDecimal(batch["RemainingQuantity"]));
                 decimal price = Convert.ToDecimal(batch["SellingPricePerSalesUnit"]);
-                long detailId;
-                using (var cmd = new SqlCommand(@"
-                    INSERT dbo.Bar_Sale_Details(SaleID,ItemID,ServingUnit,Quantity,UnitPrice,SubTotal)
-                    VALUES(@sale,@item,@unit,@qty,@price,@subtotal);
-                    SELECT CONVERT(bigint,SCOPE_IDENTITY());", conn, tx))
-                {
-                    cmd.Parameters.AddWithValue("@sale", saleId);
-                    cmd.Parameters.AddWithValue("@item", itemId);
-                    cmd.Parameters.AddWithValue("@unit", servingUnit);
-                    cmd.Parameters.AddWithValue("@qty", take);
-                    cmd.Parameters.AddWithValue("@price", price);
-                    cmd.Parameters.AddWithValue("@subtotal", take * price);
-                    detailId = Convert.ToInt64(cmd.ExecuteScalar());
-                }
                 using (var cmd = new SqlCommand(@"
                     UPDATE dbo.Bar_Stock_Batches SET RemainingQuantity=RemainingQuantity-@qty
                     WHERE BatchID=@batch AND RemainingQuantity>=@qty;
                     IF @@ROWCOUNT<>1 THROW 50002,'FIFO batch changed during sale',1;
-                    INSERT dbo.Bar_Sale_Batch_Allocations(SaleDetailID,BatchID,Quantity,UnitPrice)
-                    VALUES(@detail,@batch,@qty,@price);
                     INSERT dbo.Bar_Stock_Ledger
                       (LocationID,ItemID,TransactionDate,MovementType,QtyTotsOrUnits,
                        BalanceStockTotsOrUnits,ReferenceNo,Remarks,OperatorLoginID)
@@ -186,9 +248,7 @@ namespace CG_Dashboard
                            'FIFO batch '+CONVERT(varchar(30),@batch),@operator);", conn, tx))
                 {
                     cmd.Parameters.AddWithValue("@batch", batchId);
-                    cmd.Parameters.AddWithValue("@detail", detailId);
                     cmd.Parameters.AddWithValue("@qty", take);
-                    cmd.Parameters.AddWithValue("@price", price);
                     cmd.Parameters.AddWithValue("@loc", locationId);
                     cmd.Parameters.AddWithValue("@item", itemId);
                     cmd.Parameters.AddWithValue("@date", saleDate);
@@ -197,11 +257,165 @@ namespace CG_Dashboard
                     cmd.Parameters.AddWithValue("@operator", operatorNic);
                     cmd.ExecuteNonQuery();
                 }
+
+                slices.Add(new ConsumedBatchSlice
+                {
+                    ItemId = itemId,
+                    ServingUnit = servingUnit,
+                    BatchId = batchId,
+                    Quantity = take,
+                    UnitPrice = price
+                });
                 ledgerBalance -= take;
                 remaining -= take;
-                total += take * price;
             }
-            return total;
+            return slices;
+        }
+
+        public static long AllocateSharedBillSale(SqlConnection conn, SqlTransaction tx,
+            int locationId, DateTime saleDate, string sharedGroupCode, string operatorNic,
+            DataTable cartTable, IList<SharedBillMemberInfo> members, out decimal grandTotal)
+        {
+            if (members == null || members.Count < 2)
+                throw new InvalidOperationException("Shared bill requires at least 2 personnel.");
+            if (cartTable == null || cartTable.Rows.Count == 0)
+                throw new InvalidOperationException("Order cart is empty.");
+
+            EnsureSharedBillSchema(conn, tx);
+
+            // Deduct batches once: explicit lot selections first, then FIFO items
+            var allSlices = new List<ConsumedBatchSlice>();
+            foreach (DataRow r in cartTable.Rows)
+            {
+                long batchId = r["BatchID"] == DBNull.Value ? 0L : Convert.ToInt64(r["BatchID"]);
+                if (batchId > 0)
+                {
+                    allSlices.AddRange(ConsumeBatchesForItem(conn, tx, locationId,
+                        Convert.ToInt32(r["ItemID"]), Convert.ToString(r["ServingUnit"]),
+                        Convert.ToDecimal(r["Quantity"]), saleDate, sharedGroupCode, operatorNic, batchId));
+                }
+            }
+            foreach (DataRow r in cartTable.Rows)
+            {
+                long batchId = r["BatchID"] == DBNull.Value ? 0L : Convert.ToInt64(r["BatchID"]);
+                if (batchId <= 0)
+                {
+                    allSlices.AddRange(ConsumeBatchesForItem(conn, tx, locationId,
+                        Convert.ToInt32(r["ItemID"]), Convert.ToString(r["ServingUnit"]),
+                        Convert.ToDecimal(r["Quantity"]), saleDate, sharedGroupCode, operatorNic, null));
+                }
+            }
+
+            int n = members.Count;
+            grandTotal = 0m;
+            foreach (var slice in allSlices)
+            {
+                long qtyHundredths = (long)Math.Round(slice.Quantity * 100m, MidpointRounding.AwayFromZero);
+                if (qtyHundredths < n)
+                    throw new InvalidOperationException($"Item quantity ({slice.Quantity:0.##}) cannot be split across {n} members without dropping below 0.01 units per share.");
+                grandTotal += Math.Round(slice.Quantity * slice.UnitPrice, 2, MidpointRounding.AwayFromZero);
+            }
+
+            long grandCents = (long)Math.Round(grandTotal * 100m, MidpointRounding.AwayFromZero);
+            long baseMemberCents = grandCents / n;
+            long remMemberCents = grandCents % n;
+
+            long[] memberTargetCents = new long[n];
+            for (int m = 0; m < n; m++)
+            {
+                memberTargetCents[m] = baseMemberCents + (m < remMemberCents ? 1L : 0L);
+            }
+
+            int sliceCount = allSlices.Count;
+            decimal[,] shareQtys = new decimal[n, sliceCount];
+            long[,] shareSubCents = new long[n, sliceCount];
+
+            for (int s = 0; s < sliceCount; s++)
+            {
+                var slice = allSlices[s];
+                long qtyHundredths = (long)Math.Round(slice.Quantity * 100m, MidpointRounding.AwayFromZero);
+                long qBase = qtyHundredths / n;
+                long qRem = qtyHundredths % n;
+
+                long sliceCents = (long)Math.Round(slice.Quantity * slice.UnitPrice * 100m, MidpointRounding.AwayFromZero);
+                long cBase = sliceCents / n;
+                long cRem = sliceCents % n;
+
+                for (int m = 0; m < n; m++)
+                {
+                    long qH = qBase + (((m + s) % n) < qRem ? 1L : 0L);
+                    long sC = cBase + (((m + s) % n) < cRem ? 1L : 0L);
+                    shareQtys[m, s] = qH / 100m;
+                    shareSubCents[m, s] = sC;
+                }
+            }
+
+            // Reconcile any +/- 1-cent multi-line rounding difference onto the last line per member
+            // so each member's SUM(SubTotal) matches their exact equal target share.
+            for (int m = 0; m < n; m++)
+            {
+                long rowSum = 0;
+                for (int s = 0; s < sliceCount; s++) rowSum += shareSubCents[m, s];
+                long diff = memberTargetCents[m] - rowSum;
+                if (diff != 0 && sliceCount > 0)
+                {
+                    shareSubCents[m, sliceCount - 1] += diff;
+                }
+            }
+
+            long firstSaleId = 0;
+            for (int m = 0; m < n; m++)
+            {
+                var mem = members[m];
+                decimal memberShare = memberTargetCents[m] / 100m;
+                string memberReceipt = $"{sharedGroupCode}-S{m + 1}";
+
+                long saleId;
+                using (var cmd = new SqlCommand(@"
+                    INSERT INTO dbo.Bar_Sales_Headers
+                    (ReceiptNo, SaleDate, LocationID, CustomerType, CustomerNIC, CustomerOfficialNo, CustomerName, TotalAmount, CashReceived, BalanceReturned, OperatorLoginID, IsReprinted, ReprintCount, IsCancelled, CreatedDate)
+                    VALUES
+                    (@ReceiptNo, @SaleDate, @LocationID, 'MonthlyAccount', @CustomerNIC, @CustomerOfficialNo, @CustomerName, @TotalAmount, @TotalAmount, 0, @OperatorLoginID, 0, 0, 0, GETDATE());
+                    SELECT CONVERT(bigint, SCOPE_IDENTITY());", conn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@ReceiptNo", memberReceipt);
+                    cmd.Parameters.AddWithValue("@SaleDate", saleDate);
+                    cmd.Parameters.AddWithValue("@LocationID", locationId);
+                    cmd.Parameters.AddWithValue("@CustomerNIC", (object)mem.CustomerNIC ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@CustomerOfficialNo", (object)mem.CustomerOfficialNo ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@CustomerName", mem.CustomerName);
+                    cmd.Parameters.AddWithValue("@TotalAmount", memberShare);
+                    cmd.Parameters.AddWithValue("@OperatorLoginID", operatorNic);
+                    saleId = Convert.ToInt64(cmd.ExecuteScalar());
+                }
+
+                if (firstSaleId == 0) firstSaleId = saleId;
+
+                for (int s = 0; s < sliceCount; s++)
+                {
+                    var slice = allSlices[s];
+                    decimal qtyShare = shareQtys[m, s];
+                    decimal subShare = shareSubCents[m, s] / 100m;
+                    InsertDetailAndBatchAllocation(conn, tx, saleId, slice.ItemId, slice.ServingUnit,
+                        qtyShare, slice.UnitPrice, subShare, slice.BatchId, qtyShare);
+                }
+
+                using (var cmd = new SqlCommand(@"
+                    INSERT INTO dbo.Bar_Shared_Bill_Links
+                    (SharedGroupCode, SaleID, MemberOrder, TotalMembers, GrandTotal, ShareAmount)
+                    VALUES (@group, @sale, @order, @totalMembers, @grandTotal, @shareAmount);", conn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@group", sharedGroupCode);
+                    cmd.Parameters.AddWithValue("@sale", saleId);
+                    cmd.Parameters.AddWithValue("@order", m + 1);
+                    cmd.Parameters.AddWithValue("@totalMembers", n);
+                    cmd.Parameters.AddWithValue("@grandTotal", grandTotal);
+                    cmd.Parameters.AddWithValue("@shareAmount", memberShare);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+
+            return firstSaleId;
         }
 
         public static void ReverseSale(SqlConnection conn, SqlTransaction tx, long saleId,
@@ -209,6 +423,40 @@ namespace CG_Dashboard
         {
             if (string.IsNullOrWhiteSpace(reason))
                 throw new InvalidOperationException("A cancellation reason is required.");
+
+            EnsureSharedBillSchema(conn, tx);
+
+            var linkedSaleIds = new List<long>();
+            using (var cmd = new SqlCommand(@"
+                SELECT l2.SaleID
+                FROM dbo.Bar_Shared_Bill_Links l1
+                INNER JOIN dbo.Bar_Shared_Bill_Links l2 ON l2.SharedGroupCode = l1.SharedGroupCode
+                INNER JOIN dbo.Bar_Sales_Headers h ON h.SaleID = l2.SaleID
+                WHERE l1.SaleID = @sale AND h.IsCancelled = 0
+                ORDER BY l2.MemberOrder, l2.SaleID;", conn, tx))
+            {
+                cmd.Parameters.AddWithValue("@sale", saleId);
+                using (var rd = cmd.ExecuteReader())
+                {
+                    while (rd.Read()) linkedSaleIds.Add(rd.GetInt64(0));
+                }
+            }
+
+            if (linkedSaleIds.Count > 0)
+            {
+                foreach (long siblingId in linkedSaleIds)
+                {
+                    ReverseSingleSale(conn, tx, siblingId, expectedLocationId, operatorNic, reason);
+                }
+                return;
+            }
+
+            ReverseSingleSale(conn, tx, saleId, expectedLocationId, operatorNic, reason);
+        }
+
+        private static void ReverseSingleSale(SqlConnection conn, SqlTransaction tx, long saleId,
+            int expectedLocationId, string operatorNic, string reason)
+        {
             int locationId;
             string receipt;
             string customerType;

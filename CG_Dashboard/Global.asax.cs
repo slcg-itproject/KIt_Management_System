@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Web;
-using System.Configuration;
-using System.Data.SqlClient;
 
 namespace CG_Dashboard
 {
@@ -17,13 +15,6 @@ namespace CG_Dashboard
                 Request.ContentEncoding = System.Text.Encoding.UTF8;
             }
             catch { }
-            // Preserve old bookmarks for the formerly misspelled physical page.
-            if (string.Equals(System.IO.Path.GetFileName(Request.Path),
-                "Whale_Watching_Kalpitiya .aspx", StringComparison.OrdinalIgnoreCase))
-            {
-                Response.Redirect("~/Whale_Watching_Kalpitiya.aspx", false);
-                CompleteRequest();
-            }
         }
 
         protected void Application_AcquireRequestState(object sender, EventArgs e)
@@ -42,8 +33,7 @@ namespace CG_Dashboard
 
             var anonymous = page.Equals("/UserLogin.aspx", StringComparison.OrdinalIgnoreCase) ||
                 page.Equals("/UserSignup.aspx", StringComparison.OrdinalIgnoreCase) ||
-                page.Equals("/AccessDenied.aspx", StringComparison.OrdinalIgnoreCase) ||
-                page.Equals("/PersonnelDetails.aspx", StringComparison.OrdinalIgnoreCase);
+                page.Equals("/AccessDenied.aspx", StringComparison.OrdinalIgnoreCase);
             if (!anonymous)
             {
                 ctx.Response.Cache.SetCacheability(HttpCacheability.NoCache);

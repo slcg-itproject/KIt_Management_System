@@ -28,7 +28,6 @@ namespace CG_Dashboard
             get
             {
                 if (Reference.StartsWith("BAR-O-", StringComparison.Ordinal)) return BarDatabaseHelper.SystemOfficers;
-                if (Reference.StartsWith("BAR-S-", StringComparison.Ordinal)) return BarDatabaseHelper.SystemSeniorSailors;
                 return null;
             }
         }
@@ -53,13 +52,8 @@ namespace CG_Dashboard
 
         private void ConfigureBackLinks(string nic)
         {
-            bool isSenior = Bar == BarDatabaseHelper.SystemSeniorSailors;
-            lnkBackToOncharge.NavigateUrl = isSenior
-                ? "Bar_Purchase_Management.aspx?bar=SeniorSailors"
-                : "Bar_Purchase_Management.aspx?bar=Officers";
-            lnkBackToQueue.NavigateUrl = isSenior
-                ? "Senior_Sailors_Bar_Stock_Authorization.aspx"
-                : "Officer_Bar_Stock_Authorization.aspx";
+            lnkBackToOncharge.NavigateUrl = "Bar_Purchase_Management.aspx?bar=Officers";
+            lnkBackToQueue.NavigateUrl = "Officer_Bar_Stock_Authorization.aspx";
             lnkBackToQueue.Visible = Bar != null && StockAuthorizationService.HasBarPagePermission(nic, Bar, false);
         }
 

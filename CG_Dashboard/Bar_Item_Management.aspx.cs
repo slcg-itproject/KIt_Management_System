@@ -83,7 +83,7 @@ namespace CG_Dashboard
             lblCurrentStation.Text = hasValidStation ? station : "UNASSIGNED / INVALID";
             pnlQuickItemSearchView.Visible = quickMode;
             pnlMasterItemManagement.Visible = !quickMode;
-            hlBackToBarSystem.Visible = quickMode && (activeSystem == BarDatabaseHelper.SystemOfficers);
+            hlBackToBarSystem.Visible = (activeSystem == BarDatabaseHelper.SystemOfficers);
 
             if (quickMode)
             {
@@ -1665,6 +1665,7 @@ namespace CG_Dashboard
                 dt.Columns.Add("ItemCode", typeof(string));
                 dt.Columns.Add("ItemName", typeof(string));
                 dt.Columns.Add("CategoryName", typeof(string));
+                dt.Columns.Add("SalesUnit", typeof(string));
                 dt.Columns.Add("UnitDisplay", typeof(string));
                 dt.Columns.Add("AvailableStock", typeof(decimal));
                 dt.Columns.Add("AvailableStockDisplay", typeof(string));
@@ -1672,6 +1673,8 @@ namespace CG_Dashboard
                 dt.Columns.Add("SellingPrice", typeof(decimal));
 
                 int inStockHealthy = 0, lowStock = 0, outOfStock = 0;
+                decimal totalAvailableStock = 0m;
+                var stockByUnit = new System.Collections.Generic.Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
 
                 using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
                 {
@@ -1731,10 +1734,17 @@ namespace CG_Dashboard
                                     stockDisp += $" (~{approxBottles:0.#} {pUnit}s)";
                                 }
 
+                                totalAvailableStock += avail;
+                                if (!string.IsNullOrWhiteSpace(sUnit))
+                                {
+                                    stockByUnit[sUnit] = stockByUnit.ContainsKey(sUnit) ? (stockByUnit[sUnit] + avail) : avail;
+                                }
+
                                 dt.Rows.Add(
                                     r["ItemCode"].ToString(),
                                     r["ItemName"].ToString(),
                                     r["CategoryName"].ToString(),
+                                    sUnit,
                                     unitDisp,
                                     avail,
                                     stockDisp,
@@ -1747,6 +1757,16 @@ namespace CG_Dashboard
                 }
 
                 lblQsTotalItems.Text = dt.Rows.Count.ToString("N0");
+                lblQsTotalStockQty.Text = totalAvailableStock.ToString("#,##0.##");
+                var unitSummaryList = new System.Collections.Generic.List<string>();
+                foreach (var kv in stockByUnit)
+                {
+                    if (kv.Value > 0 || dt.Rows.Count > 0)
+                    {
+                        unitSummaryList.Add($"{kv.Value:#,##0.##} {kv.Key}{(kv.Value == 1m ? "" : "s")}");
+                    }
+                }
+                lblQsStockUnitSummary.Text = unitSummaryList.Count > 0 ? string.Join(" • ", unitSummaryList) : "No available stock";
                 lblQsInStockCount.Text = inStockHealthy.ToString("N0");
                 lblQsLowStockCount.Text = lowStock.ToString("N0");
                 lblQsOutOfStockCount.Text = outOfStock.ToString("N0");

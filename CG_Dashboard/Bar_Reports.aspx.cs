@@ -151,7 +151,7 @@ namespace CG_Dashboard
             hlBackToAdminFromRecovery.Visible = recoveryMode;
             hlBackToAdminFromRecovery.NavigateUrl = $"~/Bar_Settlement_Recovery.aspx?bar={activeSystem}&mode=admin";
 
-            hlBackFromReportsHub.Visible = hubMode && (activeSystem == BarDatabaseHelper.SystemOfficers);
+            hlBackFromReportsHub.Visible = (activeSystem == BarDatabaseHelper.SystemOfficers);
             hlBackToReportsHub.Visible = dailyMode || indMode || anaMode || stockMode || userLogMode || accountingMode;
             hlBackToReportsHub.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=hub";
             hlGoDailyTransactionReport.NavigateUrl = $"~/Bar_Reports.aspx?bar={activeSystem}&mode=daily";

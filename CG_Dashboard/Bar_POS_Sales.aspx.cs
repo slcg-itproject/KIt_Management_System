@@ -44,6 +44,7 @@ namespace CG_Dashboard
 
                 UpdateUIForActiveSystem();
                 LoadAvailablePrinters();
+                InitSharedMembersTable();
                 InitCartTable();
                 LoadCategories();
                 LoadItemsByCategory();
@@ -258,23 +259,296 @@ namespace CG_Dashboard
         {
             string ctype = rblCustomerType.SelectedValue;
             pnlCustomerSearch.Visible = true;
+            btnAddSharedMember.Visible = false;
+            divAddFromDropdownAppend.Visible = false;
+            ddlCustomerResults.AutoPostBack = !string.Equals(ctype, "SharedBill", StringComparison.OrdinalIgnoreCase);
             if (ctype == "MonthlyAccount")
             {
                 pnlCashCustomer.Visible = false;
                 pnlCashCalculation.Visible = false;
+                pnlSharedBillMembers.Visible = false;
+                ClearSharedMembers();
                 txtCustomerSearch.Attributes["placeholder"] = "Customer Name, Official No, or NIC *";
                 lblSecondKpiTitle.Text = "Month Bill";
                 ResetCustomerInfo();
+                RecalculateSharedShares();
+                FocusControlByClientId(txtCustomerSearch, false);
+            }
+            else if (ctype == "SharedBill")
+            {
+                pnlCashCustomer.Visible = false;
+                pnlCashCalculation.Visible = false;
+                pnlSharedBillMembers.Visible = true;
+                txtCustomerSearch.Attributes["placeholder"] = "Search Personnel (Name, Official No, NIC) to add *";
+                ResetCustomerInfo();
+                RecalculateSharedShares();
                 FocusControlByClientId(txtCustomerSearch, false);
             }
             else // DirectCash
             {
                 pnlCashCustomer.Visible = true;
                 pnlCashCalculation.Visible = true;
+                pnlSharedBillMembers.Visible = false;
+                ClearSharedMembers();
                 txtCustomerSearch.Attributes["placeholder"] = "Search Member/Visitor (Name, Official No, NIC) or leave blank for Walk-In";
                 lblSecondKpiTitle.Text = "Month Bill";
                 ResetCustomerInfo();
+                RecalculateSharedShares();
                 FocusControlByClientId(txtCustomerSearch, false);
+            }
+        }
+
+        private DataTable GetSharedMembersTable()
+        {
+            DataTable dt = ViewState["SharedMembersTable"] as DataTable;
+            if (dt == null)
+            {
+                dt = new DataTable();
+                dt.Columns.Add("CustomerNIC", typeof(string));
+                dt.Columns.Add("CustomerOfficialNo", typeof(string));
+                dt.Columns.Add("CustomerName", typeof(string));
+                dt.Columns.Add("Rank", typeof(string));
+                dt.Columns.Add("Station", typeof(string));
+                dt.Columns.Add("ShareAmount", typeof(decimal));
+                ViewState["SharedMembersTable"] = dt;
+            }
+            return dt;
+        }
+
+        private void InitSharedMembersTable()
+        {
+            GetSharedMembersTable();
+            RecalculateSharedShares();
+        }
+
+        private void ClearSharedMembers()
+        {
+            DataTable dt = GetSharedMembersTable();
+            dt.Rows.Clear();
+            ViewState["SharedMembersTable"] = dt;
+        }
+
+        private void RecalculateSharedShares()
+        {
+            DataTable dtCart = ViewState["CartDataTable"] as DataTable;
+            decimal grandTotal = 0m;
+            if (dtCart != null)
+            {
+                foreach (DataRow r in dtCart.Rows)
+                {
+                    grandTotal += Convert.ToDecimal(r["SubTotal"]);
+                }
+            }
+
+            DataTable dtMembers = GetSharedMembersTable();
+            int count = dtMembers.Rows.Count;
+            decimal perPersonDisplay = 0m;
+
+            if (count > 0)
+            {
+                long totalCents = (long)Math.Round(grandTotal * 100m, MidpointRounding.AwayFromZero);
+                long baseCents = totalCents / count;
+                long remCents = totalCents % count;
+
+                for (int i = 0; i < count; i++)
+                {
+                    long shareCents = baseCents + (i < remCents ? 1L : 0L);
+                    dtMembers.Rows[i]["ShareAmount"] = shareCents / 100m;
+                }
+                perPersonDisplay = Math.Round(grandTotal / count, 2, MidpointRounding.AwayFromZero);
+            }
+
+            ViewState["SharedMembersTable"] = dtMembers;
+            gvSharedMembers.DataSource = dtMembers;
+            gvSharedMembers.DataBind();
+
+            lblSharedMemberCount.Text = count.ToString();
+            lblSharedPerPerson.Text = perPersonDisplay.ToString("N2");
+
+            bool isSharedMode = string.Equals(rblCustomerType.SelectedValue, "SharedBill", StringComparison.OrdinalIgnoreCase);
+            if (isSharedMode)
+            {
+                lblSecondKpiTitle.Text = $"Each Share ({count})";
+                lblCustOutstanding.Text = perPersonDisplay.ToString("N2");
+                pnlSharedCheckoutSummary.Visible = true;
+                if (count < 2)
+                {
+                    lblSharedCheckoutNote.Text = $"Add at least <strong>{2 - count} more member(s)</strong> for a Shared Bill ({count} selected).";
+                }
+                else
+                {
+                    lblSharedCheckoutNote.Text = $"Splitting <strong>Rs. {grandTotal:N2}</strong> equally among <strong>{count} members</strong> (<strong>Rs. {perPersonDisplay:N2}</strong> each on Monthly A/C).";
+                }
+            }
+            else
+            {
+                pnlSharedCheckoutSummary.Visible = false;
+            }
+        }
+
+        private bool AddMemberFromDropdownValue(string val, bool showDuplicateAlert)
+        {
+            if (string.IsNullOrWhiteSpace(val) || val.StartsWith("VISITOR:", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            string[] parts = val.Split('|');
+            if (parts.Length < 4) return false;
+
+            string nic = parts[0].Trim();
+            string offNo = parts[1].Trim();
+            string name = parts[2].Trim();
+            string station = parts[3].Trim();
+            string rank = parts.Length > 4 ? parts[4].Trim() : "";
+
+            return AddMemberToSharedBill(nic, offNo, name, station, rank, showDuplicateAlert);
+        }
+
+        private bool AddMemberToSharedBill(string nic, string offNo, string name, string station, string rank, bool showDuplicateAlert)
+        {
+            if (string.IsNullOrWhiteSpace(nic) || string.IsNullOrWhiteSpace(name))
+            {
+                ShowAlert("Selected personnel record is missing NIC or Name.", "warning");
+                return false;
+            }
+
+            DataTable dt = GetSharedMembersTable();
+            foreach (DataRow existing in dt.Rows)
+            {
+                if (string.Equals(Convert.ToString(existing["CustomerNIC"]).Trim(), nic, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (showDuplicateAlert)
+                    {
+                        ShowAlert($"<strong>{Server.HtmlEncode(name)}</strong> is already added to the Shared Bill list.", "info");
+                    }
+                    return false;
+                }
+            }
+
+            if (dt.Rows.Count >= 50)
+            {
+                ShowAlert("Maximum 50 members allowed on a single Shared Bill.", "warning");
+                return false;
+            }
+
+            DataRow nr = dt.NewRow();
+            nr["CustomerNIC"] = nic;
+            nr["CustomerOfficialNo"] = offNo;
+            nr["CustomerName"] = name;
+            nr["Rank"] = rank;
+            nr["Station"] = station;
+            nr["ShareAmount"] = 0m;
+            dt.Rows.Add(nr);
+
+            ViewState["SharedMembersTable"] = dt;
+            RecalculateSharedShares();
+            return true;
+        }
+
+        protected void btnAddSharedMember_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(lblCustNIC.Text) || string.IsNullOrWhiteSpace(lblCustName.Text))
+            {
+                ShowAlert("Please search and select a member first.", "warning");
+                return;
+            }
+
+            if (AddMemberToSharedBill(lblCustNIC.Text.Trim(), lblCustOfficialNo.Text.Trim(), lblCustName.Text.Trim(), lblCustStation.Text.Trim(), lblCustRank.Text.Trim(), showDuplicateAlert: true))
+            {
+                string addedName = lblCustName.Text.Trim();
+                ResetCustomerInfo();
+                ShowAlert($"<i class='fas fa-user-check mr-1'></i> Added <strong>{Server.HtmlEncode(addedName)}</strong> to Shared Bill.", "success");
+                FocusControlByClientId(txtCustomerSearch, true);
+            }
+        }
+
+        protected void btnAddFromDropdown_Click(object sender, EventArgs e)
+        {
+            AddSelectedDropdownMemberToSharedBill();
+        }
+
+        private void AddSelectedDropdownMemberToSharedBill()
+        {
+            string val = ddlCustomerResults.SelectedValue;
+            if (string.IsNullOrWhiteSpace(val))
+            {
+                ShowAlert("Please choose a member from the dropdown list first.", "warning");
+                FocusControlByClientId(ddlCustomerResults, false);
+                return;
+            }
+
+            string[] parts = val.Split('|');
+            string addedName = parts.Length > 2 ? parts[2].Trim() : "Selected member";
+            int addedIdx = ddlCustomerResults.SelectedIndex;
+
+            bool added = AddMemberFromDropdownValue(val, showDuplicateAlert: true);
+            if (added)
+            {
+                if (addedIdx >= 0 && addedIdx < ddlCustomerResults.Items.Count)
+                {
+                    ddlCustomerResults.Items.RemoveAt(addedIdx);
+                }
+
+                // Count remaining selectable items (excluding placeholder at index 0)
+                int remainingSelectable = 0;
+                foreach (ListItem li in ddlCustomerResults.Items)
+                {
+                    if (!string.IsNullOrWhiteSpace(li.Value)) remainingSelectable++;
+                }
+
+                if (remainingSelectable > 0)
+                {
+                    if (ddlCustomerResults.Items.Count > 0 && string.IsNullOrEmpty(ddlCustomerResults.Items[0].Value))
+                    {
+                        ddlCustomerResults.Items[0].Text = $"-- Added! Select next or search new ({remainingSelectable} left) --";
+                    }
+                    ddlCustomerResults.SelectedIndex = 0;
+                    ddlCustomerResults.Visible = true;
+                    divAddFromDropdownAppend.Visible = true;
+                    divCustomerPrompt.Visible = false;
+                    ShowAlert($"<i class='fas fa-user-check mr-1'></i> Added <strong>{Server.HtmlEncode(addedName)}</strong> to Shared Bill. Pick another from the list or search a new member.", "success");
+                    FocusControlByClientId(ddlCustomerResults, false);
+                }
+                else
+                {
+                    ResetCustomerInfo();
+                    ShowAlert($"<i class='fas fa-user-check mr-1'></i> Added <strong>{Server.HtmlEncode(addedName)}</strong> to Shared Bill. Search the next member.", "success");
+                    FocusControlByClientId(txtCustomerSearch, true);
+                }
+            }
+            else
+            {
+                if (ddlCustomerResults.Items.Count > 0 && string.IsNullOrEmpty(ddlCustomerResults.Items[0].Value))
+                {
+                    ddlCustomerResults.SelectedIndex = 0;
+                }
+                FocusControlByClientId(ddlCustomerResults, false);
+            }
+        }
+
+        protected void btnClearSharedMembers_Click(object sender, EventArgs e)
+        {
+            ClearSharedMembers();
+            RecalculateSharedShares();
+            FocusControlByClientId(txtCustomerSearch, false);
+        }
+
+        protected void gvSharedMembers_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "RemoveSharedMember")
+            {
+                string nic = Convert.ToString(e.CommandArgument).Trim();
+                DataTable dt = GetSharedMembersTable();
+                for (int i = dt.Rows.Count - 1; i >= 0; i--)
+                {
+                    if (string.Equals(Convert.ToString(dt.Rows[i]["CustomerNIC"]).Trim(), nic, StringComparison.OrdinalIgnoreCase))
+                    {
+                        dt.Rows.RemoveAt(i);
+                    }
+                }
+                ViewState["SharedMembersTable"] = dt;
+                RecalculateSharedShares();
             }
         }
 
@@ -736,6 +1010,10 @@ namespace CG_Dashboard
                         string name = (!string.IsNullOrEmpty(init) || !string.IsNullOrEmpty(surname)) ? $"{init} {surname}".Trim() : full;
 
                         string nic = r["NATIONAL_ID"]?.ToString().Trim() ?? "";
+                        if (string.IsNullOrEmpty(nic) && !string.IsNullOrEmpty(offNo))
+                        {
+                            nic = "OFFNO-" + offNo;
+                        }
                         string station = r["Station"]?.ToString().Trim() ?? "";
 
                         string text = $"[MEMBER] {offNo} - {rank} {name} [{station}]";
@@ -749,44 +1027,81 @@ namespace CG_Dashboard
                 ShowAlert("Error searching personnel in HRMS: " + ex.Message, "danger");
             }
 
-            // 2. Also search registered Visitor Customers in active Bar DB
-            try
+            // 2. Also search registered Visitor Customers in active Bar DB (skip in SharedBill mode since Monthly A/C split applies to personnel)
+            bool isSharedBillMode = string.Equals(rblCustomerType.SelectedValue, "SharedBill", StringComparison.OrdinalIgnoreCase);
+            if (!isSharedBillMode)
             {
-                using (SqlConnection barConn = BarDatabaseHelper.GetBarConnection())
-                using (SqlCommand cmdV = new SqlCommand(@"
-                    SELECT TOP 15 VisitorID, VisitorName, ISNULL(OfficialNo, '') AS OfficialNo, ISNULL(NIC_Number, '') AS NIC_Number, 
-                           ISNULL(ContactNumber, '') AS ContactNumber, ISNULL(Organization, '') AS Organization
-                    FROM dbo.Bar_Visitor_Customers
-                    WHERE IsActive = 1 AND (VisitorName LIKE @q OR OfficialNo LIKE @q OR NIC_Number LIKE @q OR Organization LIKE @q)
-                    ORDER BY VisitorName", barConn))
+                try
                 {
-                    cmdV.Parameters.AddWithValue("@q", "%" + query + "%");
-                    barConn.Open();
-                    using (SqlDataReader vr = cmdV.ExecuteReader())
+                    using (SqlConnection barConn = BarDatabaseHelper.GetBarConnection())
+                    using (SqlCommand cmdV = new SqlCommand(@"
+                        SELECT TOP 15 VisitorID, VisitorName, ISNULL(OfficialNo, '') AS OfficialNo, ISNULL(NIC_Number, '') AS NIC_Number, 
+                               ISNULL(ContactNumber, '') AS ContactNumber, ISNULL(Organization, '') AS Organization
+                        FROM dbo.Bar_Visitor_Customers
+                        WHERE IsActive = 1 AND (VisitorName LIKE @q OR OfficialNo LIKE @q OR NIC_Number LIKE @q OR Organization LIKE @q)
+                        ORDER BY VisitorName", barConn))
                     {
-                        while (vr.Read())
+                        cmdV.Parameters.AddWithValue("@q", "%" + query + "%");
+                        barConn.Open();
+                        using (SqlDataReader vr = cmdV.ExecuteReader())
                         {
-                            int vid = Convert.ToInt32(vr["VisitorID"]);
-                            string vName = vr["VisitorName"].ToString();
-                            string vOff = vr["OfficialNo"].ToString();
-                            string vNic = vr["NIC_Number"].ToString();
-                            string vOrg = vr["Organization"].ToString();
+                            while (vr.Read())
+                            {
+                                int vid = Convert.ToInt32(vr["VisitorID"]);
+                                string vName = vr["VisitorName"].ToString();
+                                string vOff = vr["OfficialNo"].ToString();
+                                string vNic = vr["NIC_Number"].ToString();
+                                string vOrg = vr["Organization"].ToString();
 
-                            string displayOff = !string.IsNullOrEmpty(vOff) ? vOff : (!string.IsNullOrEmpty(vNic) ? vNic : "VISITOR");
-                            string displayOrg = !string.IsNullOrEmpty(vOrg) ? $" [{vOrg}]" : "";
-                            string itemText = $"[VISITOR] {vName} ({displayOff}){displayOrg}";
-                            string itemVal = $"VISITOR:{vid}|{vOff}|{vName}|{vOrg}|Visitor / External Customer|{vNic}";
-                            ddlCustomerResults.Items.Add(new ListItem(itemText, itemVal));
+                                string displayOff = !string.IsNullOrEmpty(vOff) ? vOff : (!string.IsNullOrEmpty(vNic) ? vNic : "VISITOR");
+                                string displayOrg = !string.IsNullOrEmpty(vOrg) ? $" [{vOrg}]" : "";
+                                string itemText = $"[VISITOR] {vName} ({displayOff}){displayOrg}";
+                                string itemVal = $"VISITOR:{vid}|{vOff}|{vName}|{vOrg}|Visitor / External Customer|{vNic}";
+                                ddlCustomerResults.Items.Add(new ListItem(itemText, itemVal));
+                            }
                         }
                     }
                 }
+                catch { }
             }
-            catch { }
 
+            ddlCustomerResults.AutoPostBack = !isSharedBillMode;
             if (ddlCustomerResults.Items.Count > 0)
             {
+                if (isSharedBillMode)
+                {
+                    if (ddlCustomerResults.Items.Count == 1)
+                    {
+                        string onlyVal = ddlCustomerResults.Items[0].Value;
+                        string[] parts = onlyVal.Split('|');
+                        string addedName = parts.Length > 2 ? parts[2].Trim() : "Selected member";
+                        if (AddMemberFromDropdownValue(onlyVal, showDuplicateAlert: true))
+                        {
+                            ResetCustomerInfo();
+                            ShowAlert($"<i class='fas fa-user-check mr-1'></i> Added <strong>{Server.HtmlEncode(addedName)}</strong> to Shared Bill. Search the next member.", "success");
+                        }
+                        else
+                        {
+                            ResetCustomerInfo();
+                        }
+                        FocusControlByClientId(txtCustomerSearch, true);
+                    }
+                    else
+                    {
+                        ddlCustomerResults.Items.Insert(0, new ListItem($"-- Select member to add ({ddlCustomerResults.Items.Count} matches) --", ""));
+                        ddlCustomerResults.SelectedIndex = 0;
+                        divCustomerPrompt.Visible = false;
+                        ddlCustomerResults.Visible = true;
+                        divAddFromDropdownAppend.Visible = true;
+                        pnlCustomerDetails.Visible = false;
+                        FocusControlByClientId(ddlCustomerResults, false);
+                    }
+                    return;
+                }
+
                 divCustomerPrompt.Visible = false;
                 ddlCustomerResults.Visible = true;
+                divAddFromDropdownAppend.Visible = false;
                 SelectCustomerFromValue(ddlCustomerResults.Items[0].Value);
                 FocusControlByClientId(ddlCustomerResults, false);
             }
@@ -794,6 +1109,7 @@ namespace CG_Dashboard
             {
                 divCustomerPrompt.Visible = true;
                 ddlCustomerResults.Visible = false;
+                divAddFromDropdownAppend.Visible = false;
                 pnlCustomerDetails.Visible = false;
                 pnlCashCustomer.Visible = string.Equals(rblCustomerType.SelectedValue, "DirectCash", StringComparison.OrdinalIgnoreCase);
                 ShowAlert($"No matching personnel found for '<strong>{Server.HtmlEncode(query)}</strong>'.", "warning");
@@ -803,6 +1119,11 @@ namespace CG_Dashboard
 
         protected void ddlCustomerResults_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (string.Equals(rblCustomerType.SelectedValue, "SharedBill", StringComparison.OrdinalIgnoreCase))
+            {
+                AddSelectedDropdownMemberToSharedBill();
+                return;
+            }
             if (!string.IsNullOrEmpty(ddlCustomerResults.SelectedValue))
             {
                 SelectCustomerFromValue(ddlCustomerResults.SelectedValue);
@@ -855,9 +1176,14 @@ namespace CG_Dashboard
                 lblCustStation.Text = memberParts[3];
                 lblCustRank.Text = memberParts.Length > 4 ? memberParts[4] : "";
 
-                // Look up current month pending bill or balance in the active bar database
-                LoadCustomerCurrentBill(memberParts[0]);
+                bool isSharedMode = string.Equals(rblCustomerType.SelectedValue, "SharedBill", StringComparison.OrdinalIgnoreCase);
+                if (!isSharedMode)
+                {
+                    // Look up current month pending bill or balance in the active bar database
+                    LoadCustomerCurrentBill(memberParts[0]);
+                }
 
+                btnAddSharedMember.Visible = isSharedMode;
                 pnlCustomerDetails.Visible = true;
                 pnlCashCalculation.Visible = isDirectCash;
                 pnlCashCustomer.Visible = false;
@@ -903,6 +1229,8 @@ namespace CG_Dashboard
             txtCustomerSearch.Text = "";
             ddlCustomerResults.Items.Clear();
             ddlCustomerResults.Visible = false;
+            divAddFromDropdownAppend.Visible = false;
+            ddlCustomerResults.AutoPostBack = !string.Equals(rblCustomerType.SelectedValue, "SharedBill", StringComparison.OrdinalIgnoreCase);
             divCustomerPrompt.Visible = true;
             pnlCustomerDetails.Visible = false;
             pnlCashCustomer.Visible = string.Equals(rblCustomerType.SelectedValue, "DirectCash", StringComparison.OrdinalIgnoreCase);
@@ -911,7 +1239,11 @@ namespace CG_Dashboard
             lblCustName.Text = "";
             lblCustStation.Text = "";
             lblCustRank.Text = "";
-            lblCustOutstanding.Text = "0.00";
+            if (!string.Equals(rblCustomerType.SelectedValue, "SharedBill", StringComparison.OrdinalIgnoreCase))
+            {
+                lblCustOutstanding.Text = "0.00";
+            }
+            btnAddSharedMember.Visible = false;
             lblCustTypeBadge.Text = "";
         }
 
@@ -1174,6 +1506,7 @@ namespace CG_Dashboard
                 }
             }
             lblCartGrandTotal.Text = grandTotal.ToString("N2");
+            RecalculateSharedShares();
         }
 
         protected void rptSearchProducts_ItemCommand(object source, RepeaterCommandEventArgs e)
@@ -1764,11 +2097,34 @@ namespace CG_Dashboard
             {
                 customerType = "Visitor";
             }
+
+            List<SharedBillMemberInfo> sharedMembers = null;
             string custNIC = null;
             string custOffNo = null;
             string custName = null;
 
-            if (customerType == "MonthlyAccount")
+            if (customerType == "SharedBill")
+            {
+                DataTable dtMembers = GetSharedMembersTable();
+                if (dtMembers.Rows.Count < 2)
+                {
+                    ShowAlert("Shared Bill requires at least <strong>2 personnel</strong>. Please add another member or use Monthly Account for a single member.", "warning");
+                    FocusControlByClientId(txtCustomerSearch, true);
+                    return;
+                }
+
+                sharedMembers = new List<SharedBillMemberInfo>();
+                foreach (DataRow mRow in dtMembers.Rows)
+                {
+                    sharedMembers.Add(new SharedBillMemberInfo
+                    {
+                        CustomerNIC = Convert.ToString(mRow["CustomerNIC"]).Trim(),
+                        CustomerOfficialNo = Convert.ToString(mRow["CustomerOfficialNo"]).Trim(),
+                        CustomerName = Convert.ToString(mRow["CustomerName"]).Trim()
+                    });
+                }
+            }
+            else if (customerType == "MonthlyAccount")
             {
                 custNIC = lblCustNIC.Text.Trim();
                 custOffNo = lblCustOfficialNo.Text.Trim();
@@ -1894,6 +2250,19 @@ namespace CG_Dashboard
                     {
                         try
                         {
+                            if (customerType == "SharedBill")
+                            {
+                                decimal sharedGrandTotal;
+                                long firstSaleId = BarInventoryService.AllocateSharedBillSale(
+                                    conn, tran, locationId, billDateTime, receiptNo, operatorNic, dt, sharedMembers, out sharedGrandTotal);
+                                tran.Commit();
+
+                                ResetPosWorkspace(clearAlert: true);
+                                LoadTodaySales();
+                                LoadPosBillModal(firstSaleId, isReprint: false);
+                                return;
+                            }
+
                             // 1. Insert into Bar_Sales_Headers (SaleDate = selected bill date, CreatedDate = current timestamp)
                             long saleId = 0;
                             string headerSql = @"
@@ -2179,6 +2548,29 @@ namespace CG_Dashboard
                             lblVoidAmount.Text = Convert.ToDecimal(rdr["TotalAmount"]).ToString("N2");
                         }
                     }
+
+                    // If this sale is part of a Shared Bill, show all linked shares notice
+                    using (var cmdSh = new SqlCommand(@"
+                        IF OBJECT_ID('dbo.Bar_Shared_Bill_Links', 'U') IS NOT NULL
+                        BEGIN
+                            SELECT l1.SharedGroupCode, l1.TotalMembers, l1.GrandTotal
+                            FROM dbo.Bar_Shared_Bill_Links l1
+                            WHERE l1.SaleID = @saleId;
+                        END;", conn))
+                    {
+                        cmdSh.Parameters.AddWithValue("@saleId", saleId);
+                        using (var sr = cmdSh.ExecuteReader())
+                        {
+                            if (sr.Read())
+                            {
+                                string grp = Convert.ToString(sr["SharedGroupCode"]);
+                                int cnt = Convert.ToInt32(sr["TotalMembers"]);
+                                decimal gt = Convert.ToDecimal(sr["GrandTotal"]);
+                                lblVoidCustomer.Text += $" — [Shared Bill {grp}: voids all {cnt} shares]";
+                                lblVoidAmount.Text = gt.ToString("N2");
+                            }
+                        }
+                    }
                 }
 
                 string loginId = (Session["Login_ID"] as string ?? "").Trim();
@@ -2386,6 +2778,9 @@ namespace CG_Dashboard
             txtVoidPassword.Text = "";
             lblLotModalNotice.Text = "";
             ClearCart();
+            ClearSharedMembers();
+            pnlSharedBillMembers.Visible = false;
+            pnlSharedCheckoutSummary.Visible = false;
 
             txtPosItemSearch.Text = "";
             if (ddlCategory.Items.FindByValue("0") != null)
@@ -2408,6 +2803,7 @@ namespace CG_Dashboard
             pnlCashCalculation.Visible = false;
             lblSecondKpiTitle.Text = "Month Bill";
             ResetCustomerInfo();
+            RecalculateSharedShares();
 
             if (clearAlert)
             {
@@ -2491,21 +2887,86 @@ namespace CG_Dashboard
                         }
                     }
 
-                    string itemsSql = @"
-                        SELECT
-                            i.ItemName,
-                            ISNULL(d.ServingUnit, '') AS ServingUnit,
-                            d.Quantity,
-                            d.UnitPrice,
-                            d.SubTotal
-                        FROM dbo.Bar_Sale_Details d
-                        INNER JOIN dbo.Bar_Items i ON d.ItemID = i.ItemID
-                        WHERE d.SaleID = @saleId
-                        ORDER BY d.SaleDetailID";
+                    bool isSharedBill = false;
+                    string sharedGroupCode = "";
+                    decimal sharedGrandTotal = 0m;
+                    DataTable dtSharedMembers = new DataTable();
+
+                    using (SqlCommand cmdShared = new SqlCommand(@"
+                        IF OBJECT_ID('dbo.Bar_Shared_Bill_Links', 'U') IS NOT NULL
+                        BEGIN
+                            SELECT l2.MemberOrder,
+                                   ISNULL(s.CustomerOfficialNo, '') AS CustomerOfficialNo,
+                                   s.CustomerName,
+                                   l2.ShareAmount,
+                                   l1.SharedGroupCode,
+                                   l1.GrandTotal
+                            FROM dbo.Bar_Shared_Bill_Links l1
+                            INNER JOIN dbo.Bar_Shared_Bill_Links l2 ON l2.SharedGroupCode = l1.SharedGroupCode
+                            INNER JOIN dbo.Bar_Sales_Headers s ON s.SaleID = l2.SaleID
+                            WHERE l1.SaleID = @saleId
+                            ORDER BY l2.MemberOrder;
+                        END;", conn))
+                    {
+                        cmdShared.Parameters.AddWithValue("@saleId", saleId);
+                        new SqlDataAdapter(cmdShared).Fill(dtSharedMembers);
+                    }
+
+                    if (dtSharedMembers.Rows.Count > 0)
+                    {
+                        isSharedBill = true;
+                        sharedGroupCode = Convert.ToString(dtSharedMembers.Rows[0]["SharedGroupCode"]);
+                        sharedGrandTotal = Convert.ToDecimal(dtSharedMembers.Rows[0]["GrandTotal"]);
+
+                        lblBillReceiptNo.Text = sharedGroupCode;
+                        lblBillCustomerType.Text = $"SHARED BILL ({dtSharedMembers.Rows.Count} MEMBERS)";
+                        lblBillCustomerName.Text = "Equal Share Split (Monthly A/C)";
+                        divBillOfficialRow.Visible = false;
+                        lblBillTotal.Text = sharedGrandTotal.ToString("N2");
+                        pnlBillCashRow.Visible = false;
+
+                        pnlBillSharedSplit.Visible = true;
+                        lblBillSharedHeader.Text = $"SHARED EQUAL SPLIT ({dtSharedMembers.Rows.Count} MEMBERS)";
+                        gvBillSharedMembers.DataSource = dtSharedMembers;
+                        gvBillSharedMembers.DataBind();
+                    }
+                    else
+                    {
+                        pnlBillSharedSplit.Visible = false;
+                    }
+
+                    string itemsSql = isSharedBill
+                        ? @"
+                            SELECT
+                                i.ItemName,
+                                ISNULL(d.ServingUnit, '') AS ServingUnit,
+                                SUM(d.Quantity) AS Quantity,
+                                d.UnitPrice,
+                                SUM(d.SubTotal) AS SubTotal
+                            FROM dbo.Bar_Shared_Bill_Links l
+                            INNER JOIN dbo.Bar_Sale_Details d ON d.SaleID = l.SaleID
+                            INNER JOIN dbo.Bar_Items i ON d.ItemID = i.ItemID
+                            WHERE l.SharedGroupCode = @groupCode
+                            GROUP BY i.ItemID, i.ItemName, ISNULL(d.ServingUnit, ''), d.UnitPrice
+                            ORDER BY i.ItemName"
+                        : @"
+                            SELECT
+                                i.ItemName,
+                                ISNULL(d.ServingUnit, '') AS ServingUnit,
+                                d.Quantity,
+                                d.UnitPrice,
+                                d.SubTotal
+                            FROM dbo.Bar_Sale_Details d
+                            INNER JOIN dbo.Bar_Items i ON d.ItemID = i.ItemID
+                            WHERE d.SaleID = @saleId
+                            ORDER BY d.SaleDetailID";
 
                     using (SqlCommand icmd = new SqlCommand(itemsSql, conn))
                     {
-                        icmd.Parameters.AddWithValue("@saleId", saleId);
+                        if (isSharedBill)
+                            icmd.Parameters.AddWithValue("@groupCode", sharedGroupCode);
+                        else
+                            icmd.Parameters.AddWithValue("@saleId", saleId);
                         SqlDataAdapter da = new SqlDataAdapter(icmd);
                         DataTable dt = new DataTable();
                         da.Fill(dt);

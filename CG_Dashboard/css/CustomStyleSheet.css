@@ -1,122 +1,57 @@
 ﻿.footerlinks {
-    color: #ffffff;
+    color: #0f5478;
     text-decoration: none !important;
 }
 
-    .footerlinks:hover {
-        color: #ffd800;
-    }
-
-#footer1 {
-    background: #762b00;
+.footerlinks:hover {
+    color: #0b3f5b;
+    text-decoration: underline !important;
 }
 
-#footer2 {
-    background: #531f00;
-}
-
-/*new settings aside bar */
-/* Wrapper */
 #wrapper {
     display: flex;
     width: 100%;
 }
 
-/* Sidebar */
 #sidebar-wrapper {
-    min-height: 100vh;
+    min-height: 100%;
     width: 260px;
-    background: #0b3c5d;
-    color: #fff;
-    transition: all 0.3s;
+    background: #ffffff;
+    color: #334155;
+    transition: all 0.25s ease;
+    z-index: 1020;
 }
 
 .sidebar-heading {
     padding: 1rem;
-    font-size: 1.2rem;
-    background: #072f49;
-    font-weight: bold;
+    font-size: 1rem;
+    background: #f8fafc;
+    color: #0f293d;
+    font-weight: 700;
 }
 
-/* Sidebar links */
 #sidebar-wrapper .list-group-item {
     background: transparent;
-    color: #fff;
+    color: #334155;
     border: none;
 }
 
-    #sidebar-wrapper .list-group-item:hover {
-        background: #145374;
-        color: #fff;
-    }
+#sidebar-wrapper .list-group-item:hover {
+    background: #eef6fa;
+    color: #0f5478;
+}
 
-/* Page content */
 #page-content-wrapper {
     width: 100%;
     padding: 20px;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    #sidebar-wrapper {
-        display: none;
-    }
-}
-
-
-/*new aside bar legend here */
-
-
-/* Sidebar style */
-.sidebar {
-    position: fixed;
-    top: 0;
-    left: -250px;
-    width: 250px;
-    height: 100%;
-    background: #0d6efd;
-    color: white;
-    transition: left 0.3s ease;
-    padding-top: 80px;
-    z-index: 1000;
-}
-
-    .sidebar ul li {
-        padding: 15px;
-    }
-
-        .sidebar ul li a {
-            color: white;
-            text-decoration: none;
-            display: block;
-        }
-
-            .sidebar ul li a:hover {
-                background: rgba(255,255,255,0.2);
-                border-radius: 5px;
-            }
-
-    /* Show sidebar */
-    .sidebar.active {
-        left: 0;
-    }
-
-/* Shift content */
-.content-shift {
-    margin-left: 250px;
-    transition: margin-left 0.3s ease;
-}
-
-
-#sidebar-wrapper {
-    z-index: 1050;
 }
 
 .dropdown-menu {
     z-index: 2000;
 }
 
-.content-area {
-    margin-left: 250px;
-    min-height: 100vh;
+@media (max-width: 768px) {
+    #sidebar-wrapper {
+        display: none;
+    }
 }

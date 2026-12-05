@@ -24,8 +24,14 @@ namespace CG_Dashboard
                 return;
             }
             quickActivatePanel.Visible = false;
+            bool isSysAdmin = AccessControlService.IsAdministratorForCurrentUser();
+            pnlPendingRequests.Visible = isSysAdmin;
             if (!IsPostBack)
             {
+                if (isSysAdmin)
+                {
+                    LoadPendingRegistrationRequests();
+                }
                 LoadAllMembers();
                 ClearForm();
 
@@ -36,6 +42,186 @@ namespace CG_Dashboard
                     txtMemberSearchValue.Text = reqNic.Trim();
                     ddlMemberSearchType.SelectedValue = "NIC_Number";
                     GetMemberByNIC(reqNic.Trim());
+                }
+            }
+        }
+
+        private void LoadPendingRegistrationRequests()
+        {
+            if (!AccessControlService.IsAdministratorForCurrentUser())
+            {
+                pnlPendingRequests.Visible = false;
+                return;
+            }
+
+            pnlPendingRequests.Visible = true;
+            try
+            {
+                using (SqlConnection con = new SqlConnection(strcon))
+                using (SqlCommand cmd = new SqlCommand(@"
+                    SELECT
+                        NIC_Number,
+                        COALESCE(NULLIF(LTRIM(RTRIM(Name_with_Initials)), ''), LTRIM(RTRIM(ISNULL(Initials, '') + ' ' + ISNULL(SurName, '')))) AS DisplayName,
+                        Login_ID,
+                        LTRIM(RTRIM(ISNULL(NAVY_Official_Number, ''))) AS NAVY_Official_Number,
+                        LTRIM(RTRIM(ISNULL(SLCG_Official_Number, ''))) AS SLCG_Official_Number,
+                        ISNULL(NULLIF(LTRIM(RTRIM(SLCG_Appoinment)), ''), '-') AS SLCG_Appoinment,
+                        ISNULL(NULLIF(LTRIM(RTRIM(email)), ''), '-') AS email,
+                        ISNULL(NULLIF(LTRIM(RTRIM(Contact_No)), ''), '-') AS Contact_No,
+                        LTRIM(RTRIM(ISNULL(U_Status, ''))) AS U_Status
+                    FROM dbo.Member_Sign_Up
+                    WHERE LTRIM(RTRIM(ISNULL(U_Status, ''))) = 'Pending'
+                    ORDER BY DisplayName, NIC_Number", con))
+                {
+                    DataTable dt = new DataTable();
+                    SqlDataAdapter da = new SqlDataAdapter(cmd);
+                    da.Fill(dt);
+
+                    gvPendingRequests.DataSource = dt;
+                    gvPendingRequests.DataBind();
+
+                    int count = dt.Rows.Count;
+                    lblPendingRequestCount.Text = count == 1 ? "1 Pending Request" : $"{count} Pending Requests";
+                    pnlNoPendingRequests.Visible = count == 0;
+                    gvPendingRequests.Visible = count > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                lblPendingRequestCount.Text = "Error";
+                ShowAlert("Error loading pending registration queue: " + ex.Message, "error");
+            }
+        }
+
+        protected void btnRefreshPending_Click(object sender, EventArgs e)
+        {
+            LoadPendingRegistrationRequests();
+            LoadAllMembers();
+        }
+
+        protected void gvPendingRequests_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (!AccessControlService.IsAdministratorForCurrentUser())
+            {
+                Response.Redirect("~/AccessDenied.aspx");
+                return;
+            }
+
+            string nicNumber = Convert.ToString(e.CommandArgument)?.Trim();
+            if (string.IsNullOrWhiteSpace(nicNumber))
+            {
+                ShowAlert("Invalid member NIC.", "error");
+                return;
+            }
+
+            if (string.Equals(e.CommandName, "ReviewRequest", StringComparison.OrdinalIgnoreCase))
+            {
+                txtNICNumber.Text = nicNumber;
+                txtMemberSearchValue.Text = nicNumber;
+                ddlMemberSearchType.SelectedValue = "NIC_Number";
+                GetMemberByNIC(nicNumber);
+                ShowAlert("Pending registration loaded for review below.", "info");
+                return;
+            }
+
+            if (string.Equals(e.CommandName, "ApproveRequest", StringComparison.OrdinalIgnoreCase))
+            {
+                var block = ActivationBlockReason(nicNumber);
+                if (block != null)
+                {
+                    ShowAlert(block, "warning");
+                    return;
+                }
+
+                try
+                {
+                    using (SqlConnection con = new SqlConnection(strcon))
+                    {
+                        con.Open();
+                        using (SqlCommand cmd = new SqlCommand("UPDATE dbo.Member_Sign_Up SET U_Status = 'Active' WHERE NIC_Number = @NIC", con))
+                        {
+                            cmd.Parameters.AddWithValue("@NIC", nicNumber);
+                            int affected = cmd.ExecuteNonQuery();
+                            if (affected == 0)
+                            {
+                                ShowAlert("Registration request record not found.", "error");
+                                return;
+                            }
+                        }
+
+                        try
+                        {
+                            using (SqlCommand audit = new SqlCommand(
+                                "INSERT INTO dbo.PermissionAuditLog (TargetLoginID, ActionType, PermissionDetails, PerformedBy) VALUES (@target, 'RegistrationApproved', 'Pending user registration approved by System Administrator', @actor)", con))
+                            {
+                                audit.Parameters.AddWithValue("@target", nicNumber);
+                                audit.Parameters.AddWithValue("@actor", Convert.ToString(Session["Login_ID"]) ?? "system");
+                                audit.ExecuteNonQuery();
+                            }
+                        }
+                        catch { }
+                    }
+
+                    LoadPendingRegistrationRequests();
+                    LoadAllMembers();
+                    GetMemberByNIC(nicNumber);
+                    ShowAlert("Registration request approved and account activated.", "success");
+                }
+                catch (Exception ex)
+                {
+                    ShowAlert("Error approving registration request: " + ex.Message, "error");
+                }
+                return;
+            }
+
+            if (string.Equals(e.CommandName, "RejectRequest", StringComparison.OrdinalIgnoreCase))
+            {
+                if (PermissionManager.IsProtectedSuperAdminNic(nicNumber))
+                {
+                    ShowAlert("This protected administrator account cannot be rejected.", "warning");
+                    return;
+                }
+
+                try
+                {
+                    using (SqlConnection con = new SqlConnection(strcon))
+                    {
+                        con.Open();
+                        using (SqlCommand cmd = new SqlCommand("UPDATE dbo.Member_Sign_Up SET U_Status = 'Deactive' WHERE NIC_Number = @NIC", con))
+                        {
+                            cmd.Parameters.AddWithValue("@NIC", nicNumber);
+                            int affected = cmd.ExecuteNonQuery();
+                            if (affected == 0)
+                            {
+                                ShowAlert("Registration request record not found.", "error");
+                                return;
+                            }
+                        }
+
+                        try
+                        {
+                            using (SqlCommand audit = new SqlCommand(
+                                "INSERT INTO dbo.PermissionAuditLog (TargetLoginID, ActionType, PermissionDetails, PerformedBy) VALUES (@target, 'RegistrationRejected', 'Pending user registration rejected by System Administrator', @actor)", con))
+                            {
+                                audit.Parameters.AddWithValue("@target", nicNumber);
+                                audit.Parameters.AddWithValue("@actor", Convert.ToString(Session["Login_ID"]) ?? "system");
+                                audit.ExecuteNonQuery();
+                            }
+                        }
+                        catch { }
+                    }
+
+                    LoadPendingRegistrationRequests();
+                    LoadAllMembers();
+                    if (string.Equals(txtNICNumber.Text.Trim(), nicNumber, StringComparison.OrdinalIgnoreCase))
+                    {
+                        GetMemberByNIC(nicNumber);
+                    }
+                    ShowAlert("Registration request rejected and account set to Deactive.", "success");
+                }
+                catch (Exception ex)
+                {
+                    ShowAlert("Error rejecting registration request: " + ex.Message, "error");
                 }
             }
         }
@@ -267,7 +453,7 @@ namespace CG_Dashboard
             {
                 ddlUserType.SelectedValue = "Super Admin";
                 btnDeactivate.ToolTip = btnSuspend.ToolTip = btnDeleteUser.ToolTip =
-                    "Protected Super Admin NRT 3354 cannot be deactivated or downgraded.";
+                    "Protected System Administrator account cannot be deactivated or downgraded.";
             }
             var block = ActivationBlockReason(txtNICNumber.Text);
             btnActivate.Enabled = block == null;
@@ -350,6 +536,7 @@ ORDER BY CASE WHEN NATIONAL_ID=@nic THEN 0 ELSE 1 END", connection))
                 }
 
                 ShowAlert("User Type and Clearance Level updated successfully", "success");
+                LoadPendingRegistrationRequests();
                 LoadAllMembers();
 
                 // Refresh current member details
@@ -456,6 +643,7 @@ ORDER BY CASE WHEN NATIONAL_ID=@nic THEN 0 ELSE 1 END", connection))
                     }
 
                     ShowAlert($"Member status has been updated to: {status}", "success");
+                    LoadPendingRegistrationRequests();
                     LoadAllMembers();
                     GetMemberByNIC(nicNumber);
                 }
@@ -537,6 +725,7 @@ ORDER BY CASE WHEN NATIONAL_ID=@nic THEN 0 ELSE 1 END", connection))
 
                     ShowAlert("Member has been permanently deleted", "success");
                     ClearForm();
+                    LoadPendingRegistrationRequests();
                     LoadAllMembers();
                 }
                 catch (Exception ex)

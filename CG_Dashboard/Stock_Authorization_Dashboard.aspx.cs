@@ -10,8 +10,6 @@ namespace CG_Dashboard
             string nic = Session["NIC_Number"] as string;
             if (StockAuthorizationService.HasBarPagePermission(nic, BarDatabaseHelper.SystemOfficers, false))
                 Response.Redirect("~/Officer_Bar_Stock_Authorization.aspx");
-            else if (StockAuthorizationService.HasBarPagePermission(nic, BarDatabaseHelper.SystemSeniorSailors, false))
-                Response.Redirect("~/Senior_Sailors_Bar_Stock_Authorization.aspx");
             else
                 Response.Redirect("~/AccessDenied.aspx");
         }

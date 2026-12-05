@@ -82,8 +82,8 @@
                 <small id="lblPageSubtitle" runat="server" class="text-muted">Consolidate cross-station monthly consumption, process direct settlements &amp; generate salary deduction schedules</small>
             </div>
             <div class="d-flex align-items-center flex-wrap gap-2">
-                <asp:HyperLink ID="hlBackToQuickAccess" runat="server" Visible="false" NavigateUrl="~/Officers_Bar_Quick_Access.aspx" CssClass="btn btn-outline-secondary btn-sm font-weight-bold mr-2">
-                    <i class="fas fa-th-large mr-1"></i> Speed Access
+                <asp:HyperLink ID="hlBackToQuickAccess" runat="server" Visible="false" NavigateUrl="~/Officers_Bar_Quick_Access.aspx" CssClass="btn btn-sm font-weight-bold text-white shadow-sm btn-back-dashboard mr-2" ToolTip="Back to Bar Management System">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
                 </asp:HyperLink>
                 <asp:HyperLink ID="hlBackToCashHub" runat="server" Visible="false" CssClass="btn btn-outline-primary btn-sm font-weight-bold mr-2">
                     <i class="fas fa-arrow-left mr-1"></i> Cash Payment Options
@@ -98,7 +98,6 @@
                     <label class="fw-bold mb-0 text-secondary">System:</label>
                     <asp:DropDownList ID="ddlSystemSelector" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlSystemSelector_SelectedIndexChanged" CssClass="form-select form-select-sm fw-bold border-primary">
                         <asp:ListItem Value="Officers">Officers' Bar</asp:ListItem>
-                        <asp:ListItem Value="SeniorSailors">Senior Sailors' Bar</asp:ListItem>
                     </asp:DropDownList>
                 </div>
             </div>

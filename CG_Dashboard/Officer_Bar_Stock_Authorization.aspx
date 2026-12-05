@@ -20,6 +20,9 @@
       </div>
     </div>
     <div class="d-flex flex-wrap align-items-center">
+      <a id="lnkBackToDashboard" href="Officers_Bar_Quick_Access.aspx" class="btn btn-sm font-weight-bold text-white shadow-sm btn-back-dashboard mr-2 mb-1" title="Back to Bar Management System">
+        <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+      </a>
       <asp:HyperLink ID="lnkManageOfficers" runat="server" Visible="false" CssClass="btn btn-outline-primary btn-sm mr-2 mb-1 font-weight-bold">
         <i class="fas fa-user-shield mr-1"></i> Manage Authorizing Officers
       </asp:HyperLink>

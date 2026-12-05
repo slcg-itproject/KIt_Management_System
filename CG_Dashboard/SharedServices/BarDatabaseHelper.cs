@@ -18,62 +18,23 @@ namespace CG_Dashboard
         public static string GetActiveBarSystem()
         {
             var ctx = HttpContext.Current;
-            if (ctx?.Session == null) return SystemOfficers;
-
-            // 0. If specified in QueryString, update session mode
-            try
+            if (ctx?.Session != null)
             {
-                string qs = ctx.Request?.QueryString["bar"];
-                if (!string.IsNullOrEmpty(qs))
-                {
-                    if (string.Equals(qs, SystemSeniorSailors, StringComparison.OrdinalIgnoreCase))
-                    {
-                        ctx.Session["Bar_System_Mode"] = SystemSeniorSailors;
-                        return SystemSeniorSailors;
-                    }
-                    if (string.Equals(qs, SystemOfficers, StringComparison.OrdinalIgnoreCase))
-                    {
-                        ctx.Session["Bar_System_Mode"] = SystemOfficers;
-                        return SystemOfficers;
-                    }
-                }
+                ctx.Session["Bar_System_Mode"] = SystemOfficers;
             }
-            catch { }
-
-            // 1. If administrator has selected a system mode, honor it
-            string selectedMode = ctx.Session["Bar_System_Mode"] as string;
-            if (!string.IsNullOrEmpty(selectedMode))
-            {
-                if (string.Equals(selectedMode, SystemSeniorSailors, StringComparison.OrdinalIgnoreCase))
-                    return SystemSeniorSailors;
-                return SystemOfficers;
-            }
-
-            // 2. Otherwise determine automatically from logged-in user profile
-            string nic = ctx.Session["NIC_Number"] as string;
-            if (string.IsNullOrEmpty(nic)) return SystemOfficers;
-
-            string barCategory = ResolveUserBarCategory(nic);
-            ctx.Session["Bar_System_Mode"] = barCategory;
-            return barCategory;
+            return SystemOfficers;
         }
 
         /// <summary>
-        /// Gets the SqlConnection for the specified bar system ("Officers" or "SeniorSailors").
+        /// Gets the SqlConnection for the Officers' Bar database.
         /// </summary>
         public static SqlConnection GetBarConnection(string barSystem = null)
         {
-            if (string.IsNullOrEmpty(barSystem))
-            {
-                barSystem = GetActiveBarSystem();
-            }
-
-            string connStrName = (barSystem == SystemSeniorSailors) ? "SeniorSailorsBar" : "OfficersBar";
-            string connStr = ConfigurationManager.ConnectionStrings[connStrName]?.ConnectionString;
+            string connStr = ConfigurationManager.ConnectionStrings["OfficersBar"]?.ConnectionString;
 
             if (string.IsNullOrEmpty(connStr))
             {
-                throw new InvalidOperationException($"Connection string '{connStrName}' is not defined in Web.config.");
+                throw new InvalidOperationException("Connection string 'OfficersBar' is not defined in Web.config.");
             }
 
             return new SqlConnection(connStr);

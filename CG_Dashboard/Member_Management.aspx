@@ -381,20 +381,20 @@
             });
         });
 
-        // Function to initialize DataTable safely
+        // Function to initialize DataTable safely (only for the System Users table)
         function initializeDataTable() {
-            var table = $('.table');
+            var table = $('#<%= GridView1.ClientID %>');
 
             if (table.length > 0 && table.find('thead').length > 0 && table.find('tbody').length > 0) {
                 var headerColCount = table.find('thead th').length;
                 var bodyColCount = table.find('tbody tr:first td').length;
 
                 if (headerColCount > 0 && headerColCount === bodyColCount) {
-                    if ($.fn.DataTable.isDataTable('.table')) {
-                        $('.table').DataTable().destroy();
+                    if ($.fn.DataTable.isDataTable(table)) {
+                        table.DataTable().destroy();
                     }
 
-                    $('.table').DataTable({
+                    table.DataTable({
                         pageLength: 10,
                         responsive: true,
                         language: {
@@ -421,14 +421,97 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder3" runat="server">
     <div class="container-fluid py-4 animate-fade">
         <asp:Panel ID="adminPanel" runat="server">
-        
+
+        <!-- Pending User Registration Request Queue (System Administrator) -->
+        <asp:Panel ID="pnlPendingRequests" runat="server" CssClass="card-modern">
+            <div class="card-header-gradient text-white" style="background: linear-gradient(135deg, #0f5478 0%, #1b7fa8 100%);">
+                <div class="d-flex align-items-center justify-content-between flex-wrap">
+                    <div class="d-flex align-items-center">
+                        <div class="user-avatar-sm d-inline-flex align-items-center justify-content-center rounded-circle mr-3" style="width:42px;height:42px;background:rgba(255,255,255,0.18);color:#ffffff;font-size:1.15rem;">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 font-weight-bold" style="color:#ffffff;">User Registration Request Queue</h3>
+                            <p class="mb-0" style="color:rgba(255,255,255,0.86);font-size:0.9rem;">New member registration requests awaiting System Administrator approval</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mt-2 mt-sm-0">
+                        <asp:Label ID="lblPendingRequestCount" runat="server" CssClass="badge badge-warning bg-warning text-dark px-3 py-2 rounded-pill mr-2 font-weight-bold">0 Pending</asp:Label>
+                        <asp:Button ID="btnRefreshPending" runat="server" Text="Refresh" CssClass="btn btn-sm btn-light font-weight-bold" OnClick="btnRefreshPending_Click" CausesValidation="false" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4">
+                <asp:Panel ID="pnlNoPendingRequests" runat="server" Visible="false" CssClass="alert alert-light border text-center mb-0 py-4">
+                    <i class="fas fa-check-circle text-success mr-2"></i>
+                    No pending user registration requests in queue.
+                </asp:Panel>
+
+                <div class="table-responsive">
+                    <asp:GridView ID="gvPendingRequests" runat="server"
+                        CssClass="table table-custom table-hover mb-0"
+                        AutoGenerateColumns="False" GridLines="None" Width="100%"
+                        UseAccessibleHeader="true"
+                        DataKeyNames="NIC_Number"
+                        OnRowCommand="gvPendingRequests_RowCommand">
+                        <Columns>
+                            <asp:BoundField DataField="NIC_Number" HeaderText="NIC Number" />
+                            <asp:BoundField DataField="DisplayName" HeaderText="Name" />
+                            <asp:BoundField DataField="Login_ID" HeaderText="Login ID" />
+                            <asp:TemplateField HeaderText="Official No.">
+                                <ItemTemplate>
+                                    <div><%# Server.HtmlEncode(Convert.ToString(Eval("NAVY_Official_Number"))) %></div>
+                                    <small class="text-muted">SLCG: <%# Server.HtmlEncode(Convert.ToString(Eval("SLCG_Official_Number"))) %></small>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField DataField="SLCG_Appoinment" HeaderText="Appointment" />
+                            <asp:TemplateField HeaderText="Contact &amp; Email">
+                                <ItemTemplate>
+                                    <div><%# Server.HtmlEncode(Convert.ToString(Eval("Contact_No"))) %></div>
+                                    <small class="text-muted"><%# Server.HtmlEncode(Convert.ToString(Eval("email"))) %></small>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Status">
+                                <ItemTemplate>
+                                    <span class="badge-status badge-pending"><i class="fas fa-clock mr-1"></i> Pending</span>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="Actions">
+                                <ItemTemplate>
+                                    <div class="d-flex flex-wrap" style="gap:6px;">
+                                        <asp:Button ID="btnApproveRequest" runat="server"
+                                            Text="Approve" CommandName="ApproveRequest"
+                                            CommandArgument='<%# Eval("NIC_Number") %>'
+                                            CssClass="btn btn-sm btn-success" CausesValidation="false" />
+                                        <asp:Button ID="btnReviewRequest" runat="server"
+                                            Text="Review" CommandName="ReviewRequest"
+                                            CommandArgument='<%# Eval("NIC_Number") %>'
+                                            CssClass="btn btn-sm btn-outline-primary" CausesValidation="false" />
+                                        <asp:Button ID="btnRejectRequest" runat="server"
+                                            Text="Reject" CommandName="RejectRequest"
+                                            CommandArgument='<%# Eval("NIC_Number") %>'
+                                            CssClass="btn btn-sm btn-outline-danger" CausesValidation="false"
+                                            OnClientClick="return confirm('Reject this registration request and set account status to Deactive?');" />
+                                    </div>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                        <AlternatingRowStyle BackColor="#F8FAFC" />
+                        <HeaderStyle CssClass="text-white" />
+                        <RowStyle CssClass="border-bottom" />
+                    </asp:GridView>
+                </div>
+            </div>
+        </asp:Panel>
+
         <!-- Member Management Panel (Top) -->
         <div class="card-modern">
             <div class="card-header-gradient text-white">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="user-avatar-sm">
-                            <img src="imgs/generaluser.png" width="30" class="img-fluid" alt="User Icon" />
+                        <div class="user-avatar-sm d-inline-flex align-items-center justify-content-center rounded-circle" style="width:42px;height:42px;background:rgba(255,255,255,0.18);color:#ffffff;font-size:1.15rem;">
+                            <i class="fas fa-users-cog"></i>
                         </div>
                         <div>
                             <h3 class="mb-0 fw-bold">Member Management</h3>

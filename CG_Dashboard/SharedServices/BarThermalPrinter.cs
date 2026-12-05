@@ -20,6 +20,15 @@ namespace CG_Dashboard
             public decimal SubTotal { get; set; }
         }
 
+        private class SharedMemberSplit
+        {
+            public int MemberOrder { get; set; }
+            public string CustomerOfficialNo { get; set; }
+            public string CustomerName { get; set; }
+            public decimal ShareAmount { get; set; }
+            public string ReceiptNo { get; set; }
+        }
+
         private class ReceiptData
         {
             public long SaleID { get; set; }
@@ -38,7 +47,10 @@ namespace CG_Dashboard
             public string StationName { get; set; }
             public string BaseName { get; set; }
             public string BarTitle { get; set; }
+            public bool IsSharedBill { get; set; }
+            public string SharedGroupCode { get; set; }
             public List<ReceiptItem> Items { get; set; } = new List<ReceiptItem>();
+            public List<SharedMemberSplit> SharedMembers { get; set; } = new List<SharedMemberSplit>();
         }
 
         private static ReceiptData LoadReceiptData(long saleId, bool isReprint)
@@ -114,21 +126,73 @@ namespace CG_Dashboard
                     ? "SENIOR SAILORS' WARDROOM BAR"
                     : "OFFICERS' WARDROOM BAR";
 
-                string sqlItems = @"
-                    SELECT 
-                        i.ItemName, 
-                        d.ServingUnit, 
-                        d.Quantity, 
-                        d.UnitPrice, 
-                        d.SubTotal
-                    FROM dbo.Bar_Sale_Details d
-                    INNER JOIN dbo.Bar_Items i ON d.ItemID = i.ItemID
-                    WHERE d.SaleID = @saleId
-                    ORDER BY d.SaleDetailID";
+                string sqlShared = @"
+                    IF OBJECT_ID('dbo.Bar_Shared_Bill_Links', 'U') IS NOT NULL
+                    BEGIN
+                        SELECT l2.MemberOrder, ISNULL(s.CustomerOfficialNo, '') AS CustomerOfficialNo,
+                               s.CustomerName, l2.ShareAmount, s.ReceiptNo, l1.SharedGroupCode, l1.GrandTotal
+                        FROM dbo.Bar_Shared_Bill_Links l1
+                        INNER JOIN dbo.Bar_Shared_Bill_Links l2 ON l2.SharedGroupCode = l1.SharedGroupCode
+                        INNER JOIN dbo.Bar_Sales_Headers s ON s.SaleID = l2.SaleID
+                        WHERE l1.SaleID = @saleId
+                        ORDER BY l2.MemberOrder;
+                    END;";
+
+                using (SqlCommand cmdShared = new SqlCommand(sqlShared, conn))
+                {
+                    cmdShared.Parameters.AddWithValue("@saleId", saleId);
+                    using (SqlDataReader sr = cmdShared.ExecuteReader())
+                    {
+                        while (sr.Read())
+                        {
+                            data.IsSharedBill = true;
+                            data.SharedGroupCode = sr["SharedGroupCode"].ToString();
+                            data.TotalAmount = Convert.ToDecimal(sr["GrandTotal"]);
+                            data.SharedMembers.Add(new SharedMemberSplit
+                            {
+                                MemberOrder = Convert.ToInt32(sr["MemberOrder"]),
+                                CustomerOfficialNo = sr["CustomerOfficialNo"]?.ToString() ?? "",
+                                CustomerName = sr["CustomerName"]?.ToString() ?? "",
+                                ShareAmount = Convert.ToDecimal(sr["ShareAmount"]),
+                                ReceiptNo = sr["ReceiptNo"]?.ToString() ?? ""
+                            });
+                        }
+                    }
+                }
+
+                string sqlItems = data.IsSharedBill
+                    ? @"
+                        SELECT
+                            i.ItemName,
+                            d.ServingUnit,
+                            SUM(d.Quantity) AS Quantity,
+                            d.UnitPrice,
+                            SUM(d.SubTotal) AS SubTotal
+                        FROM dbo.Bar_Shared_Bill_Links l
+                        INNER JOIN dbo.Bar_Sale_Details d ON d.SaleID = l.SaleID
+                        INNER JOIN dbo.Bar_Items i ON d.ItemID = i.ItemID
+                        WHERE l.SharedGroupCode = @groupCode
+                        GROUP BY i.ItemID, i.ItemName, d.ServingUnit, d.UnitPrice
+                        ORDER BY i.ItemName"
+                    : @"
+                        SELECT 
+                            i.ItemName, 
+                            d.ServingUnit, 
+                            d.Quantity, 
+                            d.UnitPrice, 
+                            d.SubTotal
+                        FROM dbo.Bar_Sale_Details d
+                        INNER JOIN dbo.Bar_Items i ON d.ItemID = i.ItemID
+                        WHERE d.SaleID = @saleId
+                        ORDER BY d.SaleDetailID";
 
                 using (SqlCommand cmd = new SqlCommand(sqlItems, conn))
                 {
-                    cmd.Parameters.AddWithValue("@saleId", saleId);
+                    if (data.IsSharedBill)
+                        cmd.Parameters.AddWithValue("@groupCode", data.SharedGroupCode);
+                    else
+                        cmd.Parameters.AddWithValue("@saleId", saleId);
+
                     using (SqlDataReader rdr = cmd.ExecuteReader())
                     {
                         while (rdr.Read())
@@ -280,10 +344,12 @@ namespace CG_Dashboard
                 y += 5;
 
                 // 2. Receipt Metadata
-                string saleTypeDesc = (data.CustomerType == "MonthlyAccount") ? "MONTHLY ACCOUNT" :
-                                      (data.CustomerType == "Visitor") ? "VISITOR / EXTERNAL SALE" : "DIRECT CASH";
+                string saleTypeDesc = data.IsSharedBill
+                    ? $"SHARED BILL ({data.SharedMembers.Count} MEMBERS)"
+                    : (data.CustomerType == "MonthlyAccount" ? "MONTHLY ACCOUNT" :
+                       (data.CustomerType == "Visitor" ? "VISITOR / EXTERNAL SALE" : "DIRECT CASH"));
 
-                g.DrawString($"Receipt No : {data.ReceiptNo}", fRegular, Brushes.Black, left, y);
+                g.DrawString($"Receipt No : {(data.IsSharedBill ? data.SharedGroupCode : data.ReceiptNo)}", fRegular, Brushes.Black, left, y);
                 y += 13;
                 g.DrawString($"Bill Date  : {data.SaleDate:yyyy-MM-dd HH:mm}", fRegular, Brushes.Black, left, y);
                 y += 13;
@@ -295,7 +361,12 @@ namespace CG_Dashboard
                 g.DrawString($"Sale Type  : {saleTypeDesc}", fRegular, Brushes.Black, left, y);
                 y += 13;
 
-                if (data.CustomerType == "MonthlyAccount")
+                if (data.IsSharedBill)
+                {
+                    g.DrawString($"Split Mode : Equal Share / Monthly A/C", fRegular, Brushes.Black, left, y);
+                    y += 14;
+                }
+                else if (data.CustomerType == "MonthlyAccount")
                 {
                     if (!string.IsNullOrEmpty(data.CustomerOfficialNo))
                     {
@@ -380,6 +451,24 @@ namespace CG_Dashboard
                     y += 15;
                 }
 
+                if (data.IsSharedBill && data.SharedMembers.Count > 0)
+                {
+                    g.DrawLine(penDashed, left, y, left + totalWidth, y);
+                    y += 5;
+                    g.DrawString($"SHARED EQUAL SPLIT ({data.SharedMembers.Count} MEMBERS):", fHeader, Brushes.Black, left, y);
+                    y += 13;
+                    foreach (var m in data.SharedMembers)
+                    {
+                        string label = string.IsNullOrEmpty(m.CustomerOfficialNo) ? m.CustomerName : $"{m.CustomerOfficialNo} {m.CustomerName}";
+                        if (is58mm && label.Length > 18) label = label.Substring(0, 16) + "..";
+                        else if (!is58mm && label.Length > 26) label = label.Substring(0, 24) + "..";
+                        g.DrawString($"{m.MemberOrder}. {label}", fSmall, Brushes.Black, left, y);
+                        g.DrawString($"Rs. {m.ShareAmount:N2}", fSmall, Brushes.Black, new RectangleF(left, y, totalWidth, 13), sfRight);
+                        y += 12;
+                    }
+                    y += 3;
+                }
+
                 g.DrawLine(penDashed, left, y, left + totalWidth, y);
                 y += 12;
 
@@ -415,11 +504,13 @@ namespace CG_Dashboard
                 sb.Append($"<div class='reprint-watermark'>*** REPRINT / DUPLICATE RECEIPT (#{data.ReprintCount}) ***</div>");
             }
 
-            string saleTypeDesc = (data.CustomerType == "MonthlyAccount") ? "MONTHLY ACCOUNT" :
-                                  (data.CustomerType == "Visitor") ? "VISITOR / EXTERNAL SALE" : "DIRECT CASH";
+            string saleTypeDesc = data.IsSharedBill
+                ? $"SHARED BILL ({data.SharedMembers.Count} MEMBERS)"
+                : ((data.CustomerType == "MonthlyAccount") ? "MONTHLY ACCOUNT" :
+                   (data.CustomerType == "Visitor") ? "VISITOR / EXTERNAL SALE" : "DIRECT CASH");
 
             sb.Append("<div style='font-size:11px; margin-bottom:5px;'>");
-            sb.Append($"<div><strong>Receipt No:</strong> {data.ReceiptNo}</div>");
+            sb.Append($"<div><strong>Receipt No:</strong> {(data.IsSharedBill ? data.SharedGroupCode : data.ReceiptNo)}</div>");
             sb.Append($"<div><strong>Bill Date:</strong> {data.SaleDate:yyyy-MM-dd HH:mm}</div>");
             if (data.CreatedDate != DateTime.MinValue && data.CreatedDate.Date != data.SaleDate.Date)
             {
@@ -427,7 +518,11 @@ namespace CG_Dashboard
             }
             sb.Append($"<div><strong>Sale Type:</strong> {saleTypeDesc}</div>");
 
-            if (data.CustomerType == "MonthlyAccount")
+            if (data.IsSharedBill)
+            {
+                sb.Append("<div><strong>Split Mode:</strong> Equal Share (Monthly A/C)</div>");
+            }
+            else if (data.CustomerType == "MonthlyAccount")
             {
                 if (!string.IsNullOrEmpty(data.CustomerOfficialNo))
                 {
@@ -476,6 +571,19 @@ namespace CG_Dashboard
             {
                 sb.Append($"<div style='display:flex; justify-content:space-between; font-size:11px;'><span>Cash Tendered:</span><span>Rs. {data.CashReceived:N2}</span></div>");
                 sb.Append($"<div style='display:flex; justify-content:space-between; font-size:11px;'><span>Change Returned:</span><span>Rs. {data.BalanceReturned:N2}</span></div>");
+            }
+
+            if (data.IsSharedBill && data.SharedMembers.Count > 0)
+            {
+                sb.Append("<div class='receipt-divider'></div>");
+                sb.Append($"<div style='font-size:11px; font-weight:bold; margin-bottom:3px;'>SHARED EQUAL SPLIT ({data.SharedMembers.Count} MEMBERS)</div>");
+                sb.Append("<table class='receipt-table'><tbody>");
+                foreach (var m in data.SharedMembers)
+                {
+                    string lbl = string.IsNullOrEmpty(m.CustomerOfficialNo) ? m.CustomerName : $"{m.CustomerOfficialNo} - {m.CustomerName}";
+                    sb.Append($"<tr><td>{m.MemberOrder}. {lbl}</td><td style='text-align:right;'><strong>Rs. {m.ShareAmount:N2}</strong></td></tr>");
+                }
+                sb.Append("</tbody></table>");
             }
 
             sb.Append("<div class='receipt-divider'></div>");

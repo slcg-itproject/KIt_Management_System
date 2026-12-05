@@ -699,12 +699,12 @@ namespace CG_Dashboard
                             cmd.Parameters.AddWithValue("@ref", reference);
                             cmd.ExecuteNonQuery();
                         }
-                        // Complete any historic request from the retired Inbox workflow.
-                        // New stock submissions never create Inbox rows.
+                        // Complete any historic request from the retired Inbox workflow if INBOX exists.
                         using (var cmd = new SqlCommand(@"
-                            UPDATE [CG_Dashboard].dbo.INBOX SET MSG_Status='Completed'
-                            WHERE MSG_RefID=@ref AND MSG_Type='BAR_PURCHASE_APPROVAL'
-                              AND MSG_Status='Pending'", conn, tx))
+                            IF OBJECT_ID('[CG_Dashboard].dbo.INBOX', 'U') IS NOT NULL
+                                UPDATE [CG_Dashboard].dbo.INBOX SET MSG_Status='Completed'
+                                WHERE MSG_RefID=@ref AND MSG_Type='BAR_PURCHASE_APPROVAL'
+                                  AND MSG_Status='Pending';", conn, tx))
                         {
                             cmd.Parameters.AddWithValue("@ref", reference);
                             cmd.ExecuteNonQuery();

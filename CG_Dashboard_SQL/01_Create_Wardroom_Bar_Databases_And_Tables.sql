@@ -1,6 +1,6 @@
 -- ==============================================================================
--- SRI LANKA COAST GUARD - WARDROOM BAR MANAGEMENT SYSTEM
--- SCRIPT 01: Database Creation and Master Schema for OfficersBarDB & SeniorSailorsBarDB
+-- SRI LANKA COAST GUARD - BAR MANAGEMENT SYSTEM
+-- SCRIPT 01: Database Creation and Master Schema for OfficersBarDB
 -- Compatible with SQL Server 2012+ / 2019 / 2022
 -- ==============================================================================
 
@@ -19,26 +19,13 @@ BEGIN
 END
 GO
 
--- 2. CREATE SeniorSailorsBarDB IF NOT EXISTS
-IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'SeniorSailorsBarDB')
-BEGIN
-    CREATE DATABASE [SeniorSailorsBarDB];
-    PRINT 'Database [SeniorSailorsBarDB] created successfully.';
-END
-ELSE
-BEGIN
-    PRINT 'Database [SeniorSailorsBarDB] already exists.';
-END
-GO
-
 -- ==============================================================================
--- PROCEDURE TO CREATE SCHEMA IN A TARGET DATABASE
+-- CREATE SCHEMA IN OfficersBarDB
 -- ==============================================================================
 DECLARE @DbName NVARCHAR(100);
 
--- Loop through both databases: 'OfficersBarDB' and 'SeniorSailorsBarDB'
 DECLARE db_cursor CURSOR FOR 
-SELECT 'OfficersBarDB' UNION ALL SELECT 'SeniorSailorsBarDB';
+SELECT 'OfficersBarDB';
 
 OPEN db_cursor;
 FETCH NEXT FROM db_cursor INTO @DbName;
@@ -435,6 +422,6 @@ DEALLOCATE db_cursor;
 GO
 
 PRINT '==============================================================================';
-PRINT 'Completed Database and Schema deployment for OfficersBarDB & SeniorSailorsBarDB';
+PRINT 'Completed Database and Schema deployment for OfficersBarDB';
 PRINT '==============================================================================';
 

@@ -33,34 +33,10 @@ namespace CG_Dashboard
         private static readonly Dictionary<string, Grant> Baseline = new Dictionary<string, Grant>(StringComparer.OrdinalIgnoreCase)
         {
             { "/Home.aspx", new Grant(true, false) },
-            { "/Admin_Meeting.aspx", new Grant(true, false) },
-            { "/CG_Generals.aspx", new Grant(true, false) },
-            { "/DG_Memorandum.aspx", new Grant(true, false) },
-            { "/IA_Dashboard.aspx", new Grant(true, false) },
-            { "/IA_DocumentList.aspx", new Grant(true, false) },
-            { "/IA_AuditPlans.aspx", new Grant(true, false) },
-            { "/IA_Circulars.aspx", new Grant(true, false) },
-            { "/IA_AuditTasks.aspx", new Grant(true, false) },
-            { "/IA_Report_SLCG_Pub.aspx", new Grant(true, false) },
-            { "/IA_Queries_MOD_Pub.aspx", new Grant(true, false) },
-            { "/IA_SpecialAudit.aspx", new Grant(true, false) },
-            { "/IA_Meeting_SLCG.aspx", new Grant(true, false) },
-            { "/IA_Meeting_MOD.aspx", new Grant(true, false) },
-            { "/IA_Findings.aspx", new Grant(true, false) },
             { "/PersonalProfile.aspx", new Grant(true, true) },
-            { "/PersonnelDetails.aspx", new Grant(true, true) },
-            { "/Service.aspx", new Grant(true, true) },
-            { "/SLCG_PersonalRegister.aspx", new Grant(true, true) },
-            { "/ConferenceEnrollmentReport.aspx", new Grant(true, true) },
-            { "/CourseEnrollmentReport.aspx", new Grant(true, true) },
-            { "/CreateUniformRequest.aspx", new Grant(true, true) },
-            { "/MyUniformRequests.aspx", new Grant(true, true) },
-            { "/UniformHistory.aspx", new Grant(true, true) },
-            { "/ViewUniformRequest.aspx", new Grant(true, true) },
-            { "/Uniform_Handover.aspx", new Grant(true, true) },
-            { "/Uniform_Return.aspx", new Grant(true, true) },
             { "/UserLogin.aspx", new Grant(true, true) },
-            { "/UserSignup.aspx", new Grant(true, true) }
+            { "/UserSignup.aspx", new Grant(true, true) },
+            { "/AccessDenied.aspx", new Grant(true, false) }
         };
 
         public static string NormalizeUrl(string url)
@@ -75,12 +51,9 @@ namespace CG_Dashboard
                 var file = System.IO.Path.GetFileName(path.Replace('\\', '/')).Trim();
                 file = Regex.Replace(file, @"\s+\.aspx$", ".aspx", RegexOptions.IgnoreCase);
                 if (!file.EndsWith(".aspx", StringComparison.OrdinalIgnoreCase)) return null;
-                if (question >= 0 && file.StartsWith("Bar_", StringComparison.OrdinalIgnoreCase))
+                if (file.StartsWith("Bar_", StringComparison.OrdinalIgnoreCase))
                 {
-                    var query = HttpUtility.ParseQueryString(source.Substring(question + 1));
-                    var bar = query["bar"];
-                    if (string.Equals(bar, "Officers", StringComparison.OrdinalIgnoreCase)) return "/" + file + "?bar=Officers";
-                    if (string.Equals(bar, "SeniorSailors", StringComparison.OrdinalIgnoreCase)) return "/" + file + "?bar=SeniorSailors";
+                    return "/" + file + "?bar=Officers";
                 }
                 return "/" + file;
             }
@@ -137,7 +110,9 @@ namespace CG_Dashboard
                             snapshot.Active = string.Equals(Convert.ToString(reader[0]).Trim(), "Active", StringComparison.OrdinalIgnoreCase);
                             var role = Convert.ToString(reader[1]).Trim();
                             snapshot.Administrator = IsAdminRole(role) ||
+                                PermissionManager.IsSuperAdminNic(nic) ||
                                 string.Equals(Regex.Replace(nic, @"[^A-Za-z0-9]", ""), "882403211V", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(Regex.Replace(nic, @"[^A-Za-z0-9]", ""), "198211200870", StringComparison.OrdinalIgnoreCase) ||
                                 IsProtectedOfficial(Convert.ToString(reader[2])) || IsProtectedOfficial(Convert.ToString(reader[3]));
                         }
                     }
@@ -175,7 +150,9 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
         {
             return string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(role, "Super Admin", StringComparison.OrdinalIgnoreCase) ||
-                   string.Equals(role, "SuperAdmin", StringComparison.OrdinalIgnoreCase);
+                   string.Equals(role, "SuperAdmin", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(role, "System Administrator", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(role, "System Admin", StringComparison.OrdinalIgnoreCase);
         }
 
         public static bool IsProtectedOfficial(string official)
@@ -209,7 +186,6 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
         {
             if (string.IsNullOrWhiteSpace(reference)) return null;
             if (reference.StartsWith("BAR-O-", StringComparison.OrdinalIgnoreCase)) return BarDatabaseHelper.SystemOfficers;
-            if (reference.StartsWith("BAR-S-", StringComparison.OrdinalIgnoreCase)) return BarDatabaseHelper.SystemSeniorSailors;
             return null;
         }
 
@@ -217,14 +193,9 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
         {
             var key = NormalizeUrl(url);
             if (key == null) return false;
-            if (key.Equals("/HRMSDocument.aspx", StringComparison.OrdinalIgnoreCase))
-                return HttpContext.Current != null && HttpContext.Current.Session != null &&
-                    !string.IsNullOrWhiteSpace(Convert.ToString(HttpContext.Current.Session["HRMSDocumentNIC"])) &&
-                    HasAccess("/SLCG_Registration.aspx");
             if (key.Equals("/UserLogin.aspx", StringComparison.OrdinalIgnoreCase) ||
                 key.Equals("/UserSignup.aspx", StringComparison.OrdinalIgnoreCase) ||
-                key.Equals("/AccessDenied.aspx", StringComparison.OrdinalIgnoreCase) ||
-                key.Equals("/PersonnelDetails.aspx", StringComparison.OrdinalIgnoreCase)) return true;
+                key.Equals("/AccessDenied.aspx", StringComparison.OrdinalIgnoreCase)) return true;
             if (IsQuickActivationUrl(url))
             {
                 try { var quick = Current(); return quick != null && quick.Active; }
@@ -234,16 +205,13 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
             {
                 var snapshot = Current();
                 if (snapshot == null || !snapshot.Active) return false;
-                if (key.Equals("/Uniform_Handover.aspx", StringComparison.OrdinalIgnoreCase) ||
-                    key.Equals("/Uniform_Return.aspx", StringComparison.OrdinalIgnoreCase)) return true;
                 if (snapshot.Administrator) return true;
                 if (key.Equals("/Bar_Purchase_Approval.aspx", StringComparison.OrdinalIgnoreCase))
                 {
                     string reference = ExtractQueryParam(url, "ref");
                     if (!string.IsNullOrWhiteSpace(reference))
                         return StockAuthorizationService.CanViewReference(snapshot.Nic, reference);
-                    return StockAuthorizationService.HasBarPagePermission(snapshot.Nic, BarDatabaseHelper.SystemOfficers, false) ||
-                           StockAuthorizationService.HasBarPagePermission(snapshot.Nic, BarDatabaseHelper.SystemSeniorSailors, false);
+                    return StockAuthorizationService.HasBarPagePermission(snapshot.Nic, BarDatabaseHelper.SystemOfficers, false);
                 }
                 if (key.Equals("/Officers_Bar_Quick_Access.aspx", StringComparison.OrdinalIgnoreCase))
                 {
@@ -266,17 +234,13 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
         {
             var key = NormalizeUrl(url);
             if (key == null || !HasAccess(url)) return false;
-            if (key.Equals("/HRMSDocument.aspx", StringComparison.OrdinalIgnoreCase)) return true;
             if (key.Equals("/UserLogin.aspx", StringComparison.OrdinalIgnoreCase) ||
-                key.Equals("/UserSignup.aspx", StringComparison.OrdinalIgnoreCase) ||
-                key.Equals("/PersonnelDetails.aspx", StringComparison.OrdinalIgnoreCase)) return true;
+                key.Equals("/UserSignup.aspx", StringComparison.OrdinalIgnoreCase)) return true;
             if (IsQuickActivationUrl(url)) return true;
             try
             {
                 var snapshot = Current();
                 if (snapshot == null || !snapshot.Active) return false;
-                if (key.Equals("/Uniform_Handover.aspx", StringComparison.OrdinalIgnoreCase) ||
-                    key.Equals("/Uniform_Return.aspx", StringComparison.OrdinalIgnoreCase)) return true;
                 if (snapshot.Administrator) return true;
                 if (key.Equals("/Bar_Purchase_Approval.aspx", StringComparison.OrdinalIgnoreCase))
                 {
