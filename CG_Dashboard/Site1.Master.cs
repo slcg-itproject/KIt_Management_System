@@ -141,26 +141,99 @@ namespace CG_Dashboard
         {
             try
             {
-                if (lnkMemberManagement == null || !lnkMemberManagement.Visible || !AccessControlService.IsAdministratorForCurrentUser())
+                bool isAuthed = Session?["NIC_Number"] != null && !string.IsNullOrWhiteSpace(Session["NIC_Number"].ToString());
+                if (!isAuthed)
+                {
+                    if (liNotifications != null) liNotifications.Visible = false;
                     return;
+                }
 
-                int pendingCount = 0;
+                bool canViewReg = (lnkNotifRegRequests != null && lnkNotifRegRequests.Visible) ||
+                                  (lnkMemberManagement != null && lnkMemberManagement.Visible) ||
+                                  AccessControlService.IsAdministratorForCurrentUser();
+                bool canViewPwd = (lnkNotifPwdRequests != null && lnkNotifPwdRequests.Visible) ||
+                                  (lnkPasswordManagement != null && lnkPasswordManagement.Visible) ||
+                                  AccessControlService.IsAdministratorForCurrentUser();
+
+                int pendingRegCount = 0;
+                int pendingPwdCount = 0;
+                var regNames = new System.Collections.Generic.List<string>();
+                var pwdNames = new System.Collections.Generic.List<string>();
+
                 using (var conn = GetCGDashboardConnection())
-                using (var cmd = new SqlCommand("SELECT COUNT(1) FROM dbo.Member_Sign_Up WHERE LTRIM(RTRIM(ISNULL(U_Status, ''))) = 'Pending'", conn))
                 {
                     conn.Open();
-                    pendingCount = Convert.ToInt32(cmd.ExecuteScalar());
+                    if (canViewReg)
+                    {
+                        using (var cmd = new SqlCommand("SELECT COUNT(1) FROM dbo.Member_Sign_Up WHERE LTRIM(RTRIM(ISNULL(U_Status, ''))) = 'Pending'", conn))
+                        {
+                            pendingRegCount = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                        if (pendingRegCount > 0)
+                        {
+                            using (var listCmd = new SqlCommand(
+                                "SELECT TOP 3 COALESCE(NULLIF(LTRIM(RTRIM(Initials + ' ' + SurName)), ''), NIC_Number) + ' (' + ISNULL(NULLIF(NAVY_Official_Number,''), NIC_Number) + ')' FROM dbo.Member_Sign_Up WHERE LTRIM(RTRIM(ISNULL(U_Status, ''))) = 'Pending' ORDER BY Name_with_Initials", conn))
+                            using (var rdr = listCmd.ExecuteReader())
+                            {
+                                while (rdr.Read()) regNames.Add(Server.HtmlEncode(Convert.ToString(rdr[0])));
+                            }
+                        }
+                    }
+                    if (canViewPwd)
+                    {
+                        using (var cmd = new SqlCommand(
+                            "IF OBJECT_ID('dbo.PasswordResetRequests','U') IS NOT NULL SELECT COUNT(1) FROM dbo.PasswordResetRequests WHERE RequestStatus = 'Pending' ELSE SELECT 0", conn))
+                        {
+                            pendingPwdCount = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                        if (pendingPwdCount > 0)
+                        {
+                            using (var listCmd = new SqlCommand(
+                                "SELECT TOP 3 ISNULL(NULLIF(FullName,''), NIC_Number) + ' (' + ISNULL(NULLIF(OfficialNumber,''), NIC_Number) + ')' FROM dbo.PasswordResetRequests WHERE RequestStatus = 'Pending' ORDER BY RequestedDate DESC", conn))
+                            using (var rdr = listCmd.ExecuteReader())
+                            {
+                                while (rdr.Read()) pwdNames.Add(Server.HtmlEncode(Convert.ToString(rdr[0])));
+                            }
+                        }
+                    }
                 }
 
-                if (pendingCount > 0)
+                if (lnkMemberManagement != null && lnkMemberManagement.Visible)
                 {
-                    lnkMemberManagement.InnerHtml =
-                        "<i class=\"fas fa-users-cog\"></i> &#x25B8; Member Management " +
-                        $"<span class=\"badge badge-warning bg-warning text-dark ml-2\">{pendingCount} Pending</span>";
+                    lnkMemberManagement.InnerHtml = pendingRegCount > 0
+                        ? "<i class=\"fas fa-users-cog\"></i> &#x25B8; User Registration Requests " +
+                          $"<span class=\"badge badge-warning bg-warning text-dark ml-2\">{pendingRegCount} Pending</span>"
+                        : "<i class=\"fas fa-users-cog\"></i> &#x25B8; User Registration Requests";
                 }
-                else
+
+                if (lnkPasswordManagement != null && lnkPasswordManagement.Visible)
                 {
-                    lnkMemberManagement.InnerHtml = "<i class=\"fas fa-users-cog\"></i> &#x25B8; Member Management";
+                    lnkPasswordManagement.InnerHtml = pendingPwdCount > 0
+                        ? "<i class=\"fas fa-key\"></i> &#x25B8; Password Management " +
+                          $"<span class=\"badge badge-warning bg-warning text-dark ml-2\">{pendingPwdCount} Pending</span>"
+                        : "<i class=\"fas fa-key\"></i> &#x25B8; Password Management";
+                }
+
+                if (liNotifications != null)
+                {
+                    liNotifications.Visible = canViewReg || canViewPwd;
+                    if (lnkNotifRegRequests != null) lnkNotifRegRequests.Visible = canViewReg;
+                    if (lnkNotifPwdRequests != null) lnkNotifPwdRequests.Visible = canViewPwd;
+                    if (lblNotifRegCount != null) lblNotifRegCount.Text = pendingRegCount + " Pending";
+                    if (lblNotifPwdCount != null) lblNotifPwdCount.Text = pendingPwdCount + " Pending";
+                    if (lblNotifRegPreview != null)
+                        lblNotifRegPreview.Text = pendingRegCount == 0 ? "No pending registration requests."
+                            : string.Join("<br/>", regNames) + (pendingRegCount > 3 ? $"<br/>+{pendingRegCount - 3} more — Click to review" : " — Click to review");
+                    if (lblNotifPwdPreview != null)
+                        lblNotifPwdPreview.Text = pendingPwdCount == 0 ? "No pending password requests."
+                            : string.Join("<br/>", pwdNames) + (pendingPwdCount > 3 ? $"<br/>+{pendingPwdCount - 3} more — Click to manage" : " — Click to manage");
+
+                    int total = (canViewReg ? pendingRegCount : 0) + (canViewPwd ? pendingPwdCount : 0);
+                    if (lblNotifTotalBadge != null)
+                    {
+                        lblNotifTotalBadge.Text = total.ToString();
+                        lblNotifTotalBadge.Visible = total > 0;
+                    }
                 }
             }
             catch { }
@@ -193,9 +266,9 @@ namespace CG_Dashboard
                 try
                 {
                     bool itVisible = (lnkMemberManagement != null && lnkMemberManagement.Visible) ||
-                                     (lnkQuickActivate != null && lnkQuickActivate.Visible) ||
-                                     (lnkPermissionManagement != null && lnkPermissionManagement.Visible) ||
-                                     (lnkStockAuthMgmt != null && lnkStockAuthMgmt.Visible);
+                                     (lnkManageUserRoles != null && lnkManageUserRoles.Visible) ||
+                                     (lnkPasswordManagement != null && lnkPasswordManagement.Visible) ||
+                                     (lnkUserActivityLog != null && lnkUserActivityLog.Visible);
                     if (itMainMenu != null) itMainMenu.Visible = itVisible;
                 }
                 catch { }
@@ -381,7 +454,8 @@ namespace CG_Dashboard
             {
                 itMainMenu.Visible = CanAccessUrlForCurrentUserLocal("Member_Management.aspx") ||
                                      CanAccessUrlForCurrentUserLocal("Permission_Management.aspx") ||
-                                     CanAccessUrlForCurrentUserLocal("Stock_Authorization_Management.aspx");
+                                     CanAccessUrlForCurrentUserLocal("Password_Management.aspx") ||
+                                     CanAccessUrlForCurrentUserLocal("User_Activity_Log.aspx");
             }
             catch { }
             ConfigureBarMenuVisibility(false);
@@ -437,6 +511,12 @@ namespace CG_Dashboard
 
         protected void LinkButton3_Click(object sender, EventArgs e)
         {
+            PermissionManager.LogUserActivity(
+                Convert.ToString(Session["NIC_Number"]),
+                "UserLogout",
+                "User signed out from system",
+                Request.RawUrl,
+                Convert.ToString(Session["Login_ID"]));
             Session.Clear();
             Session.Abandon();
             if (Request.Cookies["ASP.NET_SessionId"] != null)

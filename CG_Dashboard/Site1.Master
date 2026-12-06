@@ -73,6 +73,55 @@
                     </asp:LinkButton>
                 </li>
 
+                <li class="nav-item dropdown" id="liNotifications" runat="server" visible="false" style="position:relative;">
+                    <a class="nav-link position-relative px-3" href="javascript:void(0);" id="notifDropdown" role="button" onclick="return toggleNotifPanel(event);" aria-haspopup="true" aria-expanded="false" title="Pending Requests Summary">
+                        <i class="fas fa-bell text-primary" style="font-size:1.15rem;"></i>
+                        <asp:Label ID="lblNotifTotalBadge" runat="server" CssClass="badge badge-danger badge-pill position-absolute" Style="top:2px;right:4px;font-size:10px;" Visible="false">0</asp:Label>
+                    </a>
+                    <div id="notifSummaryMenu" class="dropdown-menu dropdown-menu-right shadow border p-0" style="display:none;min-width:340px;max-width:380px;position:absolute;right:0;top:100%;z-index:2050;border-radius:12px;overflow:hidden;background:#ffffff;">
+                        <div class="px-3 py-2 text-white font-weight-bold d-flex justify-content-between align-items-center" style="background:linear-gradient(135deg,#0f5478 0%,#1b7fa8 100%);font-size:0.85rem;">
+                            <span><i class="fas fa-bell mr-1"></i> Pending Requests Summary</span>
+                        </div>
+                        <div class="p-2">
+                            <a id="lnkNotifRegRequests" runat="server" href="Member_Management.aspx" class="d-block text-decoration-none p-2 rounded border mb-2" style="background:#f8fafc;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="font-weight-bold text-dark" style="font-size:0.86rem;"><i class="fas fa-user-clock text-primary mr-1"></i> User Registration Requests</span>
+                                    <asp:Label ID="lblNotifRegCount" runat="server" CssClass="badge badge-warning badge-pill">0 Pending</asp:Label>
+                                </div>
+                                <asp:Label ID="lblNotifRegPreview" runat="server" CssClass="d-block text-muted mt-1" Style="font-size:0.78rem;white-space:normal;" />
+                            </a>
+                            <a id="lnkNotifPwdRequests" runat="server" href="Password_Management.aspx" class="d-block text-decoration-none p-2 rounded border" style="background:#f8fafc;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="font-weight-bold text-dark" style="font-size:0.86rem;"><i class="fas fa-key text-warning mr-1"></i> Password Change Requests</span>
+                                    <asp:Label ID="lblNotifPwdCount" runat="server" CssClass="badge badge-danger badge-pill">0 Pending</asp:Label>
+                                </div>
+                                <asp:Label ID="lblNotifPwdPreview" runat="server" CssClass="d-block text-muted mt-1" Style="font-size:0.78rem;white-space:normal;" />
+                            </a>
+                        </div>
+                    </div>
+                    <script type="text/javascript">
+                        window.toggleNotifPanel = function (e) {
+                            if (e) { e.preventDefault(); e.stopPropagation(); }
+                            var menu = document.getElementById('notifSummaryMenu');
+                            var btn = document.getElementById('notifDropdown');
+                            if (!menu) return false;
+                            var isOpen = menu.style.display === 'block';
+                            menu.style.display = isOpen ? 'none' : 'block';
+                            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+                            return false;
+                        };
+                        document.addEventListener('click', function (ev) {
+                            var menu = document.getElementById('notifSummaryMenu');
+                            var btn = document.getElementById('notifDropdown');
+                            if (!menu || menu.style.display !== 'block') return;
+                            if (!menu.contains(ev.target) && (!btn || !btn.contains(ev.target))) {
+                                menu.style.display = 'none';
+                                if (btn) btn.setAttribute('aria-expanded', 'false');
+                            }
+                        });
+                    </script>
+                </li>
+
                 <li class="nav-item" id="liNewUser" runat="server">
                     <asp:LinkButton class="nav-link slcg-user-pill-link" ID="LinkButton4" runat="server" OnClick="LinkButton4_Click">
                         Hello User
@@ -154,7 +203,7 @@
     <div class="d-flex" id="wrapper">
 
         <!-- ================= SIDEBAR ================= -->
-        <div id="sidebar-wrapper" class="border-right slcg-sidebar">
+        <div id="sidebar-wrapper" class="border-right slcg-sidebar d-none">
             <div class="sidebar-heading text-center py-3 font-weight-bold">
                 <i class="fas fa-wine-glass-alt mr-2"></i>Bar System
                 <p id="demo"></p>
@@ -203,9 +252,6 @@
                         <a id="lnkOfficersPurchases" runat="server" href="Bar_Purchase_Management.aspx?bar=Officers" class="list-group-item list-group-item-action ps-5">
                             <i class="fas fa-truck-loading me-1"></i> &#x25B8; Purchases &amp; Invoices
                         </a>
-                        <a id="lnkOfficersStockAuth" runat="server" href="Officer_Bar_Stock_Authorization.aspx" class="list-group-item list-group-item-action ps-5">
-                            <i class="fas fa-clipboard-check me-1"></i> &#x25B8; Stock Authorization
-                        </a>
                         <a id="lnkOfficersSettlement" runat="server" href="Bar_Settlement_Recovery.aspx?bar=Officers" class="list-group-item list-group-item-action ps-5">
                             <i class="fas fa-file-invoice-dollar me-1"></i> &#x25B8; Monthly Bills &amp; Recovery
                         </a>
@@ -233,16 +279,16 @@
 
                     <div class="collapse" id="itSubMenu">
                         <a id="lnkMemberManagement" runat="server" href="Member_Management.aspx" class="list-group-item list-group-item-action ps-5">
-                            <i class="fas fa-users-cog"></i> &#x25B8; Member Management
+                            <i class="fas fa-users-cog"></i> &#x25B8; User Registration Requests
                         </a>
-                        <a id="lnkQuickActivate" runat="server" href="Member_Management.aspx?quick=activate" class="list-group-item list-group-item-action ps-5">
-                            <i class="fas fa-user-check"></i> &#x25B8; Activate Account
+                        <a id="lnkManageUserRoles" runat="server" href="Permission_Management.aspx?tab=roles" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-user-tag"></i> &#x25B8; Manage User Roles
                         </a>
-                        <a id="lnkPermissionManagement" runat="server" href="Permission_Management.aspx" class="list-group-item list-group-item-action ps-5">
-                            <i class="fas fa-user-shield"></i> &#x25B8; Permission Management
+                        <a id="lnkPasswordManagement" runat="server" href="Password_Management.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-key"></i> &#x25B8; Password Management
                         </a>
-                        <a id="lnkStockAuthMgmt" runat="server" href="Stock_Authorization_Management.aspx" class="list-group-item list-group-item-action ps-5">
-                            <i class="fas fa-user-check"></i> &#x25B8; Stock Authorization Officers
+                        <a id="lnkUserActivityLog" runat="server" href="User_Activity_Log.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-history"></i> &#x25B8; User Activity Log
                         </a>
                     </div>
                 </div>
@@ -364,16 +410,15 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             var sidebarToggle = document.getElementById("sidebarToggle");
-            if (sidebarToggle) {
+            var sidebar = document.getElementById("sidebar-wrapper");
+            try { localStorage.removeItem('sidebarVisible'); } catch (e) { }
+            if (sidebar) {
+                sidebar.classList.add("d-none");
+            }
+            if (sidebarToggle && sidebar) {
                 sidebarToggle.addEventListener("click", function () {
-                    var sidebar = document.getElementById("sidebar-wrapper");
                     sidebar.classList.toggle("d-none");
-                    localStorage.setItem('sidebarVisible', !sidebar.classList.contains('d-none'));
                 });
-                var savedSidebarVisible = localStorage.getItem('sidebarVisible');
-                if (savedSidebarVisible === 'false') {
-                    document.getElementById("sidebar-wrapper").classList.add("d-none");
-                }
             }
         });
     </script>

@@ -26,6 +26,14 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.LinkButton LinkButton1;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl liSignUp;
         protected global::System.Web.UI.WebControls.LinkButton LinkButton2;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl liNotifications;
+        protected global::System.Web.UI.WebControls.Label lblNotifTotalBadge;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNotifRegRequests;
+        protected global::System.Web.UI.WebControls.Label lblNotifRegCount;
+        protected global::System.Web.UI.WebControls.Label lblNotifRegPreview;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNotifPwdRequests;
+        protected global::System.Web.UI.WebControls.Label lblNotifPwdCount;
+        protected global::System.Web.UI.WebControls.Label lblNotifPwdPreview;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl liNewUser;
         protected global::System.Web.UI.WebControls.LinkButton LinkButton4;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl liLogout;
@@ -53,14 +61,13 @@ namespace CG_Dashboard
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersQuickSearch;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersStock;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersPurchases;
-        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersStockAuth;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersSettlement;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersReports;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl itMainMenu;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkMemberManagement;
-        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkQuickActivate;
-        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkPermissionManagement;
-        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkStockAuthMgmt;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkManageUserRoles;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkPasswordManagement;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkUserActivityLog;
         protected global::System.Web.UI.WebControls.ContentPlaceHolder ContentPlaceHolder3;
         protected global::System.Web.UI.WebControls.ContentPlaceHolder ContentPlaceHolder1;
     }

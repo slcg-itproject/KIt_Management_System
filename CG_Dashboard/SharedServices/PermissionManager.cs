@@ -397,6 +397,33 @@ namespace CG_Dashboard
             return AccessControlService.NormalizeUrl(href);
         }
 
+        public static void LogUserActivity(string targetLoginOrNic, string actionType, string details, string pageUrl = null, string performedBy = null)
+        {
+            try
+            {
+                string actor = performedBy;
+                if (string.IsNullOrWhiteSpace(actor))
+                {
+                    actor = HttpContext.Current?.Session?["Login_ID"] as string;
+                }
+                if (string.IsNullOrWhiteSpace(actor)) actor = "system";
+
+                using (var conn = new SqlConnection(ConnStr))
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "INSERT INTO dbo.PermissionAuditLog (TargetLoginID, ActionType, PageUrl, PermissionDetails, PerformedBy) VALUES (@t, @a, @p, @d, @by)";
+                    cmd.Parameters.AddWithValue("@t", string.IsNullOrWhiteSpace(targetLoginOrNic) ? (object)DBNull.Value : targetLoginOrNic.Trim());
+                    cmd.Parameters.AddWithValue("@a", string.IsNullOrWhiteSpace(actionType) ? "Activity" : actionType.Trim());
+                    cmd.Parameters.AddWithValue("@p", string.IsNullOrWhiteSpace(pageUrl) ? (object)DBNull.Value : pageUrl.Trim());
+                    cmd.Parameters.AddWithValue("@d", string.IsNullOrWhiteSpace(details) ? (object)DBNull.Value : details.Trim());
+                    cmd.Parameters.AddWithValue("@by", actor.Trim());
+                    conn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch { }
+        }
+
         public static void AuditAccessDenied(string nic, string pageUrl, string reason)
         {
             try

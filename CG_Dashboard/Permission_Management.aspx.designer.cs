@@ -11,7 +11,10 @@ namespace CG_Dashboard {
     
     public partial class Permission_Management {
         
+        protected global::System.Web.UI.WebControls.Button btnTabUserAccess;
+        protected global::System.Web.UI.WebControls.Button btnTabRoleBuilder;
         protected global::System.Web.UI.WebControls.Label lblMessage;
+        protected global::System.Web.UI.WebControls.Panel pnlUserAccessTab;
         
         protected global::System.Web.UI.WebControls.TextBox txtSearch;
         
@@ -29,6 +32,20 @@ namespace CG_Dashboard {
         protected global::System.Web.UI.WebControls.Button btnCancelTop;
         
         protected global::System.Web.UI.WebControls.Label lblSelectedInfo;
+        protected global::System.Web.UI.WebControls.Panel pnlRoleAssignment;
+        protected global::System.Web.UI.WebControls.Label lblAssignedRolesBadge;
+        protected global::System.Web.UI.WebControls.CheckBox chkModBar;
+        protected global::System.Web.UI.WebControls.CheckBox chkModUserMgmt;
+        protected global::System.Web.UI.WebControls.Panel pnlBarLocations;
+        protected global::System.Web.UI.WebControls.CheckBoxList cblBarLocations;
+        protected global::System.Web.UI.WebControls.DropDownList ddlAssignRole;
+        protected global::System.Web.UI.WebControls.Label lblAssignRoleDesc;
+        protected global::System.Web.UI.WebControls.Button btnApplyRoleOnly;
+        protected global::System.Web.UI.WebControls.Panel pnlRolePreview;
+        protected global::System.Web.UI.WebControls.GridView gvRolePreview;
+        protected global::System.Web.UI.WebControls.Panel pnlPendingApprovalBox;
+        protected global::System.Web.UI.WebControls.TextBox txtApproveAdminPwd;
+        protected global::System.Web.UI.WebControls.Button btnApproveAndAssignRole;
         
         protected global::System.Web.UI.WebControls.Panel pnlPermissionsGrid;
         
@@ -37,5 +54,17 @@ namespace CG_Dashboard {
         protected global::System.Web.UI.WebControls.Button btnSave;
         
         protected global::System.Web.UI.WebControls.Button btnCancel;
+        protected global::System.Web.UI.WebControls.Panel pnlRoleBuilderTab;
+        protected global::System.Web.UI.WebControls.HiddenField hdnRoleDeletePassword;
+        protected global::System.Web.UI.WebControls.Button btnNewRoleBuilder;
+        protected global::System.Web.UI.WebControls.GridView gvModuleRoles;
+        protected global::System.Web.UI.WebControls.Label lblRoleBuilderHeading;
+        protected global::System.Web.UI.WebControls.HiddenField hfEditingRoleId;
+        protected global::System.Web.UI.WebControls.DropDownList ddlBuilderModule;
+        protected global::System.Web.UI.WebControls.TextBox txtRoleName;
+        protected global::System.Web.UI.WebControls.TextBox txtRoleDescription;
+        protected global::System.Web.UI.WebControls.CheckBox chkRoleIsAdmin;
+        protected global::System.Web.UI.WebControls.GridView gvBuilderFunctionalities;
+        protected global::System.Web.UI.WebControls.Button btnSaveRoleBuilder;
     }
 }

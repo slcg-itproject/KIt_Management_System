@@ -12,6 +12,29 @@ namespace CG_Dashboard
         public const string SystemSeniorSailors = "SeniorSailors";
 
         /// <summary>
+        /// Bracketed name of the users/permissions database (the 'CGDash' connection's Initial Catalog),
+        /// e.g. [CG_Dashboard] on the remote server or [User_DB] on a local PC. Used for cross-database SQL.
+        /// </summary>
+        public static string UserDbRef
+        {
+            get
+            {
+                string name = "CG_Dashboard";
+                try
+                {
+                    var cs = ConfigurationManager.ConnectionStrings["CGDash"]?.ConnectionString;
+                    if (!string.IsNullOrWhiteSpace(cs))
+                    {
+                        var b = new SqlConnectionStringBuilder(cs);
+                        if (!string.IsNullOrWhiteSpace(b.InitialCatalog)) name = b.InitialCatalog;
+                    }
+                }
+                catch { }
+                return "[" + name.Replace("]", "]]") + "]";
+            }
+        }
+
+        /// <summary>
         /// Returns the active bar system for the current session ("Officers" or "SeniorSailors").
         /// Automatically resolves based on user's military classification or administrator selection.
         /// </summary>

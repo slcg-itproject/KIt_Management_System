@@ -40,17 +40,17 @@ namespace CG_Dashboard
                 SELECT
                     CASE WHEN COL_LENGTH('[SLCG_HRMS].dbo.SLCG_Person','PersonType') IS NOT NULL THEN 1 ELSE 0 END,
                     CASE WHEN COL_LENGTH('[SLCG_HRMS].dbo.SLCG_Person','SLCG_ID_TYPE') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.Member_Sign_Up','NAVY_Official_Number') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.Member_Sign_Up','SLCG_Official_Number') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.Member_Sign_Up','SLCG_ID_TYPE') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.Member_Sign_Up','Login_ID') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.UserPagePermissions','CreatedDate') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.UserPagePermissions','ModifiedDate') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN OBJECT_ID('[CG_Dashboard].dbo.PermissionAuditLog','U') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.PermissionAuditLog','PageUrl') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.PermissionAuditLog','OldValue') IS NOT NULL AND COL_LENGTH('[CG_Dashboard].dbo.PermissionAuditLog','NewValue') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.PermissionAuditLog','PerformedDate') IS NOT NULL THEN 1 ELSE 0 END,
-                    CASE WHEN COL_LENGTH('[CG_Dashboard].dbo.PermissionAuditLog','Remarks') IS NOT NULL THEN 1 ELSE 0 END", conn, tx))
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up','NAVY_Official_Number') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up','SLCG_Official_Number') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up','SLCG_ID_TYPE') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up','Login_ID') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.UserPagePermissions','CreatedDate') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.UserPagePermissions','ModifiedDate') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN OBJECT_ID('" + BarDatabaseHelper.UserDbRef + @".dbo.PermissionAuditLog','U') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.PermissionAuditLog','PageUrl') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.PermissionAuditLog','OldValue') IS NOT NULL AND COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.PermissionAuditLog','NewValue') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.PermissionAuditLog','PerformedDate') IS NOT NULL THEN 1 ELSE 0 END,
+                    CASE WHEN COL_LENGTH('" + BarDatabaseHelper.UserDbRef + @".dbo.PermissionAuditLog','Remarks') IS NOT NULL THEN 1 ELSE 0 END", conn, tx))
             {
                 using (var rd = cmd.ExecuteReader())
                 {
@@ -175,7 +175,7 @@ namespace CG_Dashboard
             using (var conn = BarDatabaseHelper.GetBarConnection(bar))
             using (var cmd = new SqlCommand(@"
                 SELECT COUNT(1) FROM dbo.Bar_Purchases p
-                JOIN [CG_Dashboard].dbo.Member_Sign_Up m ON LTRIM(RTRIM(m.NIC_Number))=LTRIM(RTRIM(p.ReceivedByNIC))
+                JOIN " + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up m ON LTRIM(RTRIM(m.NIC_Number))=LTRIM(RTRIM(p.ReceivedByNIC))
                 WHERE p.PurchaseReference=@ref AND LTRIM(RTRIM(p.ReceivedByNIC))=LTRIM(RTRIM(@nic)) AND m.U_Status='Active'", conn))
             {
                 cmd.Parameters.AddWithValue("@ref", reference);
@@ -434,7 +434,7 @@ namespace CG_Dashboard
                     JOIN dbo.Bar_Suppliers s ON s.SupplierID=p.SupplierID
                     JOIN dbo.Bar_Purchase_Items pi ON pi.PurchaseID=p.PurchaseID
                     JOIN dbo.Bar_Items i ON i.ItemID=pi.ItemID
-                    LEFT JOIN [CG_Dashboard].dbo.Member_Sign_Up m ON LTRIM(RTRIM(m.NIC_Number))=LTRIM(RTRIM(p.ReceivedByNIC))
+                    LEFT JOIN " + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up m ON LTRIM(RTRIM(m.NIC_Number))=LTRIM(RTRIM(p.ReceivedByNIC))
                     LEFT JOIN [SLCG_HRMS].dbo.SLCG_Person hp ON LTRIM(RTRIM(hp.NATIONAL_ID))=LTRIM(RTRIM(p.ReceivedByNIC))
                     WHERE p.PurchaseReference IS NOT NULL
                       AND (@status='All' OR p.ApprovalStatus=@status)

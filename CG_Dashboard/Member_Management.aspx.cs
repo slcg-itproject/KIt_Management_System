@@ -24,11 +24,11 @@ namespace CG_Dashboard
                 return;
             }
             quickActivatePanel.Visible = false;
-            bool isSysAdmin = AccessControlService.IsAdministratorForCurrentUser();
-            pnlPendingRequests.Visible = isSysAdmin;
+            bool canManageQueue = AccessControlService.IsAdministratorForCurrentUser() || AccessControlService.HasAccess(Request.RawUrl);
+            pnlPendingRequests.Visible = canManageQueue;
             if (!IsPostBack)
             {
-                if (isSysAdmin)
+                if (canManageQueue)
                 {
                     LoadPendingRegistrationRequests();
                 }
@@ -46,9 +46,16 @@ namespace CG_Dashboard
             }
         }
 
+        protected override void OnPreRender(EventArgs e)
+        {
+            base.OnPreRender(e);
+            if (hdnAdminVerifyPassword != null)
+                hdnAdminVerifyPassword.Value = string.Empty;
+        }
+
         private void LoadPendingRegistrationRequests()
         {
-            if (!AccessControlService.IsAdministratorForCurrentUser())
+            if (!AccessControlService.IsAdministratorForCurrentUser() && !AccessControlService.HasAccess(Request.RawUrl))
             {
                 pnlPendingRequests.Visible = false;
                 return;
@@ -93,15 +100,133 @@ namespace CG_Dashboard
             }
         }
 
+        private void OpenReviewModal(string nicNumber)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(strcon))
+                using (SqlCommand cmd = new SqlCommand(@"
+                    SELECT TOP 1 NIC_Number, Initials, SurName, Name_with_Initials, Login_ID,
+                           NAVY_Official_Number, SLCG_ID_TYPE, SLCG_Official_Number,
+                           SLCG_Appoinment, email, Contact_No, Contact_No1
+                    FROM dbo.Member_Sign_Up
+                    WHERE NIC_Number = @NIC", con))
+                {
+                    cmd.Parameters.AddWithValue("@NIC", nicNumber);
+                    con.Open();
+                    using (var dr = cmd.ExecuteReader())
+                    {
+                        if (!dr.Read())
+                        {
+                            ShowAlert("Member record not found.", "error");
+                            return;
+                        }
+
+                        string fullName = Convert.ToString(dr["Name_with_Initials"]);
+                        if (string.IsNullOrWhiteSpace(fullName))
+                            fullName = (Convert.ToString(dr["Initials"]) + " " + Convert.ToString(dr["SurName"])).Trim();
+
+                        string loginId = Convert.ToString(dr["Login_ID"]);
+                        hfReviewNic.Value = Convert.ToString(dr["NIC_Number"]);
+                        hfReviewLoginId.Value = loginId;
+
+                        lblRevName.Text = Server.HtmlEncode(fullName);
+                        lblRevNic.Text = Server.HtmlEncode(Convert.ToString(dr["NIC_Number"]));
+                        lblRevLoginId.Text = Server.HtmlEncode(loginId);
+                        lblRevNavyNo.Text = Server.HtmlEncode(string.IsNullOrWhiteSpace(Convert.ToString(dr["NAVY_Official_Number"])) ? "-" : Convert.ToString(dr["NAVY_Official_Number"]));
+                        string slcgCombined = (Convert.ToString(dr["SLCG_ID_TYPE"]) + " " + Convert.ToString(dr["SLCG_Official_Number"])).Trim();
+                        lblRevSlcgNo.Text = Server.HtmlEncode(string.IsNullOrWhiteSpace(slcgCombined) ? "-" : slcgCombined);
+                        lblRevAppointment.Text = Server.HtmlEncode(string.IsNullOrWhiteSpace(Convert.ToString(dr["SLCG_Appoinment"])) ? "-" : Convert.ToString(dr["SLCG_Appoinment"]));
+                        lblRevEmail.Text = Server.HtmlEncode(string.IsNullOrWhiteSpace(Convert.ToString(dr["email"])) ? "-" : Convert.ToString(dr["email"]));
+
+                        string c1 = Convert.ToString(dr["Contact_No"]);
+                        string c2 = Convert.ToString(dr["Contact_No1"]);
+                        lblRevContact.Text = Server.HtmlEncode(string.IsNullOrWhiteSpace(c2) ? (string.IsNullOrWhiteSpace(c1) ? "-" : c1) : $"{c1} / {c2}");
+
+                        string block = ActivationBlockReason(nicNumber);
+                        if (block == null)
+                        {
+                            lblRevHrmsStatus.Text = "Verified Active in HRMS";
+                            lblRevHrmsStatus.CssClass = "small font-weight-bold text-success";
+                        }
+                        else
+                        {
+                            lblRevHrmsStatus.Text = Server.HtmlEncode(block);
+                            lblRevHrmsStatus.CssClass = "small font-weight-bold text-warning";
+                        }
+                    }
+                }
+
+                pnlMemberReviewModal.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                ShowAlert("Error loading review details: " + ex.Message, "error");
+            }
+        }
+
+        protected void btnCloseReviewModal_Click(object sender, EventArgs e)
+        {
+            pnlMemberReviewModal.Visible = false;
+        }
+
+        protected void btnLoadToFormOnly_Click(object sender, EventArgs e)
+        {
+            string nicNumber = hfReviewNic.Value;
+            pnlMemberReviewModal.Visible = false;
+            if (!string.IsNullOrWhiteSpace(nicNumber))
+            {
+                txtNICNumber.Text = nicNumber;
+                txtMemberSearchValue.Text = nicNumber;
+                ddlMemberSearchType.SelectedValue = "NIC_Number";
+                GetMemberByNIC(nicNumber);
+            }
+        }
+
+        protected void btnProceedToApproval_Click(object sender, EventArgs e)
+        {
+            string nicNumber = hfReviewNic.Value;
+            string loginId = hfReviewLoginId.Value;
+            if (string.IsNullOrWhiteSpace(nicNumber))
+            {
+                pnlMemberReviewModal.Visible = false;
+                return;
+            }
+            Response.Redirect(
+                $"~/Permission_Management.aspx?nic={Server.UrlEncode(nicNumber)}&login={Server.UrlEncode(loginId ?? "")}&approve=1",
+                false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
         protected void btnRefreshPending_Click(object sender, EventArgs e)
         {
             LoadPendingRegistrationRequests();
             LoadAllMembers();
         }
 
+        private bool VerifyCurrentAdminPassword(string actionDescription)
+        {
+            string enteredPassword = hdnAdminVerifyPassword.Value ?? "";
+            hdnAdminVerifyPassword.Value = string.Empty;
+
+            string pwdError;
+            if (!PermissionManager.VerifyActiveUserPassword(
+                Session["NIC_Number"] as string,
+                Session["Login_ID"] as string,
+                enteredPassword,
+                out pwdError))
+            {
+                ShowAlert(string.IsNullOrWhiteSpace(pwdError)
+                    ? $"Password verification failed. {actionDescription} cancelled."
+                    : pwdError, "error");
+                return false;
+            }
+            return true;
+        }
+
         protected void gvPendingRequests_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (!AccessControlService.IsAdministratorForCurrentUser())
+            if (!AccessControlService.IsAdministratorForCurrentUser() && !AccessControlService.HasActions(Request.RawUrl))
             {
                 Response.Redirect("~/AccessDenied.aspx");
                 return;
@@ -116,16 +241,15 @@ namespace CG_Dashboard
 
             if (string.Equals(e.CommandName, "ReviewRequest", StringComparison.OrdinalIgnoreCase))
             {
-                txtNICNumber.Text = nicNumber;
-                txtMemberSearchValue.Text = nicNumber;
-                ddlMemberSearchType.SelectedValue = "NIC_Number";
-                GetMemberByNIC(nicNumber);
-                ShowAlert("Pending registration loaded for review below.", "info");
+                OpenReviewModal(nicNumber);
                 return;
             }
 
             if (string.Equals(e.CommandName, "ApproveRequest", StringComparison.OrdinalIgnoreCase))
             {
+                if (!VerifyCurrentAdminPassword("Approval"))
+                    return;
+
                 var block = ActivationBlockReason(nicNumber);
                 if (block != null)
                 {
@@ -176,6 +300,9 @@ namespace CG_Dashboard
 
             if (string.Equals(e.CommandName, "RejectRequest", StringComparison.OrdinalIgnoreCase))
             {
+                if (!VerifyCurrentAdminPassword("Rejection"))
+                    return;
+
                 if (PermissionManager.IsProtectedSuperAdminNic(nicNumber))
                 {
                     ShowAlert("This protected administrator account cannot be rejected.", "warning");
@@ -302,16 +429,31 @@ namespace CG_Dashboard
                             Clearance_level 
                         FROM Member_Sign_Up";
 
-                    if (!string.IsNullOrEmpty(filterColumn) && !string.IsNullOrEmpty(filterValue))
+                    if (!string.IsNullOrEmpty(filterValue))
                     {
-                        query += " WHERE " + filterColumn + " LIKE @FilterValue";
+                        if (string.Equals(filterColumn, "ALL", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(filterColumn))
+                        {
+                            query += @" WHERE NIC_Number LIKE @FilterValue
+                                           OR Initials LIKE @FilterValue
+                                           OR SurName LIKE @FilterValue
+                                           OR Name_with_Initials LIKE @FilterValue
+                                           OR NAVY_Official_Number LIKE @FilterValue
+                                           OR SLCG_Official_Number LIKE @FilterValue
+                                           OR Login_ID LIKE @FilterValue
+                                           OR email LIKE @FilterValue
+                                           OR Contact_No LIKE @FilterValue";
+                        }
+                        else
+                        {
+                            query += " WHERE " + filterColumn + " LIKE @FilterValue";
+                        }
                     }
 
                     query += " ORDER BY Name_with_Initials";
 
                     SqlCommand cmd = new SqlCommand(query, con);
 
-                    if (!string.IsNullOrEmpty(filterColumn) && !string.IsNullOrEmpty(filterValue))
+                    if (!string.IsNullOrEmpty(filterValue))
                     {
                         cmd.Parameters.AddWithValue("@FilterValue", "%" + filterValue + "%");
                     }
@@ -642,6 +784,12 @@ ORDER BY CASE WHEN NATIONAL_ID=@nic THEN 0 ELSE 1 END", connection))
                         cmd.ExecuteNonQuery();
                     }
 
+                    PermissionManager.LogUserActivity(
+                        nicNumber,
+                        status == "Active" ? "AccountActivated" : (status == "Deactive" ? "AccountDeactivated" : "AccountStatusUpdated"),
+                        $"Account status updated to {status}",
+                        "/Member_Management.aspx");
+
                     ShowAlert($"Member status has been updated to: {status}", "success");
                     LoadPendingRegistrationRequests();
                     LoadAllMembers();
@@ -779,20 +927,17 @@ ORDER BY CASE WHEN NATIONAL_ID=@nic THEN 0 ELSE 1 END", connection))
             btnSuspend.Enabled = btnDeactivate.Enabled = btnDeleteUser.Enabled = btnUpdateAdditional.Enabled = ddlUserType.Enabled = true;
         }
 
-        // Filter System Users
+        // Unified LIKE Filter for System Users
         protected void btnFilterUsers_Click(object sender, EventArgs e)
         {
-            string searchType = ddlSystemUserSearchType.SelectedValue;
             string searchValue = txtSystemUserSearch.Text.Trim();
+            LoadAllMembers("ALL", searchValue);
+        }
 
-            if (string.IsNullOrWhiteSpace(searchValue))
-            {
-                ShowAlert("Please enter a search value to filter", "warning");
-                LoadAllMembers();
-                return;
-            }
-
-            LoadAllMembers(searchType, searchValue);
+        protected void btnClearUserFilter_Click(object sender, EventArgs e)
+        {
+            txtSystemUserSearch.Text = "";
+            LoadAllMembers();
         }
 
         // GridView Row DataBound for custom styling
@@ -822,17 +967,32 @@ ORDER BY CASE WHEN NATIONAL_ID=@nic THEN 0 ELSE 1 END", connection))
             }
         }
 
-        // GridView Selected Index Changed - Load selected user
+        protected void GridView1_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (string.Equals(e.CommandName, "ActivateUser", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!VerifyCurrentAdminPassword("Activation")) return;
+                string nicNumber = Convert.ToString(e.CommandArgument)?.Trim();
+                if (!string.IsNullOrWhiteSpace(nicNumber))
+                    UpdateMemberStatus(nicNumber, "Active");
+            }
+            else if (string.Equals(e.CommandName, "DeactivateUser", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!VerifyCurrentAdminPassword("Deactivation")) return;
+                string nicNumber = Convert.ToString(e.CommandArgument)?.Trim();
+                if (!string.IsNullOrWhiteSpace(nicNumber))
+                    UpdateMemberStatus(nicNumber, "Deactive");
+            }
+        }
+
+        // GridView Selected Index Changed - Open Member Details Popup
         protected void GridView1_SelectedIndexChanged(object sender, EventArgs e)
         {
             GridViewRow row = GridView1.SelectedRow;
             if (row != null)
             {
                 string nicNumber = GridView1.DataKeys[row.RowIndex].Value.ToString();
-                txtNICNumber.Text = nicNumber;
-                txtMemberSearchValue.Text = nicNumber;
-                GetMemberByNIC(nicNumber);
-                ShowAlert("Member loaded successfully", "success");
+                OpenReviewModal(nicNumber);
             }
         }
 

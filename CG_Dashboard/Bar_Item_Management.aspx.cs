@@ -62,6 +62,11 @@ namespace CG_Dashboard
                 if (quickMode)
                 {
                     LoadQuickSearchFilters(isAdmin);
+                    string reqStock = (Request.QueryString["stock"] ?? "").Trim().ToUpperInvariant();
+                    if (!string.IsNullOrEmpty(reqStock) && ddlQsStockFilter.Items.FindByValue(reqStock) != null)
+                    {
+                        ddlQsStockFilter.SelectedValue = reqStock;
+                    }
                     LoadQuickSearchGrid();
                 }
                 else

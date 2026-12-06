@@ -410,6 +410,72 @@
             }
         }
 
+        function filterSystemUsersLive(query) {
+            var q = (query || '').trim();
+            var grid = document.getElementById('<%= GridView1.ClientID %>');
+            if (!grid) return;
+
+            if (typeof $ !== 'undefined' && $.fn && $.fn.DataTable && $.fn.DataTable.isDataTable(grid)) {
+                $(grid).DataTable().search(q).draw();
+                return;
+            }
+
+            var lower = q.toLowerCase();
+            var rows = grid.querySelectorAll('tbody tr');
+            rows.forEach(function (row) {
+                if (row.querySelector('th')) return;
+                var text = (row.textContent || row.innerText || '').toLowerCase();
+                row.style.display = (!lower || text.indexOf(lower) !== -1) ? '' : 'none';
+            });
+        }
+
+        function verifyQueueActionPassword(btn, actionLabel) {
+            var pwdField = document.getElementById('<%= hdnAdminVerifyPassword.ClientID %>');
+            if (!pwdField || !btn) return false;
+            pwdField.value = '';
+
+            var isReject = actionLabel === 'Reject' || actionLabel === 'Deactivate';
+            if (typeof Swal === 'undefined') {
+                var fallbackPwd = window.prompt('Enter your login password to ' + actionLabel.toLowerCase() + ' this user:');
+                if (!fallbackPwd || !fallbackPwd.trim()) return false;
+                pwdField.value = fallbackPwd;
+                return true;
+            }
+
+            Swal.fire({
+                title: actionLabel + ' User Account?',
+                text: isReject
+                    ? 'Enter your logged-in password to ' + actionLabel.toLowerCase() + ' this account.'
+                    : 'Enter your logged-in password to activate this account.',
+                icon: isReject ? 'warning' : 'question',
+                input: 'password',
+                inputPlaceholder: 'Enter your current login password',
+                inputAttributes: {
+                    autocapitalize: 'off',
+                    autocorrect: 'off',
+                    autocomplete: 'current-password'
+                },
+                showCancelButton: true,
+                confirmButtonColor: isReject ? '#d33' : '#28a745',
+                confirmButtonText: 'Verify & ' + actionLabel,
+                cancelButtonText: 'Cancel',
+                preConfirm: function (value) {
+                    if (!value || !value.trim()) {
+                        Swal.showValidationMessage('Please enter your login password.');
+                        return false;
+                    }
+                    return value;
+                }
+            }).then(function (result) {
+                if (result.isConfirmed && result.value) {
+                    pwdField.value = result.value;
+                    __doPostBack(btn.name, '');
+                }
+            });
+
+            return false;
+        }
+
         function refreshDataTable() {
             setTimeout(function () {
                 initializeDataTable();
@@ -421,6 +487,62 @@
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder3" runat="server">
     <div class="container-fluid py-4 animate-fade">
         <asp:Panel ID="adminPanel" runat="server">
+        <asp:HiddenField ID="hdnAdminVerifyPassword" runat="server" EnableViewState="false" />
+
+        <!-- Member Registration Review Popup Modal -->
+        <asp:Panel ID="pnlMemberReviewModal" runat="server" Visible="false"
+            Style="position:fixed;inset:0;background:rgba(15,41,61,0.58);z-index:1060;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
+            <div class="card-modern mb-0" style="max-width:720px;width:100%;box-shadow:0 24px 60px rgba(15,41,61,0.32);">
+                <div class="card-header-gradient text-white" style="background:linear-gradient(135deg,#0f5478 0%,#1b7fa8 100%);">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="user-avatar-sm d-inline-flex align-items-center justify-content-center rounded-circle mr-3" style="width:42px;height:42px;background:rgba(255,255,255,0.18);color:#fff;">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 font-weight-bold text-white">Member Registration Review</h4>
+                                <small style="color:rgba(255,255,255,0.85);">Verify applicant details before granting approval &amp; assigning module role</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-warning bg-warning text-dark px-3 py-2 rounded-pill font-weight-bold">Pending</span>
+                    </div>
+                </div>
+                <div class="p-4 bg-white">
+                    <asp:HiddenField ID="hfReviewNic" runat="server" />
+                    <asp:HiddenField ID="hfReviewLoginId" runat="server" />
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="p-3 rounded border bg-light h-100">
+                                <div class="text-muted small font-weight-bold text-uppercase mb-2">Identity &amp; Account</div>
+                                <div class="mb-2"><span class="text-muted small d-block">Full Name</span><strong class="text-dark"><asp:Label ID="lblRevName" runat="server" /></strong></div>
+                                <div class="mb-2"><span class="text-muted small d-block">NIC Number</span><strong class="text-dark"><asp:Label ID="lblRevNic" runat="server" /></strong></div>
+                                <div class="mb-2"><span class="text-muted small d-block">Auto-Generated Login ID</span><span class="badge badge-primary bg-primary px-2 py-1"><asp:Label ID="lblRevLoginId" runat="server" /></span></div>
+                                <div><span class="text-muted small d-block">HRMS Availability</span><asp:Label ID="lblRevHrmsStatus" runat="server" CssClass="small font-weight-bold" /></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="p-3 rounded border bg-light h-100">
+                                <div class="text-muted small font-weight-bold text-uppercase mb-2">Service &amp; Contact</div>
+                                <div class="mb-2"><span class="text-muted small d-block">Navy Official No.</span><strong class="text-dark"><asp:Label ID="lblRevNavyNo" runat="server" /></strong></div>
+                                <div class="mb-2"><span class="text-muted small d-block">SLCG ID / Official No.</span><strong class="text-dark"><asp:Label ID="lblRevSlcgNo" runat="server" /></strong></div>
+                                <div class="mb-2"><span class="text-muted small d-block">Appointment</span><strong class="text-dark"><asp:Label ID="lblRevAppointment" runat="server" /></strong></div>
+                                <div class="mb-2"><span class="text-muted small d-block">Email</span><strong class="text-dark"><asp:Label ID="lblRevEmail" runat="server" /></strong></div>
+                                <div><span class="text-muted small d-block">Contact No.</span><strong class="text-dark"><asp:Label ID="lblRevContact" runat="server" /></strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top" style="gap:10px;">
+                        <div>
+                            <asp:Button ID="btnCloseReviewModal" runat="server" Text="Close" CssClass="btn btn-outline-secondary" OnClick="btnCloseReviewModal_Click" CausesValidation="false" />
+                        </div>
+                        <asp:Button ID="btnProceedToApproval" runat="server"
+                            Text="Proceed to Grant Approval &amp; Assign Role &#8594;"
+                            CssClass="btn btn-success btn-lg font-weight-bold shadow-sm px-4"
+                            OnClick="btnProceedToApproval_Click" CausesValidation="false" />
+                    </div>
+                </div>
+            </div>
+        </asp:Panel>
 
         <!-- Pending User Registration Request Queue (System Administrator) -->
         <asp:Panel ID="pnlPendingRequests" runat="server" CssClass="card-modern">
@@ -479,33 +601,30 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Actions">
                                 <ItemTemplate>
-                                    <div class="d-flex flex-wrap" style="gap:6px;">
-                                        <asp:Button ID="btnApproveRequest" runat="server"
-                                            Text="Approve" CommandName="ApproveRequest"
-                                            CommandArgument='<%# Eval("NIC_Number") %>'
-                                            CssClass="btn btn-sm btn-success" CausesValidation="false" />
+                                    <div class="d-flex flex-nowrap align-items-center" style="gap:6px;">
                                         <asp:Button ID="btnReviewRequest" runat="server"
-                                            Text="Review" CommandName="ReviewRequest"
+                                            Text="View" CommandName="ReviewRequest"
                                             CommandArgument='<%# Eval("NIC_Number") %>'
-                                            CssClass="btn btn-sm btn-outline-primary" CausesValidation="false" />
+                                            CssClass="btn btn-sm btn-primary" CausesValidation="false" />
                                         <asp:Button ID="btnRejectRequest" runat="server"
                                             Text="Reject" CommandName="RejectRequest"
                                             CommandArgument='<%# Eval("NIC_Number") %>'
                                             CssClass="btn btn-sm btn-outline-danger" CausesValidation="false"
-                                            OnClientClick="return confirm('Reject this registration request and set account status to Deactive?');" />
+                                            OnClientClick="return verifyQueueActionPassword(this, 'Reject');" />
                                     </div>
                                 </ItemTemplate>
                             </asp:TemplateField>
                         </Columns>
                         <AlternatingRowStyle BackColor="#F8FAFC" />
-                        <HeaderStyle CssClass="text-white" />
+                        <HeaderStyle BackColor="#0f5478" ForeColor="#ffffff" Font-Bold="true" />
                         <RowStyle CssClass="border-bottom" />
                     </asp:GridView>
                 </div>
             </div>
         </asp:Panel>
 
-        <!-- Member Management Panel (Top) -->
+        <!-- Member Management Panel (Hidden - details open in Review popup) -->
+        <asp:Panel ID="pnlMemberManagementCard" runat="server" Visible="false">
         <div class="card-modern">
             <div class="card-header-gradient text-white">
                 <div class="d-flex align-items-center justify-content-between flex-wrap">
@@ -712,6 +831,7 @@
                 </div>
             </div>
         </div>
+        </asp:Panel>
 
         <!-- System Users Panel (Below Member Management) -->
         <div class="card-modern">
@@ -733,24 +853,19 @@
             </div>
             
             <div class="p-4">
-                <!-- System Users Search Filter -->
+                <!-- Unified System Users Search Filter -->
                 <div class="info-box mb-3">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <label class="form-label-modern">Search By</label>
-                            <asp:DropDownList ID="ddlSystemUserSearchType" runat="server" CssClass="form-select form-select-modern">
-                                <asp:ListItem Text="Name with Initials" Value="Name_with_Initials"></asp:ListItem>
-                                <asp:ListItem Text="NIC Number" Value="NIC_Number"></asp:ListItem>
-                                <asp:ListItem Text="Email" Value="email"></asp:ListItem>
-                                <asp:ListItem Text="NAVY Official Number" Value="NAVY_Official_Number"></asp:ListItem>
+                    <div class="row align-items-end">
+                        <div class="col-md-9 mb-2 mb-md-0">
+                            <label class="form-label-modern">Quick Search (Name, NIC, Official No., Login ID, Email, or Contact)</label>
+                            <asp:TextBox ID="txtSystemUserSearch" runat="server" CssClass="form-control form-control-modern w-100" placeholder="Type name, NIC, Navy/SLCG official number, Login ID, email, or phone..." oninput="filterSystemUsersLive(this.value);"></asp:TextBox>
+                            <asp:DropDownList ID="ddlSystemUserSearchType" runat="server" Visible="false">
+                                <asp:ListItem Text="All" Value="ALL"></asp:ListItem>
                             </asp:DropDownList>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label-modern">Search Value</label>
-                            <asp:TextBox ID="txtSystemUserSearch" runat="server" CssClass="form-control form-control-modern" placeholder="Enter search value..."></asp:TextBox>
-                        </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <asp:Button ID="btnFilterUsers" runat="server" CssClass="btn btn-gradient btn-modern w-100" Text="Filter" OnClick="btnFilterUsers_Click" />
+                        <div class="col-md-3 d-flex" style="gap:8px;">
+                            <asp:Button ID="btnFilterUsers" runat="server" CssClass="btn btn-gradient btn-modern w-100" Text="Search" OnClick="btnFilterUsers_Click" CausesValidation="false" />
+                            <asp:Button ID="btnClearUserFilter" runat="server" CssClass="btn btn-outline-secondary btn-modern" Text="Clear" OnClick="btnClearUserFilter_Click" CausesValidation="false" />
                         </div>
                     </div>
                 </div>
@@ -759,9 +874,26 @@
                     <asp:GridView class="table table-custom table-hover" ID="GridView1" runat="server" 
                         AutoGenerateColumns="False" GridLines="None" Width="100%"
                         OnRowDataBound="GridView1_RowDataBound" OnSelectedIndexChanged="GridView1_SelectedIndexChanged"
+                        OnRowCommand="GridView1_RowCommand"
                         DataKeyNames="NIC_Number">
                         <Columns>
-                            <asp:CommandField ShowSelectButton="True" SelectText="Load" HeaderText="Load" ButtonType="Button" ControlStyle-CssClass="btn btn-sm btn-outline-primary" />
+                            <asp:CommandField ShowSelectButton="True" SelectText="View" HeaderText="Details" ButtonType="Button" ControlStyle-CssClass="btn btn-sm btn-primary" />
+                            <asp:TemplateField HeaderText="Account">
+                                <ItemTemplate>
+                                    <asp:Button ID="btnGridActivate" runat="server"
+                                        Text="Activate" CommandName="ActivateUser"
+                                        CommandArgument='<%# Eval("NIC_Number") %>'
+                                        Visible='<%# !string.Equals(Convert.ToString(Eval("U_Status")).Trim(), "Active", StringComparison.OrdinalIgnoreCase) %>'
+                                        CssClass="btn btn-sm btn-success" CausesValidation="false"
+                                        OnClientClick="return verifyQueueActionPassword(this, 'Activate');" />
+                                    <asp:Button ID="btnGridDeactivate" runat="server"
+                                        Text="Deactivate" CommandName="DeactivateUser"
+                                        CommandArgument='<%# Eval("NIC_Number") %>'
+                                        Visible='<%# string.Equals(Convert.ToString(Eval("U_Status")).Trim(), "Active", StringComparison.OrdinalIgnoreCase) %>'
+                                        CssClass="btn btn-sm btn-outline-danger" CausesValidation="false"
+                                        OnClientClick="return verifyQueueActionPassword(this, 'Deactivate');" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:BoundField DataField="NIC_Number" HeaderText="NIC Number" SortExpression="NIC_Number" />
                             <asp:BoundField DataField="Name_with_Initials" HeaderText="Name with Initials" SortExpression="Name_with_Initials" />
                             <asp:BoundField DataField="email" HeaderText="Email" SortExpression="email" />
@@ -773,7 +905,7 @@
                             <asp:BoundField DataField="Clearance_level" HeaderText="Clearance Level" SortExpression="Clearance_level" />
                         </Columns>
                         <AlternatingRowStyle BackColor="#F8FAFC" />
-                        <HeaderStyle CssClass="text-white" />
+                        <HeaderStyle BackColor="#0f5478" ForeColor="#ffffff" Font-Bold="true" />
                         <RowStyle CssClass="border-bottom" />
                     </asp:GridView>
                 </div>

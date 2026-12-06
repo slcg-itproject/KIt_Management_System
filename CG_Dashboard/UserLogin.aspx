@@ -8,6 +8,104 @@
     <title>Sri Lanka Coast Guard | Organisational Management System</title>
     <link rel="stylesheet" href="css/user-login.css?v=20261205c" />
     <script src="js/user-login.js?v=20261205c" defer></script>
+    <style>
+        .forgot-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 41, 61, 0.56);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .forgot-modal-backdrop.is-open {
+            display: flex;
+        }
+        .forgot-modal-card {
+            background: #ffffff;
+            border: 1px solid #dce5ee;
+            border-radius: 16px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(15, 41, 61, 0.28);
+            overflow: hidden;
+        }
+        .forgot-modal-head {
+            background: linear-gradient(135deg, #0f5478 0%, #1b7fa8 100%);
+            color: #ffffff;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .forgot-modal-head h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+        .forgot-close-btn {
+            background: rgba(255, 255, 255, 0.18);
+            border: none;
+            color: #ffffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .forgot-modal-body {
+            padding: 20px;
+        }
+        .forgot-field {
+            margin-bottom: 14px;
+        }
+        .forgot-field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0f293d;
+            margin-bottom: 6px;
+        }
+        .forgot-field input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+        .forgot-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .forgot-btn-cancel {
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #334155;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .forgot-btn-submit {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            background: #0f5478;
+            color: #ffffff;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .forgot-status-msg {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
     <form id="form1" runat="server" class="login-page">
@@ -54,7 +152,11 @@
                     </div>
 
                     <asp:Button ID="Button1" runat="server" Text="Sign In" CssClass="sign-in-button" OnClick="Button1_Click" />
-                    <p class="account-help">Need an account? <a href="UserSignup.aspx">Register here</a></p>
+                    <p class="account-help">
+                        Need an account? <a href="UserSignup.aspx">Register here</a>
+                        &nbsp;&middot;&nbsp;
+                        <a href="javascript:void(0);" onclick="openForgotPwdModal();">Forgot Password?</a>
+                    </p>
                     <div class="card-divider"></div>
                     <p class="support-note">For login or permission assistance, please contact your Bar Administrator or SLCG IT.</p>
                 </div>
@@ -65,6 +167,62 @@
             <span>SRI LANKA COAST GUARD &middot; ORGANISATIONAL MANAGEMENT SYSTEM</span>
             <span>v<%= typeof(CG_Dashboard.UserLogin).Assembly.GetName().Version.ToString() %></span>
         </footer>
+
+        <asp:Panel ID="pnlForgotPwdModal" runat="server" CssClass="forgot-modal-backdrop" ClientIDMode="Static">
+            <div class="forgot-modal-card" role="dialog" aria-modal="true" aria-labelledby="forgotPwdTitle">
+                <div class="forgot-modal-head">
+                    <h3 id="forgotPwdTitle">Request Password Reset</h3>
+                    <button type="button" class="forgot-close-btn" onclick="closeForgotPwdModal();" aria-label="Close">&times;</button>
+                </div>
+                <div class="forgot-modal-body">
+                    <p style="margin-top:0;font-size:0.88rem;color:#475569;">Enter your registered Official Number and Phone Number to send a password change request to the System Administrator.</p>
+                    <asp:Label ID="lblForgotPwdMsg" runat="server" CssClass="forgot-status-msg" />
+                    <div class="forgot-field">
+                        <label for="txtForgotOfficialNo">Official Number (SLN) *</label>
+                        <asp:TextBox ID="txtForgotOfficialNo" runat="server" ClientIDMode="Static" placeholder="e.g. NRT 2860" MaxLength="50" />
+                    </div>
+                    <div class="forgot-field">
+                        <label for="txtForgotPhoneNo">Registered Phone Number *</label>
+                        <asp:TextBox ID="txtForgotPhoneNo" runat="server" ClientIDMode="Static" placeholder="e.g. 0711805322" MaxLength="30" />
+                    </div>
+                    <div class="forgot-modal-actions">
+                        <button type="button" class="forgot-btn-cancel" onclick="closeForgotPwdModal();">Cancel</button>
+                        <asp:Button ID="btnSubmitForgotPwd" runat="server"
+                            Text="Send Password Change Request"
+                            CssClass="forgot-btn-submit"
+                            CausesValidation="false"
+                            UseSubmitBehavior="true"
+                            formnovalidate="formnovalidate"
+                            OnClientClick="return prepareForgotPwdSubmit();"
+                            OnClick="btnSubmitForgotPwd_Click" />
+                    </div>
+                </div>
+            </div>
+        </asp:Panel>
+
+        <script type="text/javascript">
+            function openForgotPwdModal() {
+                var modal = document.getElementById('pnlForgotPwdModal');
+                if (modal) modal.classList.add('is-open');
+            }
+            function closeForgotPwdModal() {
+                var modal = document.getElementById('pnlForgotPwdModal');
+                if (modal) modal.classList.remove('is-open');
+            }
+            function prepareForgotPwdSubmit() {
+                var off = document.getElementById('txtForgotOfficialNo');
+                var ph = document.getElementById('txtForgotPhoneNo');
+                if (!off || !off.value.trim() || !ph || !ph.value.trim()) {
+                    alert('Please enter both your Official Number and registered Phone Number.');
+                    return false;
+                }
+                var u = document.getElementById('TextBox1');
+                var p = document.getElementById('TextBox2');
+                if (u) u.removeAttribute('required');
+                if (p) p.removeAttribute('required');
+                return true;
+            }
+        </script>
     </form>
 </body>
 </html>

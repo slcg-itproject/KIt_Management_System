@@ -15,9 +15,9 @@ namespace CG_Dashboard
             var caps = StockAuthorizationService.GetSchemaCaps(conn, tx);
             string sql = @"
                 SELECT COUNT(1)
-                FROM [CG_Dashboard].dbo.Member_Sign_Up m
+                FROM " + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up m
                 " + StockAuthorizationService.BuildMemberToPersonOuterApply(caps, "m", "p") + @"
-                JOIN [CG_Dashboard].dbo.UserPagePermissions up WITH (UPDLOCK,HOLDLOCK)
+                JOIN " + BarDatabaseHelper.UserDbRef + @".dbo.UserPagePermissions up WITH (UPDLOCK,HOLDLOCK)
                   ON LTRIM(RTRIM(up.NIC_Number))=LTRIM(RTRIM(m.NIC_Number)) AND up.PageUrl=@page
                 WHERE LTRIM(RTRIM(m.NIC_Number)) = LTRIM(RTRIM(@actor))
                   AND LTRIM(RTRIM(m.NIC_Number)) <> LTRIM(RTRIM(@submitter))
@@ -488,8 +488,8 @@ namespace CG_Dashboard
                            CASE WHEN @bar='SeniorSailors' THEN 'Senior Sailors' ELSE 'Officers' END BarType
                     FROM dbo.Bar_Purchases p JOIN dbo.Bar_Suppliers s ON s.SupplierID=p.SupplierID
                     WHERE p.PurchaseReference=@ref AND (LTRIM(RTRIM(p.ReceivedByNIC))=LTRIM(RTRIM(@nic)) OR @super=1 OR EXISTS (
-                        SELECT 1 FROM [CG_Dashboard].dbo.UserPagePermissions up
-                        JOIN [CG_Dashboard].dbo.Member_Sign_Up m ON LTRIM(RTRIM(m.NIC_Number))=LTRIM(RTRIM(up.NIC_Number))
+                        SELECT 1 FROM " + BarDatabaseHelper.UserDbRef + @".dbo.UserPagePermissions up
+                        JOIN " + BarDatabaseHelper.UserDbRef + @".dbo.Member_Sign_Up m ON LTRIM(RTRIM(m.NIC_Number))=LTRIM(RTRIM(up.NIC_Number))
                         " + StockAuthorizationService.BuildMemberToPersonOuterApply(caps, "m", "hp") + @"
                         WHERE LTRIM(RTRIM(up.NIC_Number))=LTRIM(RTRIM(@nic)) AND up.PageUrl=@page AND up.AllowAccess=1
                           AND m.U_Status='Active'
@@ -701,8 +701,8 @@ namespace CG_Dashboard
                         }
                         // Complete any historic request from the retired Inbox workflow if INBOX exists.
                         using (var cmd = new SqlCommand(@"
-                            IF OBJECT_ID('[CG_Dashboard].dbo.INBOX', 'U') IS NOT NULL
-                                UPDATE [CG_Dashboard].dbo.INBOX SET MSG_Status='Completed'
+                            IF OBJECT_ID('" + BarDatabaseHelper.UserDbRef + @".dbo.INBOX', 'U') IS NOT NULL
+                                UPDATE " + BarDatabaseHelper.UserDbRef + @".dbo.INBOX SET MSG_Status='Completed'
                                 WHERE MSG_RefID=@ref AND MSG_Type='BAR_PURCHASE_APPROVAL'
                                   AND MSG_Status='Pending';", conn, tx))
                         {

@@ -15,6 +15,22 @@ namespace CG_Dashboard
     {
 
         protected global::System.Web.UI.WebControls.Panel adminPanel;
+        protected global::System.Web.UI.WebControls.HiddenField hdnAdminVerifyPassword;
+        protected global::System.Web.UI.WebControls.Panel pnlMemberReviewModal;
+        protected global::System.Web.UI.WebControls.HiddenField hfReviewNic;
+        protected global::System.Web.UI.WebControls.HiddenField hfReviewLoginId;
+        protected global::System.Web.UI.WebControls.Label lblRevName;
+        protected global::System.Web.UI.WebControls.Label lblRevNic;
+        protected global::System.Web.UI.WebControls.Label lblRevLoginId;
+        protected global::System.Web.UI.WebControls.Label lblRevHrmsStatus;
+        protected global::System.Web.UI.WebControls.Label lblRevNavyNo;
+        protected global::System.Web.UI.WebControls.Label lblRevSlcgNo;
+        protected global::System.Web.UI.WebControls.Label lblRevAppointment;
+        protected global::System.Web.UI.WebControls.Label lblRevEmail;
+        protected global::System.Web.UI.WebControls.Label lblRevContact;
+        protected global::System.Web.UI.WebControls.Button btnCloseReviewModal;
+        protected global::System.Web.UI.WebControls.Button btnProceedToApproval;
+        protected global::System.Web.UI.WebControls.Panel pnlMemberManagementCard;
         protected global::System.Web.UI.WebControls.Panel pnlPendingRequests;
         protected global::System.Web.UI.WebControls.Label lblPendingRequestCount;
         protected global::System.Web.UI.WebControls.Button btnRefreshPending;
@@ -295,6 +311,7 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnFilterUsers;
+        protected global::System.Web.UI.WebControls.Button btnClearUserFilter;
 
         /// <summary>
         /// GridView1 control.

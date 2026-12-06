@@ -40,5 +40,10 @@ namespace CG_Dashboard
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button Button1;
+        protected global::System.Web.UI.WebControls.Panel pnlForgotPwdModal;
+        protected global::System.Web.UI.WebControls.Label lblForgotPwdMsg;
+        protected global::System.Web.UI.WebControls.TextBox txtForgotOfficialNo;
+        protected global::System.Web.UI.WebControls.TextBox txtForgotPhoneNo;
+        protected global::System.Web.UI.WebControls.Button btnSubmitForgotPwd;
     }
 }
