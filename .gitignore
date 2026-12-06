@@ -9,9 +9,9 @@
 bin/
 obj/
 packages/
-CG_Dashboard/bin/
-CG_Dashboard/obj/
-CG_Dashboard/packages/
+SLCG_ExtSystems/bin/
+SLCG_ExtSystems/obj/
+SLCG_ExtSystems/packages/
 *.Publish.xml
 
 # Duplicate / nested backup directory
@@ -27,7 +27,7 @@ CG_Dashboard/CG_Dashboard/
 
 # Logs & runtime uploads
 *.log
-CG_Dashboard/Uploads/
+SLCG_ExtSystems/Uploads/
 
 # Generated test staging / harnesses / screenshots / pdfs
 tests/*-staging/
