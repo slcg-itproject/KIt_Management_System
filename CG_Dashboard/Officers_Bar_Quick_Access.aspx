@@ -214,27 +214,6 @@
                 </a>
             </asp:Panel>
 
-            <asp:Panel ID="pnlReports" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
-                <a href="Bar_Reports.aspx?bar=Officers&mode=hub" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
-                    <div class="card-body d-flex flex-column justify-content-between p-4">
-                        <div class="speed-access-header">
-                            <span class="speed-access-icon speed-icon-reports">
-                                <i class="fas fa-chart-line"></i>
-                            </span>
-                            <div>
-                                <h5 class="card-title font-weight-bold mb-1">Report and Analysis</h5>
-                                <p class="card-text text-muted small mb-0">Open Daily Transaction Report or Account Reports (Cross-Account, Cash Book &amp; Profit &amp; Loss).</p>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="btn btn-dark btn-block font-weight-bold w-100">
-                                <i class="fas fa-arrow-right mr-1"></i> Open Report and Analysis
-                            </span>
-                        </div>
-                    </div>
-                </a>
-            </asp:Panel>
-
             <asp:Panel ID="pnlAdminUser" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
                 <a href="Bar_Settlement_Recovery.aspx?bar=Officers&mode=admin" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
                     <div class="card-body d-flex flex-column justify-content-between p-4">
@@ -250,6 +229,27 @@
                         <div>
                             <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #b45309; border-color: #b45309;">
                                 <i class="fas fa-arrow-right mr-1"></i> Open Admin User
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlReports" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
+                <a href="Bar_Reports.aspx?bar=Officers&mode=hub" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="speed-access-header">
+                            <span class="speed-access-icon speed-icon-reports">
+                                <i class="fas fa-chart-line"></i>
+                            </span>
+                            <div>
+                                <h5 class="card-title font-weight-bold mb-1">Report and Analysis</h5>
+                                <p class="card-text text-muted small mb-0">Open Daily Transaction Report or Account Reports (Cross-Account, Cash Book &amp; Profit &amp; Loss).</p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="btn btn-dark btn-block font-weight-bold w-100">
+                                <i class="fas fa-arrow-right mr-1"></i> Open Report and Analysis
                             </span>
                         </div>
                     </div>

@@ -410,8 +410,8 @@ namespace CG_Dashboard
                 if (Session["Clearance_level"] != null)
                 {
                     Label4.Text = Session["Clearance_level"].ToString();
-                    Label10.Visible = true;
-                    Label4.Visible = true;
+                    Label10.Visible = false;
+                    Label4.Visible = false;
                 }
                 if (Session["U_Status"] != null)
                 {

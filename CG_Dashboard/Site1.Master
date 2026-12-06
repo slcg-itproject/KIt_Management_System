@@ -153,12 +153,11 @@
                 <asp:Label ID="Label6" runat="server" CssClass="slcg-user-name">*</asp:Label>
             </span>
 
-            <span class="slcg-role-chip" title="User role and clearance level">
+            <span class="slcg-role-chip" title="User role">
                 <asp:Label ID="Label9" runat="server" CssClass="sr-only">User Type:</asp:Label>
                 <asp:Label ID="Label3" runat="server">*</asp:Label>
-                <span class="slcg-chip-sep" aria-hidden="true">&middot;</span>
-                <asp:Label ID="Label10" runat="server" CssClass="sr-only">Clearance:</asp:Label>
-                <asp:Label ID="Label4" runat="server">*</asp:Label>
+                <asp:Label ID="Label10" runat="server" CssClass="sr-only" Visible="false">Clearance:</asp:Label>
+                <asp:Label ID="Label4" runat="server" Visible="false">*</asp:Label>
             </span>
 
             <span class="slcg-status-chip" title="Account status">
