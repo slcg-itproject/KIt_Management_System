@@ -265,6 +265,19 @@ namespace CG_Dashboard
 
                 try
                 {
+                    bool billVisible = (lnkBillQuickAccess != null && lnkBillQuickAccess.Visible) ||
+                                       (lnkBillRegister != null && lnkBillRegister.Visible) ||
+                                       (lnkBillPayment != null && lnkBillPayment.Visible) ||
+                                       (lnkBillApproval != null && lnkBillApproval.Visible) ||
+                                       (lnkBillDashboard != null && lnkBillDashboard.Visible) ||
+                                       (lnkBillReports != null && lnkBillReports.Visible) ||
+                                       (lnkBillOfficerSetup != null && lnkBillOfficerSetup.Visible);
+                    if (billManagementMainMenu != null) billManagementMainMenu.Visible = billVisible;
+                }
+                catch { }
+
+                try
+                {
                     bool itVisible = (lnkMemberManagement != null && lnkMemberManagement.Visible) ||
                                      (lnkManageUserRoles != null && lnkManageUserRoles.Visible) ||
                                      (lnkPasswordManagement != null && lnkPasswordManagement.Visible) ||
@@ -446,6 +459,7 @@ namespace CG_Dashboard
         {
             try { itMainMenu.Visible = false; } catch { }
             try { officersBarMainMenu.Visible = false; } catch { }
+            try { billManagementMainMenu.Visible = false; } catch { }
         }
 
         private void ShowUserSidebarMenu()
@@ -459,12 +473,39 @@ namespace CG_Dashboard
             }
             catch { }
             ConfigureBarMenuVisibility(false);
+            ConfigureBillMenuVisibility(false);
         }
 
         private void ShowAdminSidebarMenu()
         {
             try { itMainMenu.Visible = true; } catch { }
             ConfigureBarMenuVisibility(true);
+            ConfigureBillMenuVisibility(true);
+        }
+
+        private void ConfigureBillMenuVisibility(bool isAdmin)
+        {
+            try
+            {
+                if (isAdmin)
+                {
+                    billManagementMainMenu.Visible = true;
+                    return;
+                }
+
+                billManagementMainMenu.Visible =
+                    CanAccessUrlForCurrentUserLocal("Bill_Management_Quick_Access.aspx") ||
+                    CanAccessUrlForCurrentUserLocal("Bill_Register.aspx") ||
+                    CanAccessUrlForCurrentUserLocal("Bill_Payment.aspx") ||
+                    CanAccessUrlForCurrentUserLocal("Bill_Approval.aspx") ||
+                    CanAccessUrlForCurrentUserLocal("Bill_Analysis_Dashboard.aspx") ||
+                    CanAccessUrlForCurrentUserLocal("Bill_Reports.aspx") ||
+                    CanAccessUrlForCurrentUserLocal("Bill_Officer_Setup.aspx");
+            }
+            catch
+            {
+                billManagementMainMenu.Visible = false;
+            }
         }
 
         private void ConfigureBarMenuVisibility(bool isAdmin)

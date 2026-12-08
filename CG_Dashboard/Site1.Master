@@ -268,6 +268,53 @@
                     </script>
                 </div>
 
+                <!-- ================= BILL MANAGEMENT SYSTEM ================= -->
+                <div id="billManagementMainMenu" runat="server" visible="false">
+                    <a id="lnkBillMgmtMain" href="Bill_Management_Quick_Access.aspx" target="_blank" rel="noopener"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center slcg-bar-main-link">
+                        <span><i class="fas fa-file-invoice-dollar"></i> Bill Management System</span>
+                        <span class="d-flex align-items-center">
+                            <i class="fas fa-external-link-alt small mr-2 opacity-75" title="Open Speed Access Window"></i>
+                            <span role="button" tabindex="0" class="px-1" aria-label="Toggle Bill Management submenu" aria-expanded="false"
+                                  onclick="event.preventDefault(); event.stopPropagation(); if (window.toggleBillMgmtSubMenu) window.toggleBillMgmtSubMenu(this);"
+                                  onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); if (window.toggleBillMgmtSubMenu) window.toggleBillMgmtSubMenu(this); }">
+                                <i class="fas fa-chevron-down"></i>
+                            </span>
+                        </span>
+                    </a>
+                    <div class="collapse" id="billMgmtSubMenu">
+                        <a id="lnkBillQuickAccess" runat="server" href="Bill_Management_Quick_Access.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-th-large me-1"></i> &#x25B8; Speed Access Hub
+                        </a>
+                        <a id="lnkBillRegister" runat="server" href="Bill_Register.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-file-medical me-1"></i> &#x25B8; Register Bill
+                        </a>
+                        <a id="lnkBillPayment" runat="server" href="Bill_Payment.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-money-check-alt me-1"></i> &#x25B8; Bill Payment
+                        </a>
+                        <a id="lnkBillApproval" runat="server" href="Bill_Approval.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-check-double me-1"></i> &#x25B8; Grant Bill Approval
+                        </a>
+                        <a id="lnkBillDashboard" runat="server" href="Bill_Analysis_Dashboard.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-chart-pie me-1"></i> &#x25B8; Analysis / Dashboard
+                        </a>
+                        <a id="lnkBillReports" runat="server" href="Bill_Reports.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-chart-line me-1"></i> &#x25B8; Reports
+                        </a>
+                        <a id="lnkBillOfficerSetup" runat="server" href="Bill_Officer_Setup.aspx" class="list-group-item list-group-item-action ps-5">
+                            <i class="fas fa-user-shield me-1"></i> &#x25B8; Set Bill Approval Authority
+                        </a>
+                    </div>
+                    <script>
+                        window.toggleBillMgmtSubMenu = function (btn) {
+                            var menu = document.getElementById('billMgmtSubMenu');
+                            if (!menu) return;
+                            var isOpen = menu.classList.toggle('show');
+                            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                        };
+                    </script>
+                </div>
+
                 <!-- ================= USER & ACCESS MANAGEMENT ================= -->
                 <div id="itMainMenu" runat="server" visible="false">
                     <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"

@@ -152,6 +152,13 @@
     <Content Include="Stock_Authorization_Management.aspx" />
     <Content Include="Stock_Authorization_Dashboard.aspx" />
     <Content Include="Officer_Bar_Stock_Authorization.aspx" />
+    <Content Include="Bill_Analysis_Dashboard.aspx" />
+    <Content Include="Bill_Approval.aspx" />
+    <Content Include="Bill_Management_Quick_Access.aspx" />
+    <Content Include="Bill_Officer_Setup.aspx" />
+    <Content Include="Bill_Payment.aspx" />
+    <Content Include="Bill_Register.aspx" />
+    <Content Include="Bill_Reports.aspx" />
     <Content Include="Officers_Bar_Quick_Access.aspx" />
     <Content Include="Bar_Settlement_Recovery.aspx" />
     <Content Include="Bar_Reports.aspx" />
@@ -2350,6 +2357,55 @@
     <Compile Include="Officer_Bar_Stock_Authorization.aspx.cs">
       <DependentUpon>Officer_Bar_Stock_Authorization.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Analysis_Dashboard.aspx.cs">
+      <DependentUpon>Bill_Analysis_Dashboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Analysis_Dashboard.aspx.designer.cs">
+      <DependentUpon>Bill_Analysis_Dashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Bill_Approval.aspx.cs">
+      <DependentUpon>Bill_Approval.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Approval.aspx.designer.cs">
+      <DependentUpon>Bill_Approval.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Bill_Management_Quick_Access.aspx.cs">
+      <DependentUpon>Bill_Management_Quick_Access.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Management_Quick_Access.aspx.designer.cs">
+      <DependentUpon>Bill_Management_Quick_Access.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Bill_Officer_Setup.aspx.cs">
+      <DependentUpon>Bill_Officer_Setup.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Officer_Setup.aspx.designer.cs">
+      <DependentUpon>Bill_Officer_Setup.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Bill_Payment.aspx.cs">
+      <DependentUpon>Bill_Payment.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Reports.aspx.cs">
+      <DependentUpon>Bill_Reports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Reports.aspx.designer.cs">
+      <DependentUpon>Bill_Reports.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Bill_Payment.aspx.designer.cs">
+      <DependentUpon>Bill_Payment.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Bill_Register.aspx.cs">
+      <DependentUpon>Bill_Register.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Register.aspx.designer.cs">
+      <DependentUpon>Bill_Register.aspx</DependentUpon>
     </Compile>
     <Compile Include="Officers_Bar_Quick_Access.aspx.cs">
       <DependentUpon>Officers_Bar_Quick_Access.aspx</DependentUpon>

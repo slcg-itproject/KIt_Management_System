@@ -24,8 +24,10 @@ namespace CG_Dashboard
             }
 
             bool hasSpeedAccess = PermissionManager.CanAccessUrlForCurrentUser("Officers_Bar_Quick_Access.aspx");
+            bool hasBillSpeedAccess = PermissionManager.CanAccessUrlForCurrentUser("Bill_Management_Quick_Access.aspx");
             pnlHomeSpeedAccess.Visible = hasSpeedAccess;
-            pnlHomeNoAccess.Visible = !hasSpeedAccess;
+            pnlHomeBillSpeedAccess.Visible = hasBillSpeedAccess;
+            pnlHomeNoAccess.Visible = !hasSpeedAccess && !hasBillSpeedAccess;
         }
     }
 }

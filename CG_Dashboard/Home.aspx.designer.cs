@@ -12,6 +12,7 @@ namespace CG_Dashboard
     public partial class Home
     {
         protected global::System.Web.UI.WebControls.Panel pnlHomeSpeedAccess;
+        protected global::System.Web.UI.WebControls.Panel pnlHomeBillSpeedAccess;
         protected global::System.Web.UI.WebControls.Panel pnlHomeNoAccess;
     }
 }

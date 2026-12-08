@@ -63,6 +63,14 @@ namespace CG_Dashboard
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersPurchases;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersSettlement;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkOfficersReports;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl billManagementMainMenu;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillQuickAccess;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillRegister;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillPayment;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillApproval;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillDashboard;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillReports;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillOfficerSetup;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl itMainMenu;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkMemberManagement;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkManageUserRoles;

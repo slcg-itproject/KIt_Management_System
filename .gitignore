@@ -28,6 +28,7 @@ CG_Dashboard/CG_Dashboard/
 # Logs & runtime uploads
 *.log
 SLCG_ExtSystems/Uploads/
+CG_Dashboard/Uploads/
 
 # Generated test staging / harnesses / screenshots / pdfs
 tests/*-staging/

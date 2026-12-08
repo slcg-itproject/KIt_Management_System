@@ -82,8 +82,8 @@
                     <div class="mb-3">
                         <label class="font-weight-bold small text-uppercase text-muted d-block mb-2">1. Select Available Module(s) for This User</label>
                         <div class="row">
-                            <div class="col-md-6 mb-2">
-                                <label class="d-flex align-items-center p-3 border rounded bg-light mb-0" style="cursor:pointer;">
+                            <div class="col-md-4 mb-2">
+                                <label class="d-flex align-items-center p-3 border rounded bg-light mb-0 h-100" style="cursor:pointer;">
                                     <asp:CheckBox ID="chkModBar" runat="server" Checked="true" AutoPostBack="true" OnCheckedChanged="ModuleSelection_CheckedChanged" CssClass="mr-3" />
                                     <div>
                                         <div class="font-weight-bold text-dark"><i class="fas fa-wine-glass-alt text-primary mr-1"></i> Bar Management System</div>
@@ -91,12 +91,21 @@
                                     </div>
                                 </label>
                             </div>
-                            <div class="col-md-6 mb-2">
-                                <label class="d-flex align-items-center p-3 border rounded bg-light mb-0" style="cursor:pointer;">
+                            <div class="col-md-4 mb-2">
+                                <label class="d-flex align-items-center p-3 border rounded bg-light mb-0 h-100" style="cursor:pointer;">
+                                    <asp:CheckBox ID="chkModBill" runat="server" AutoPostBack="true" OnCheckedChanged="ModuleSelection_CheckedChanged" CssClass="mr-3" />
+                                    <div>
+                                        <div class="font-weight-bold text-dark"><i class="fas fa-file-invoice-dollar text-primary mr-1"></i> Bill Management System</div>
+                                        <small class="text-muted">Register Bill, Bill Payment, Approval, Analysis &amp; Reports</small>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="d-flex align-items-center p-3 border rounded bg-light mb-0 h-100" style="cursor:pointer;">
                                     <asp:CheckBox ID="chkModUserMgmt" runat="server" AutoPostBack="true" OnCheckedChanged="ModuleSelection_CheckedChanged" CssClass="mr-3" />
                                     <div>
                                         <div class="font-weight-bold text-dark"><i class="fas fa-users-cog text-primary mr-1"></i> Total System Administration</div>
-                                        <small class="text-muted">Full system-wide access across User Management, Bar Management &amp; future modules</small>
+                                        <small class="text-muted">Full system-wide access across User Management, Bar, Bill &amp; future modules</small>
                                     </div>
                                 </label>
                             </div>

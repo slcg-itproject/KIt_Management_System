@@ -37,7 +37,16 @@ namespace CG_Dashboard
             { "Bar_Purchase_Approval.aspx?bar=Officers", "Bar Management System" },
             { "Bar_Settlement_Recovery.aspx?bar=Officers", "Bar Management System" },
             { "Bar_Reports.aspx?bar=Officers", "Bar Management System" },
-            { "Officer_Bar_Stock_Authorization.aspx", "Bar Management System" }
+            { "Officer_Bar_Stock_Authorization.aspx", "Bar Management System" },
+
+            // Bill Management System
+            { "Bill_Management_Quick_Access.aspx", "Bill Management System" },
+            { "Bill_Register.aspx", "Bill Management System" },
+            { "Bill_Payment.aspx", "Bill Management System" },
+            { "Bill_Approval.aspx", "Bill Management System" },
+            { "Bill_Analysis_Dashboard.aspx", "Bill Management System" },
+            { "Bill_Reports.aspx", "Bill Management System" },
+            { "Bill_Officer_Setup.aspx", "Bill Management System" }
         };
 
         protected override void OnPreRender(EventArgs e)
@@ -282,6 +291,16 @@ END";
                 list.Add(new PageItem { PageName = "Admin User (Mess Sub Amount & Monthly Recovery Sale)", PageUrl = "/Bar_Admin_User", DepartmentName = moduleName });
                 list.Add(new PageItem { PageName = "Void Facility (POS / Oncharge / Recovery)", PageUrl = "/Bar_Void_Facility", DepartmentName = moduleName });
             }
+            else if (string.Equals(moduleName, "Bill Management System", StringComparison.OrdinalIgnoreCase))
+            {
+                list.Add(new PageItem { PageName = "Bill Speed Access Hub", PageUrl = "/Bill_Management_Quick_Access.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Register Bill", PageUrl = "/Bill_Register.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Bill Payment", PageUrl = "/Bill_Payment.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Grant Bill Approval", PageUrl = "/Bill_Approval.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Analysis / Dashboard", PageUrl = "/Bill_Analysis_Dashboard.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Reports", PageUrl = "/Bill_Reports.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Set Bill Approval Authority", PageUrl = "/Bill_Officer_Setup.aspx", DepartmentName = moduleName });
+            }
             else if (string.Equals(moduleName, "User & Access Management", StringComparison.OrdinalIgnoreCase))
             {
                 list.Add(new PageItem { PageName = "Member Management (User Registration Requests)", PageUrl = "/Member_Management.aspx", DepartmentName = moduleName });
@@ -363,6 +382,65 @@ END";
                             Tuple.Create("/Officers_Bar_Quick_Access.aspx", "Bar Speed Access Hub", true, false),
                             Tuple.Create("/Bar_Reports.aspx?bar=Officers", "Individual Consumption (View Own Account)", true, false)
                         }
+                    },
+                    new
+                    {
+                        Name = "Bill Admin",
+                        Module = "Bill Management System",
+                        Desc = "Full access across Bill Registration, Payments, Approval, Analysis, Reports & Officer Authority Setup",
+                        IsAdmin = false,
+                        Funcs = new[]
+                        {
+                            Tuple.Create("/Bill_Management_Quick_Access.aspx", "Bill Speed Access Hub", true, true),
+                            Tuple.Create("/Bill_Register.aspx", "Register Bill", true, true),
+                            Tuple.Create("/Bill_Payment.aspx", "Bill Payment", true, true),
+                            Tuple.Create("/Bill_Approval.aspx", "Grant Bill Approval", true, true),
+                            Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, true),
+                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, true),
+                            Tuple.Create("/Bill_Officer_Setup.aspx", "Set Bill Approval Authority", true, true)
+                        }
+                    },
+                    new
+                    {
+                        Name = "Bill Operator",
+                        Module = "Bill Management System",
+                        Desc = "Register bills, record bill payments, and view Bill Analysis & Reports",
+                        IsAdmin = false,
+                        Funcs = new[]
+                        {
+                            Tuple.Create("/Bill_Management_Quick_Access.aspx", "Bill Speed Access Hub", true, false),
+                            Tuple.Create("/Bill_Register.aspx", "Register Bill", true, true),
+                            Tuple.Create("/Bill_Payment.aspx", "Bill Payment", true, true),
+                            Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, false),
+                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false)
+                        }
+                    },
+                    new
+                    {
+                        Name = "Bill Approver",
+                        Module = "Bill Management System",
+                        Desc = "Review submitted bill payments, grant or reject bill approvals, and view Analysis & Reports",
+                        IsAdmin = false,
+                        Funcs = new[]
+                        {
+                            Tuple.Create("/Bill_Management_Quick_Access.aspx", "Bill Speed Access Hub", true, false),
+                            Tuple.Create("/Bill_Approval.aspx", "Grant Bill Approval", true, true),
+                            Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, false),
+                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false)
+                        }
+                    },
+                    new
+                    {
+                        Name = "Bill Viewer",
+                        Module = "Bill Management System",
+                        Desc = "Read-only access to Bill Analysis / Dashboard and Bill Reports",
+                        IsAdmin = false,
+                        Funcs = new[]
+                        {
+                            Tuple.Create("/Bill_Management_Quick_Access.aspx", "Bill Speed Access Hub", true, false),
+                            Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, false),
+                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false)
+                        }
                     }
                 };
 
@@ -433,6 +511,7 @@ END";
         {
             var mods = new List<string>();
             if (chkModBar != null && chkModBar.Checked) mods.Add("Bar Management System");
+            if (chkModBill != null && chkModBill.Checked) mods.Add("Bill Management System");
             if (chkModUserMgmt != null && chkModUserMgmt.Checked) mods.Add("User & Access Management");
             return mods;
         }
@@ -440,6 +519,7 @@ END";
         private void BindAssignModules()
         {
             if (chkModBar != null) chkModBar.Checked = true;
+            if (chkModBill != null) chkModBill.Checked = false;
             if (chkModUserMgmt != null) chkModUserMgmt.Checked = false;
         }
 
@@ -447,6 +527,7 @@ END";
         {
             ddlBuilderModule.Items.Clear();
             ddlBuilderModule.Items.Add(new ListItem("Bar Management System", "Bar Management System"));
+            ddlBuilderModule.Items.Add(new ListItem("Bill Management System", "Bill Management System"));
             ddlBuilderModule.Items.Add(new ListItem("Total System Administration", "User & Access Management"));
         }
 
@@ -1187,6 +1268,7 @@ ELSE
                 case "IT Technology Department": return 9;
                 case "Officers' Bar": return 10;
                 case "Senior Sailors' Bar": return 11;
+                case "Bill Management System": return 12;
                 default: return 99;
             }
         }
@@ -1511,7 +1593,7 @@ COMMIT;";
                             continue;
                         }
 
-                        cmd.CommandText = "SET XACT_ABORT ON; BEGIN TRAN; IF NOT EXISTS (SELECT 1 FROM ApplicationPages WITH (UPDLOCK,HOLDLOCK) WHERE PageUrl = @url) INSERT INTO ApplicationPages (PageName, PageUrl, ModuleName) VALUES (@pname, @url, @module); COMMIT;";
+                        cmd.CommandText = "SET XACT_ABORT ON; BEGIN TRAN; IF NOT EXISTS (SELECT 1 FROM ApplicationPages WITH (UPDLOCK,HOLDLOCK) WHERE PageUrl = @url) INSERT INTO ApplicationPages (PageName, PageUrl, ModuleName) VALUES (@pname, @url, @module); ELSE IF @module <> 'General' UPDATE ApplicationPages SET ModuleName = @module WHERE PageUrl = @url AND ISNULL(ModuleName, 'General') IN ('General', 'Uncategorized', ''); COMMIT;";
                         cmd.Parameters.Clear();
                         cmd.Parameters.AddWithValue("@url", url);
                         cmd.Parameters.AddWithValue("@pname", name);

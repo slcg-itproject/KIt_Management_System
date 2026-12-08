@@ -35,6 +35,7 @@ namespace CG_Dashboard {
         protected global::System.Web.UI.WebControls.Panel pnlRoleAssignment;
         protected global::System.Web.UI.WebControls.Label lblAssignedRolesBadge;
         protected global::System.Web.UI.WebControls.CheckBox chkModBar;
+        protected global::System.Web.UI.WebControls.CheckBox chkModBill;
         protected global::System.Web.UI.WebControls.CheckBox chkModUserMgmt;
         protected global::System.Web.UI.WebControls.Panel pnlBarLocations;
         protected global::System.Web.UI.WebControls.CheckBoxList cblBarLocations;

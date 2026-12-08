@@ -47,6 +47,25 @@
             </a>
         </asp:Panel>
 
+        <asp:Panel ID="pnlHomeBillSpeedAccess" runat="server" Visible="false" CssClass="col-12 col-md-8 col-lg-5">
+            <a href="Bill_Management_Quick_Access.aspx" class="bar-speed-card">
+                <div class="bar-speed-top">
+                    <span class="bar-speed-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </span>
+                    <div class="bar-speed-meta">
+                        <span class="bar-speed-tag">Speed Access Hub</span>
+                        <h3>Bill Management</h3>
+                        <p>Manage utility, station, and organisational bills, payments &amp; reports.</p>
+                    </div>
+                </div>
+                <span class="bar-speed-cta">
+                    <span>Open Speed Access</span>
+                    <i class="fas fa-arrow-right"></i>
+                </span>
+            </a>
+        </asp:Panel>
+
         <asp:Panel ID="pnlHomeNoAccess" runat="server" Visible="false" CssClass="col-12 col-lg-7">
             <div class="bar-empty-card">
                 <span class="bar-empty-icon"><i class="fas fa-lock"></i></span>

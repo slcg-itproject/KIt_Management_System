@@ -223,6 +223,18 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
                            (HasAccess("/Officer_Bar_Stock_Authorization.aspx") &&
                             StockAuthorizationService.HasBarPagePermission(snapshot.Nic, BarDatabaseHelper.SystemOfficers, false));
                 }
+                if (key.Equals("/Bill_Management_Quick_Access.aspx", StringComparison.OrdinalIgnoreCase))
+                {
+                    Grant hubGrant;
+                    if (snapshot.Grants.TryGetValue(key, out hubGrant) && hubGrant.Access)
+                        return true;
+                    return HasAccess("/Bill_Register.aspx") ||
+                           HasAccess("/Bill_Payment.aspx") ||
+                           HasAccess("/Bill_Approval.aspx") ||
+                           HasAccess("/Bill_Analysis_Dashboard.aspx") ||
+                           HasAccess("/Bill_Reports.aspx") ||
+                           HasAccess("/Bill_Officer_Setup.aspx");
+                }
                 Grant grant;
                 if (snapshot.Grants.TryGetValue(key, out grant)) return grant.Access;
                 return BaselineFor(key).Access;
