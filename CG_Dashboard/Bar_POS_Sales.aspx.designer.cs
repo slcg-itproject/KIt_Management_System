@@ -32,6 +32,10 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.LinkButton btnAddFromDropdown;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl divCustomerPrompt;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlCashCustomer;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pnlUnregisteredMonthlyCustomer;
+        protected global::System.Web.UI.WebControls.TextBox txtUnregOfficialNo;
+        protected global::System.Web.UI.WebControls.TextBox txtUnregName;
+        protected global::System.Web.UI.WebControls.LinkButton btnUseUnregMember;
         protected global::System.Web.UI.WebControls.TextBox txtCashCustomerName;
         protected global::System.Web.UI.WebControls.TextBox txtCashOfficialNo;
         protected global::System.Web.UI.WebControls.TextBox txtCashNIC;

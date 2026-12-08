@@ -3117,6 +3117,43 @@ namespace CG_Dashboard
             return members;
         }
 
+        protected void btnAddMessSubUnregMember_Click(object sender, EventArgs e)
+        {
+            string offNo = txtMessSubUnregOffNo.Text.Trim().ToUpper();
+            string name = txtMessSubUnregName.Text.Trim();
+
+            if (string.IsNullOrEmpty(offNo) || string.IsNullOrEmpty(name))
+            {
+                ShowAlert("Please enter both Official Number and Full Name for the unregistered member.", "warning");
+                return;
+            }
+
+            string cleanOffNo = System.Text.RegularExpressions.Regex.Replace(offNo, @"\s+", "");
+            string nic = "UNREG-" + cleanOffNo;
+
+            if (lbSelectedMembers.Items.FindByValue(nic) != null)
+            {
+                ShowAlert($"Member <strong>{Server.HtmlEncode(offNo)}</strong> is already in the Selected Members list.", "warning");
+                return;
+            }
+
+            lbSelectedMembers.Items.Add(new ListItem($"{offNo} - {name} [Unregistered]", nic));
+            var selectedList = SelectedMessSubNics;
+            if (!selectedList.Exists(x => string.Equals(x, nic, StringComparison.OrdinalIgnoreCase)))
+            {
+                selectedList.Add(nic);
+                SelectedMessSubNics = selectedList;
+            }
+            txtMessSubUnregOffNo.Text = "";
+            txtMessSubUnregName.Text = "";
+
+            lblSelectedMembersCount.Text = lbSelectedMembers.Items.Count.ToString();
+            lblSelectedSummaryCount.Text = lbSelectedMembers.Items.Count.ToString();
+            decimal rate;
+            if (!decimal.TryParse(txtMessSubAmount.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out rate) || rate < 0) rate = 0;
+            lblMessSubPreviewTotal.Text = (rate * lbSelectedMembers.Items.Count).ToString("N2");
+        }
+
         private string GetNormalizedMessSubMonth()
         {
             string monthYear = txtMessSubMonth.Text.Trim();
@@ -3457,7 +3494,36 @@ namespace CG_Dashboard
                             foreach (string nic in selectedNics)
                             {
                                 MessSubMemberInfo info;
-                                if (!memberMap.TryGetValue(nic, out info)) continue;
+                                if (!memberMap.TryGetValue(nic, out info))
+                                {
+                                    if (nic.StartsWith("UNREG-", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        var li = lbSelectedMembers.Items.FindByValue(nic);
+                                        string rawText = li != null ? li.Text : "";
+                                        string offNo = nic.Substring("UNREG-".Length);
+                                        string name = offNo;
+                                        int dashIdx = rawText.IndexOf(" - ");
+                                        if (dashIdx >= 0)
+                                        {
+                                            offNo = rawText.Substring(0, dashIdx).Trim();
+                                            string rest = rawText.Substring(dashIdx + 3);
+                                            int brIdx = rest.LastIndexOf(" [Unregistered]");
+                                            name = (brIdx >= 0 ? rest.Substring(0, brIdx) : rest).Trim();
+                                        }
+                                        info = new MessSubMemberInfo
+                                        {
+                                            NIC = nic,
+                                            OfficialNo = offNo,
+                                            Name = name,
+                                            RankRate = "Unregistered",
+                                            Station = "Unregistered / Manual"
+                                        };
+                                    }
+                                    else
+                                    {
+                                        continue;
+                                    }
+                                }
 
                                 string upsertSubSql = @"
                                     IF EXISTS (SELECT 1 FROM dbo.Bar_Monthly_Mess_Subscriptions WHERE BillingMonthYear = @mYear AND CustomerNIC = @nic)

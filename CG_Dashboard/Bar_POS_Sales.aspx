@@ -285,6 +285,28 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- UNREGISTERED MEMBER MANUAL ENTRY (FOR MONTHLY ACCOUNT WHEN NOT IN HRMS) -->
+                <div id="pnlUnregisteredMonthlyCustomer" runat="server" visible="false" class="w-100 mt-2 pt-2 border-top">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col-md-4 pr-md-2 mb-2 mb-md-0">
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text font-weight-bold text-warning bg-dark"><i class="fas fa-user-edit mr-1"></i>Unregistered</span>
+                                </div>
+                                <asp:TextBox ID="txtUnregOfficialNo" runat="server" CssClass="form-control" MaxLength="50" placeholder="Official Number *"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class="col-md-5 pr-md-2 mb-2 mb-md-0">
+                            <asp:TextBox ID="txtUnregName" runat="server" CssClass="form-control form-control-sm" MaxLength="150" placeholder="Full Name *"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3">
+                            <asp:LinkButton ID="btnUseUnregMember" runat="server" CssClass="btn btn-sm btn-warning font-weight-bold btn-block" OnClick="btnUseUnregMember_Click" CausesValidation="false">
+                                <i class="fas fa-check mr-1"></i>Use &amp; Continue
+                            </asp:LinkButton>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- RETRIEVED CUSTOMER DETAILS STRIP -->

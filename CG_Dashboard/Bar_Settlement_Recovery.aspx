@@ -962,7 +962,23 @@
                                     Personnel listed below will have the Mess Sub Amount deducted for <strong class="text-dark"><asp:Label ID="lblMessSubTargetMonth" runat="server"></asp:Label></strong>.
                                 </div>
                                 <div class="card-body p-2">
-                                    <asp:ListBox ID="lbSelectedMembers" runat="server" SelectionMode="Multiple" Rows="15" CssClass="form-control form-control-sm w-100" style="width: 100%; max-width: 100%; min-height: 345px; font-size: 12px;"></asp:ListBox>
+                                    <asp:ListBox ID="lbSelectedMembers" runat="server" SelectionMode="Multiple" Rows="15" CssClass="form-control form-control-sm w-100" style="width: 100%; max-width: 100%; min-height: 300px; font-size: 12px;"></asp:ListBox>
+                                </div>
+                                <div class="p-2 bg-light border-top">
+                                    <div class="small font-weight-bold text-secondary mb-1"><i class="fas fa-user-plus mr-1"></i>Add Unregistered Member</div>
+                                    <div class="form-row align-items-center">
+                                        <div class="col-4 mb-1 mb-sm-0">
+                                            <asp:TextBox ID="txtMessSubUnregOffNo" runat="server" CssClass="form-control form-control-sm" MaxLength="50" placeholder="Official No *"></asp:TextBox>
+                                        </div>
+                                        <div class="col-5 mb-1 mb-sm-0">
+                                            <asp:TextBox ID="txtMessSubUnregName" runat="server" CssClass="form-control form-control-sm" MaxLength="150" placeholder="Full Name *"></asp:TextBox>
+                                        </div>
+                                        <div class="col-3">
+                                            <asp:LinkButton ID="btnAddMessSubUnregMember" runat="server" CssClass="btn btn-warning btn-sm btn-block font-weight-bold" OnClick="btnAddMessSubUnregMember_Click" CausesValidation="false">
+                                                <i class="fas fa-plus"></i> Add
+                                            </asp:LinkButton>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

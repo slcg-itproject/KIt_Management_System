@@ -514,6 +514,9 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Label lblSelectedMembersCount;
         protected global::System.Web.UI.WebControls.Label lblMessSubTargetMonth;
         protected global::System.Web.UI.WebControls.ListBox lbSelectedMembers;
+        protected global::System.Web.UI.WebControls.TextBox txtMessSubUnregOffNo;
+        protected global::System.Web.UI.WebControls.TextBox txtMessSubUnregName;
+        protected global::System.Web.UI.WebControls.LinkButton btnAddMessSubUnregMember;
         protected global::System.Web.UI.WebControls.Label lblMessSubStatusAlert;
         protected global::System.Web.UI.WebControls.Label lblSelectedSummaryCount;
         protected global::System.Web.UI.WebControls.Label lblMessSubPreviewRate;

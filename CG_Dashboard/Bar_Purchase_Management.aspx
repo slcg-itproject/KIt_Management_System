@@ -234,9 +234,19 @@
                         </div>
                         <div class="card-body bg-light">
                             <asp:HiddenField ID="hfSalesUnitsPerPurchaseUnit" runat="server" Value="1" />
-                            <div class="mb-3">
-                                <label class="bar-field-label" for="<%= ddlPurchaseItem.ClientID %>">Beverage Item <span class="text-danger">*</span></label>
-                                <asp:DropDownList ID="ddlPurchaseItem" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlPurchaseItem_SelectedIndexChanged"></asp:DropDownList>
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label class="bar-field-label" for="<%= ddlPurchaseItem.ClientID %>">Beverage Item <span class="text-danger">*</span></label>
+                                    <asp:DropDownList ID="ddlPurchaseItem" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlPurchaseItem_SelectedIndexChanged"></asp:DropDownList>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="bar-field-label" for="<%= ddlOnchargeUnit.ClientID %>">Oncharge / Sales Unit <span class="text-danger">*</span></label>
+                                    <asp:DropDownList ID="ddlOnchargeUnit" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlOnchargeUnit_SelectedIndexChanged">
+                                        <asp:ListItem Value="Tot" Text="Tots"></asp:ListItem>
+                                        <asp:ListItem Value="Bottle" Text="Bottles"></asp:ListItem>
+                                        <asp:ListItem Value="Packet" Text="Packets"></asp:ListItem>
+                                    </asp:DropDownList>
+                                </div>
                             </div>
 
                             <div class="row">

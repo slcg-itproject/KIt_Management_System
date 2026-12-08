@@ -228,11 +228,13 @@ namespace CG_Dashboard
                             i.ItemID, 
                             i.ItemCode, 
                             i.ItemName, 
+                            ISNULL(c.CategoryName, '') AS Category,
                             i.PurchaseUnit, 
                             i.SalesUnit, 
                             CASE WHEN i.TotVolumeML > 0 THEN FLOOR(i.BottleVolumeML / i.TotVolumeML) ELSE 1 END AS TotsPerBottle, 
                             ISNULL(i.CurrentPurchasePrice, 0) AS DefaultCost
                         FROM dbo.Bar_Items i
+                        LEFT JOIN dbo.Bar_Item_Categories c ON c.CategoryID = i.CategoryID
                         WHERE i.IsActive = 1
                         ORDER BY i.ItemName";
 
@@ -283,11 +285,13 @@ namespace CG_Dashboard
                         SELECT 
                             i.ItemID, 
                             i.ItemName, 
+                            ISNULL(c.CategoryName, '') AS Category,
                             i.PurchaseUnit, 
                             i.SalesUnit, 
                             CASE WHEN i.TotVolumeML > 0 THEN FLOOR(i.BottleVolumeML / i.TotVolumeML) ELSE 1 END AS TotsPerBottle, 
                             ISNULL(i.CurrentPurchasePrice, 0) AS DefaultCost
                         FROM dbo.Bar_Items i
+                        LEFT JOIN dbo.Bar_Item_Categories c ON c.CategoryID = i.CategoryID
                         WHERE i.ItemID = @itemId";
 
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
@@ -299,7 +303,12 @@ namespace CG_Dashboard
                             {
                                 decimal cost = Convert.ToDecimal(rdr["DefaultCost"]);
                                 string sUnit = rdr["SalesUnit"]?.ToString() ?? "";
+                                string cat = rdr["Category"]?.ToString() ?? "";
                                 int tots = Convert.ToInt32(rdr["TotsPerBottle"] != DBNull.Value ? rdr["TotsPerBottle"] : 1);
+
+                                string defaultUnit = ResolveDefaultOnchargeUnit(cat, sUnit);
+                                if (ddlOnchargeUnit.Items.FindByValue(defaultUnit) != null)
+                                    ddlOnchargeUnit.SelectedValue = defaultUnit;
 
                                 hfSalesUnitsPerPurchaseUnit.Value = "1";
                                 txtUnitCost.Text = cost > 0 ? cost.ToString("F2") : "";
@@ -308,14 +317,7 @@ namespace CG_Dashboard
                                     : "";
                                 txtReceivedQty.Text = "";
 
-                                if (sUnit.Equals("Tot", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    lblConversionHint.Text = $"1 Bottle converts to {tots} Tots in inventory stock.";
-                                }
-                                else
-                                {
-                                    lblConversionHint.Text = $"Stock is maintained in {sUnit}s.";
-                                }
+                                UpdateOnchargeConversionHint(ddlOnchargeUnit.SelectedValue, tots);
                             }
                         }
                     }
@@ -325,6 +327,56 @@ namespace CG_Dashboard
             {
                 ShowAlert("Error loading item details: " + ex.Message, "danger");
             }
+        }
+
+        private string ResolveDefaultOnchargeUnit(string category, string currentSalesUnit)
+        {
+            string c = (category ?? "").ToLowerInvariant();
+            if (c.Contains("arrack") || c.Contains("spirit"))
+                return "Tot";
+            if (c.Contains("beer") || c.Contains("wine") || c.Contains("soft") || c.Contains("water"))
+                return "Bottle";
+            if (c.Contains("bite") || c.Contains("snack"))
+                return "Packet";
+
+            if (string.Equals(currentSalesUnit, "Tot", StringComparison.OrdinalIgnoreCase)) return "Tot";
+            if (string.Equals(currentSalesUnit, "Packet", StringComparison.OrdinalIgnoreCase)) return "Packet";
+            return "Bottle";
+        }
+
+        private void UpdateOnchargeConversionHint(string unit, int totsPerBottle)
+        {
+            if (string.Equals(unit, "Tot", StringComparison.OrdinalIgnoreCase))
+                lblConversionHint.Text = $"1 Bottle converts to {totsPerBottle} Tots in inventory stock.";
+            else if (string.Equals(unit, "Packet", StringComparison.OrdinalIgnoreCase))
+                lblConversionHint.Text = "Stock is maintained in Packets.";
+            else
+                lblConversionHint.Text = "Stock is maintained in Bottles.";
+        }
+
+        protected void ddlOnchargeUnit_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int itemId = 0;
+            int.TryParse(ddlPurchaseItem.SelectedValue, out itemId);
+            int tots = 1;
+            if (itemId > 0)
+            {
+                try
+                {
+                    using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                    {
+                        conn.Open();
+                        using (SqlCommand cmd = new SqlCommand("SELECT CASE WHEN TotVolumeML > 0 THEN FLOOR(BottleVolumeML / TotVolumeML) ELSE 1 END FROM dbo.Bar_Items WHERE ItemID = @id", conn))
+                        {
+                            cmd.Parameters.AddWithValue("@id", itemId);
+                            object res = cmd.ExecuteScalar();
+                            if (res != null && res != DBNull.Value) tots = Convert.ToInt32(res);
+                        }
+                    }
+                }
+                catch { }
+            }
+            UpdateOnchargeConversionHint(ddlOnchargeUnit.SelectedValue, tots);
         }
 
         private void InitInvoiceItemsTable()
@@ -426,11 +478,30 @@ namespace CG_Dashboard
                 return;
             }
 
+            string selectedUnit = ddlOnchargeUnit.SelectedValue;
+            if (!string.IsNullOrEmpty(selectedUnit))
+                salesUnit = selectedUnit;
+
             decimal stockToAdd = qty;
             if (salesUnit.Equals("Tot", StringComparison.OrdinalIgnoreCase))
             {
                 stockToAdd = qty * totsPerBottle;
             }
+
+            try
+            {
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                {
+                    conn.Open();
+                    using (SqlCommand cmdUpd = new SqlCommand("UPDATE dbo.Bar_Items SET SalesUnit = @su WHERE ItemID = @id AND ISNULL(SalesUnit, '') <> @su", conn))
+                    {
+                        cmdUpd.Parameters.AddWithValue("@su", salesUnit);
+                        cmdUpd.Parameters.AddWithValue("@id", itemId);
+                        cmdUpd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch { }
 
             DataTable dt = ViewState["InvoiceItemsTable"] as DataTable;
             if (dt == null)

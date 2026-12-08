@@ -1111,10 +1111,54 @@ namespace CG_Dashboard
                 ddlCustomerResults.Visible = false;
                 divAddFromDropdownAppend.Visible = false;
                 pnlCustomerDetails.Visible = false;
-                pnlCashCustomer.Visible = string.Equals(rblCustomerType.SelectedValue, "DirectCash", StringComparison.OrdinalIgnoreCase);
-                ShowAlert($"No matching personnel found for '<strong>{Server.HtmlEncode(query)}</strong>'.", "warning");
-                FocusControlByClientId(txtCustomerSearch, true);
+                bool isDirectCash = string.Equals(rblCustomerType.SelectedValue, "DirectCash", StringComparison.OrdinalIgnoreCase);
+                bool isMonthly = string.Equals(rblCustomerType.SelectedValue, "MonthlyAccount", StringComparison.OrdinalIgnoreCase);
+                pnlCashCustomer.Visible = isDirectCash;
+                pnlUnregisteredMonthlyCustomer.Visible = isMonthly;
+
+                if (isMonthly)
+                {
+                    txtUnregOfficialNo.Text = query;
+                    txtUnregName.Text = "";
+                    ShowAlert($"No matching personnel found in HRMS for '<strong>{Server.HtmlEncode(query)}</strong>'. Enter Official Number &amp; Name below to continue under Monthly Account.", "warning");
+                    FocusControlByClientId(txtUnregName, true);
+                }
+                else
+                {
+                    ShowAlert($"No matching personnel found for '<strong>{Server.HtmlEncode(query)}</strong>'.", "warning");
+                    FocusControlByClientId(txtCustomerSearch, true);
+                }
             }
+        }
+
+        protected void btnUseUnregMember_Click(object sender, EventArgs e)
+        {
+            string offNo = txtUnregOfficialNo.Text.Trim().ToUpper();
+            string name = txtUnregName.Text.Trim();
+
+            if (string.IsNullOrEmpty(offNo) || string.IsNullOrEmpty(name))
+            {
+                ShowAlert("Please enter both Official Number and Full Name for the unregistered member.", "warning");
+                FocusControlByClientId(string.IsNullOrEmpty(offNo) ? txtUnregOfficialNo : txtUnregName, true);
+                return;
+            }
+
+            string cleanOffNo = System.Text.RegularExpressions.Regex.Replace(offNo, @"\s+", "");
+            lblCustTypeBadge.Text = "UNREGISTERED";
+            lblCustTypeBadge.CssClass = "badge badge-warning text-dark mr-1";
+            lblCustNIC.Text = "UNREG-" + cleanOffNo;
+            lblCustOfficialNo.Text = offNo;
+            lblCustName.Text = name;
+            lblCustStation.Text = "Unregistered / Manual";
+            lblCustRank.Text = "Unregistered";
+
+            pnlCustomerDetails.Visible = true;
+            pnlUnregisteredMonthlyCustomer.Visible = false;
+            pnlCashCustomer.Visible = false;
+            divCustomerPrompt.Visible = false;
+
+            lblCustOutstanding.Text = "0.00";
+            FocusControlByClientId(txtPosItemSearch, true);
         }
 
         protected void ddlCustomerResults_SelectedIndexChanged(object sender, EventArgs e)

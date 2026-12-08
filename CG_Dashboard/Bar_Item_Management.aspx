@@ -370,9 +370,10 @@
                                 </span>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Action" ItemStyle-Width="100px" ItemStyle-CssClass="text-center">
+                        <asp:TemplateField HeaderText="Action" ItemStyle-Width="140px" ItemStyle-CssClass="text-center">
                             <ItemTemplate>
                                 <asp:Button ID="btnEdit" runat="server" Text="Edit" CommandName="EditItem" CommandArgument='<%# Eval("ItemID") %>' CausesValidation="false" CssClass="btn btn-sm btn-outline-primary py-0" />
+                                <asp:Button ID="btnDelete" runat="server" Text="Delete" CommandName="DeleteItem" CommandArgument='<%# Eval("ItemID") %>' CausesValidation="false" CssClass="btn btn-sm btn-outline-danger py-0 ms-1" OnClientClick="return confirm('Are you sure you want to delete this item?');" />
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>

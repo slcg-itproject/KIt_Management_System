@@ -546,6 +546,22 @@ namespace CG_Dashboard
                     ShowMessage("Unable to identify the selected item for editing.", false);
                 }
             }
+            else if (e.CommandName == "DeleteItem")
+            {
+                if (!CanEditCurrentBar())
+                {
+                    ShowMessage("Allow Actions permission is required to delete a product.", false);
+                    return;
+                }
+                if (int.TryParse(Convert.ToString(e.CommandArgument), out int itemId) && itemId > 0)
+                {
+                    DeleteItemIfZeroStock(itemId);
+                }
+                else
+                {
+                    ShowMessage("Unable to identify the selected item for deletion.", false);
+                }
+            }
         }
 
         protected void gvItems_RowDataBound(object sender, GridViewRowEventArgs e)
@@ -555,12 +571,57 @@ namespace CG_Dashboard
                 var edit = e.Row.FindControl("btnEdit") as Button;
                 if (edit != null) edit.Visible = CanEditCurrentBar();
 
+                var del = e.Row.FindControl("btnDelete") as Button;
+                if (del != null) del.Visible = CanEditCurrentBar();
+
                 object keyVal = gvItems.DataKeys[e.Row.RowIndex]?.Value;
                 if (keyVal != null && !string.IsNullOrEmpty(hfSelectedItemID.Value) &&
                     string.Equals(keyVal.ToString(), hfSelectedItemID.Value, StringComparison.Ordinal))
                 {
                     e.Row.CssClass = (e.Row.CssClass + " table-warning").Trim();
                 }
+            }
+        }
+
+        private void DeleteItemIfZeroStock(int itemId)
+        {
+            try
+            {
+                using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
+                {
+                    conn.Open();
+                    using (SqlCommand cmdCheck = new SqlCommand("SELECT ISNULL(SUM(RemainingQuantity), 0) FROM dbo.Bar_Stock_Batches WHERE ItemID = @id", conn))
+                    {
+                        cmdCheck.Parameters.AddWithValue("@id", itemId);
+                        decimal availQty = Convert.ToDecimal(cmdCheck.ExecuteScalar() ?? 0m);
+                        if (availQty > 0m)
+                        {
+                            ShowMessage($"Cannot delete this item because available stock quantity is {availQty:N2}.", false);
+                            return;
+                        }
+                    }
+
+                    using (SqlCommand cmdDel = new SqlCommand("DELETE FROM dbo.Bar_Items WHERE ItemID = @id", conn))
+                    {
+                        cmdDel.Parameters.AddWithValue("@id", itemId);
+                        cmdDel.ExecuteNonQuery();
+                    }
+                }
+
+                if (hfSelectedItemID.Value == itemId.ToString())
+                {
+                    hfSelectedItemID.Value = "";
+                }
+                LoadItemsGrid();
+                ShowMessage("Item deleted successfully.", true);
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                ShowMessage("Cannot delete this item because it has existing purchase or sales history. You can mark it Inactive instead.", false);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Error deleting item: " + ex.Message, false);
             }
         }
 
