@@ -108,6 +108,8 @@ namespace CG_Dashboard
                                 {
                                     if (!rd.Read()) throw new InvalidOperationException("An invoice item is inactive or missing.");
                                     string purchaseUnit = rd.GetString(0);
+                                    if (item.Table.Columns.Contains("PurchaseUnit") && !string.IsNullOrWhiteSpace(Convert.ToString(item["PurchaseUnit"])))
+                                        purchaseUnit = Convert.ToString(item["PurchaseUnit"]).Trim();
                                     string salesUnit = rd.GetString(1);
                                     decimal bottle = rd.GetDecimal(2);
                                     decimal tot = rd.GetDecimal(3);
@@ -310,6 +312,8 @@ namespace CG_Dashboard
                                 {
                                     if (!rd.Read()) throw new InvalidOperationException("An invoice item is inactive or missing.");
                                     string purchaseUnit = rd.GetString(0);
+                                    if (item.Table.Columns.Contains("PurchaseUnit") && !string.IsNullOrWhiteSpace(Convert.ToString(item["PurchaseUnit"])))
+                                        purchaseUnit = Convert.ToString(item["PurchaseUnit"]).Trim();
                                     string salesUnit = rd.GetString(1);
                                     decimal bottle = rd.GetDecimal(2);
                                     decimal tot = rd.GetDecimal(3);

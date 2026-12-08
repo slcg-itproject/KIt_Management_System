@@ -347,11 +347,11 @@ namespace CG_Dashboard
         private void UpdateOnchargeConversionHint(string unit, int totsPerBottle)
         {
             if (string.Equals(unit, "Tot", StringComparison.OrdinalIgnoreCase))
-                lblConversionHint.Text = $"1 Bottle converts to {totsPerBottle} Tots in inventory stock.";
+                lblConversionHint.Text = "Stock will be added in Tots (1:1).";
             else if (string.Equals(unit, "Packet", StringComparison.OrdinalIgnoreCase))
-                lblConversionHint.Text = "Stock is maintained in Packets.";
+                lblConversionHint.Text = "Stock will be added in Packets (1:1).";
             else
-                lblConversionHint.Text = "Stock is maintained in Bottles.";
+                lblConversionHint.Text = "Stock will be added in Bottles (1:1).";
         }
 
         protected void ddlOnchargeUnit_SelectedIndexChanged(object sender, EventArgs e)
@@ -480,21 +480,21 @@ namespace CG_Dashboard
 
             string selectedUnit = ddlOnchargeUnit.SelectedValue;
             if (!string.IsNullOrEmpty(selectedUnit))
+            {
                 salesUnit = selectedUnit;
+                purchaseUnit = selectedUnit;
+            }
 
             decimal stockToAdd = qty;
-            if (salesUnit.Equals("Tot", StringComparison.OrdinalIgnoreCase))
-            {
-                stockToAdd = qty * totsPerBottle;
-            }
 
             try
             {
                 using (SqlConnection conn = BarDatabaseHelper.GetBarConnection())
                 {
                     conn.Open();
-                    using (SqlCommand cmdUpd = new SqlCommand("UPDATE dbo.Bar_Items SET SalesUnit = @su WHERE ItemID = @id AND ISNULL(SalesUnit, '') <> @su", conn))
+                    using (SqlCommand cmdUpd = new SqlCommand("UPDATE dbo.Bar_Items SET PurchaseUnit = @pu, SalesUnit = @su WHERE ItemID = @id AND (ISNULL(PurchaseUnit, '') <> @pu OR ISNULL(SalesUnit, '') <> @su)", conn))
                     {
+                        cmdUpd.Parameters.AddWithValue("@pu", purchaseUnit);
                         cmdUpd.Parameters.AddWithValue("@su", salesUnit);
                         cmdUpd.Parameters.AddWithValue("@id", itemId);
                         cmdUpd.ExecuteNonQuery();

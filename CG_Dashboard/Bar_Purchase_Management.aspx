@@ -306,7 +306,11 @@
                                     <asp:BoundField DataField="ItemName" HeaderText="Item" HeaderStyle-CssClass="bg-light" />
                                     <asp:BoundField DataField="PurchaseUnit" HeaderText="Unit" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center" />
                                     <asp:BoundField DataField="ReceivedQty" HeaderText="Qty" HeaderStyle-CssClass="bg-light text-center" ItemStyle-CssClass="text-center font-weight-bold" />
-                                    <asp:BoundField DataField="StockTotsToAdd" HeaderText="Stock Increase" HeaderStyle-CssClass="bg-light text-center text-success" ItemStyle-CssClass="text-center text-success font-weight-bold" />
+                                    <asp:TemplateField HeaderText="Stock Increase" HeaderStyle-CssClass="bg-light text-center text-success" ItemStyle-CssClass="text-center text-success font-weight-bold">
+                                        <ItemTemplate>
+                                            <%# string.Format("{0:0.##} {1}s", Eval("StockTotsToAdd"), Eval("PurchaseUnit")) %>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField DataField="UnitCost" HeaderText="Unit Cost" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right" />
                                     <asp:BoundField DataField="SellingPrice" HeaderText="Selling / Sales Unit" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right" />
                                     <asp:BoundField DataField="SubTotal" HeaderText="SubTotal" DataFormatString="{0:N2}" HeaderStyle-CssClass="bg-light text-right" ItemStyle-CssClass="text-right font-weight-bold text-primary" />

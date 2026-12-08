@@ -1794,7 +1794,7 @@ namespace CG_Dashboard
                                 string unitDisp = string.Equals(pUnit, sUnit, StringComparison.OrdinalIgnoreCase) ? sUnit : $"{pUnit} -> {sUnit}";
 
                                 string stockDisp = $"{avail:0.##} {sUnit}";
-                                if (string.Equals(sUnit, "Tot", StringComparison.OrdinalIgnoreCase) && totsPerBottle > 1 && avail > 0)
+                                if (string.Equals(sUnit, "Tot", StringComparison.OrdinalIgnoreCase) && string.Equals(pUnit, "Bottle", StringComparison.OrdinalIgnoreCase) && totsPerBottle > 1 && avail > 0)
                                 {
                                     decimal approxBottles = avail / totsPerBottle;
                                     stockDisp += $" (~{approxBottles:0.#} {pUnit}s)";
