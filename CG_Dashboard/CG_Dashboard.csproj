@@ -145,6 +145,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="AccessDenied.aspx" />
+    <Content Include="Bill_Document.ashx" />
+    <Compile Include="Bill_Document.ashx.cs"><DependentUpon>Bill_Document.ashx</DependentUpon></Compile>
     <Content Include="Bar_Item_Management.aspx" />
     <Content Include="Bar_POS_Sales.aspx" />
     <Content Include="Bar_Purchase_Management.aspx" />
@@ -2311,6 +2313,7 @@
       <DependentUpon>AccessDenied.aspx</DependentUpon>
     </Compile>
     <Compile Include="SharedServices\PermissionManager.cs" />
+    <Compile Include="SharedServices\BillDatabase.cs" />
     <Compile Include="SharedServices\AccessControlService.cs" />
     <Compile Include="SharedServices\BaseSecurePage.cs">
       <SubType>ASPXCodeBehind</SubType>

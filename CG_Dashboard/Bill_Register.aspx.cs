@@ -10,7 +10,7 @@ namespace CG_Dashboard
 {
     public partial class Bill_Register : Page
     {
-        private static string ConnStr => ConfigurationManager.ConnectionStrings["CGDash"].ConnectionString;
+        private static string ConnStr => BillDatabase.ConnectionString;
 
         private string CurrentActor => Convert.ToString(Session["Login_ID"] ?? Session["NIC_Number"] ?? "system");
 
@@ -29,7 +29,7 @@ namespace CG_Dashboard
                 return;
             }
 
-            EnsureSchemaAndSeed();
+            BillDatabase.EnsureSchema();
 
             if (!IsPostBack)
             {
@@ -104,7 +104,7 @@ namespace CG_Dashboard
 
         private DataTable QueryTable(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -120,7 +120,7 @@ namespace CG_Dashboard
 
         private int ExecuteNonQuery(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -132,132 +132,13 @@ namespace CG_Dashboard
 
         private object ExecuteScalar(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
                     cmd.Parameters.AddRange(parameters);
                 con.Open();
                 return cmd.ExecuteScalar();
-            }
-        }
-
-        private void EnsureSchemaAndSeed()
-        {
-            ExecuteNonQuery(@"
-IF OBJECT_ID('dbo.Bill_Types', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Types (
-        BillTypeID INT IDENTITY(1,1) PRIMARY KEY,
-        TypeName NVARCHAR(100) NOT NULL CONSTRAINT UQ_Bill_Types_TypeName UNIQUE,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_Types_IsActive DEFAULT (1),
-        CreatedBy NVARCHAR(100) NULL,
-        CreatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_Types_CreatedDate DEFAULT (GETDATE())
-    );
-END;
-IF OBJECT_ID('dbo.Bill_SubCategories', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_SubCategories (
-        SubCategoryID INT IDENTITY(1,1) PRIMARY KEY,
-        BillTypeID INT NOT NULL CONSTRAINT FK_Bill_SubCategories_Type FOREIGN KEY REFERENCES dbo.Bill_Types(BillTypeID),
-        SubCategoryName NVARCHAR(150) NOT NULL,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_SubCategories_IsActive DEFAULT (1),
-        CreatedBy NVARCHAR(100) NULL,
-        CreatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_SubCategories_CreatedDate DEFAULT (GETDATE()),
-        CONSTRAINT UQ_Bill_SubCategories_Type_Name UNIQUE (BillTypeID, SubCategoryName)
-    );
-END;
-IF OBJECT_ID('dbo.Bill_Locations', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Locations (
-        LocationID INT IDENTITY(1,1) PRIMARY KEY,
-        LocationName NVARCHAR(150) NOT NULL CONSTRAINT UQ_Bill_Locations_Name UNIQUE,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_Locations_IsActive DEFAULT (1),
-        CreatedBy NVARCHAR(100) NULL,
-        CreatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_Locations_CreatedDate DEFAULT (GETDATE())
-    );
-END;
-IF OBJECT_ID('dbo.Bill_Registrations', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Registrations (
-        BillRegID INT IDENTITY(1,1) PRIMARY KEY,
-        LocationID INT NULL CONSTRAINT FK_Bill_Registrations_Location FOREIGN KEY REFERENCES dbo.Bill_Locations(LocationID),
-        StationName NVARCHAR(150) NOT NULL,
-        BillTypeID INT NOT NULL CONSTRAINT FK_Bill_Registrations_Type FOREIGN KEY REFERENCES dbo.Bill_Types(BillTypeID),
-        SubCategoryID INT NOT NULL CONSTRAINT FK_Bill_Registrations_SubCat FOREIGN KEY REFERENCES dbo.Bill_SubCategories(SubCategoryID),
-        AccountNumber NVARCHAR(100) NOT NULL,
-        CertifyingOfficer NVARCHAR(200) NULL,
-        ConnectionName NVARCHAR(200) NULL,
-        BillingCycle NVARCHAR(50) NOT NULL CONSTRAINT DF_Bill_Registrations_Cycle DEFAULT ('Monthly'),
-        Remarks NVARCHAR(500) NULL,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_Registrations_IsActive DEFAULT (1),
-        CreatedBy NVARCHAR(100) NULL,
-        CreatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_Registrations_CreatedDate DEFAULT (GETDATE()),
-        ModifiedBy NVARCHAR(100) NULL,
-        ModifiedDate DATETIME NULL
-    );
-END;
-IF COL_LENGTH('dbo.Bill_Registrations', 'LocationID') IS NULL
-    ALTER TABLE dbo.Bill_Registrations ADD LocationID INT NULL CONSTRAINT FK_Bill_Registrations_Location FOREIGN KEY REFERENCES dbo.Bill_Locations(LocationID);
-IF COL_LENGTH('dbo.Bill_Registrations', 'CertifyingOfficer') IS NULL
-    ALTER TABLE dbo.Bill_Registrations ADD CertifyingOfficer NVARCHAR(200) NULL;
-IF COL_LENGTH('dbo.Bill_Registrations', 'MaxUsageAmount') IS NULL
-    ALTER TABLE dbo.Bill_Registrations ADD MaxUsageAmount DECIMAL(18,2) NULL;
-IF COL_LENGTH('dbo.Bill_Registrations', 'PhoneNumber') IS NULL
-    ALTER TABLE dbo.Bill_Registrations ADD PhoneNumber NVARCHAR(50) NULL;
-IF COL_LENGTH('dbo.Bill_Registrations', 'EndUser') IS NULL
-    ALTER TABLE dbo.Bill_Registrations ADD EndUser NVARCHAR(200) NULL;
-IF OBJECT_ID('dbo.Bill_Custom_Users', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Custom_Users (
-        CustomUserID INT IDENTITY(1,1) PRIMARY KEY,
-        EntryType NVARCHAR(30) NOT NULL CONSTRAINT DF_Bill_Custom_Users_Type DEFAULT (N'User'),
-        FullName NVARCHAR(200) NOT NULL,
-        DesignationOrRank NVARCHAR(100) NULL,
-        ReferenceNo NVARCHAR(100) NULL,
-        ContactNo NVARCHAR(50) NULL,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_Custom_Users_Active DEFAULT (1),
-        CreatedBy NVARCHAR(100) NULL,
-        CreatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_Custom_Users_Created DEFAULT (GETDATE())
-    );
-END;
-IF COL_LENGTH('dbo.Bill_Custom_Users', 'EntryType') IS NULL
-    ALTER TABLE dbo.Bill_Custom_Users ADD EntryType NVARCHAR(30) NOT NULL CONSTRAINT DF_Bill_Custom_Users_Type DEFAULT (N'User');
-IF OBJECT_ID('dbo.Bill_Designated_Officers', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Designated_Officers (
-        OfficerAssignID INT IDENTITY(1,1) PRIMARY KEY,
-        OfficerNIC NVARCHAR(25) NOT NULL,
-        OfficerRole NVARCHAR(30) NOT NULL,
-        OfficerName NVARCHAR(200) NOT NULL,
-        OfficialNo NVARCHAR(50) NULL,
-        RankRate NVARCHAR(100) NULL,
-        LoginID NVARCHAR(50) NULL,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_DesigOff_Active DEFAULT (1),
-        AssignedBy NVARCHAR(100) NULL,
-        AssignedDate DATETIME NOT NULL CONSTRAINT DF_Bill_DesigOff_Date DEFAULT (GETDATE()),
-        CONSTRAINT UQ_Bill_DesigOff_NIC_Role UNIQUE (OfficerNIC, OfficerRole)
-    );
-END;");
-
-            int typeCount = Convert.ToInt32(ExecuteScalar("SELECT COUNT(*) FROM dbo.Bill_Types"));
-            if (typeCount == 0)
-            {
-                ExecuteNonQuery(@"
-INSERT INTO dbo.Bill_Types (TypeName, CreatedBy) VALUES (N'Electricity', N'system'), (N'Telephone', N'system'), (N'Water', N'system');
-DECLARE @ElecId INT = (SELECT TOP 1 BillTypeID FROM dbo.Bill_Types WHERE TypeName = N'Electricity');
-DECLARE @TelId INT = (SELECT TOP 1 BillTypeID FROM dbo.Bill_Types WHERE TypeName = N'Telephone');
-DECLARE @WaterId INT = (SELECT TOP 1 BillTypeID FROM dbo.Bill_Types WHERE TypeName = N'Water');
-INSERT INTO dbo.Bill_SubCategories (BillTypeID, SubCategoryName, CreatedBy) VALUES
-    (@ElecId, N'LECO', N'system'), (@ElecId, N'EDL', N'system'), (@ElecId, N'HARBOUR', N'system'),
-    (@TelId, N'Dialog TV', N'system'), (@TelId, N'Pure TV', N'system'), (@TelId, N'LSLT', N'system'),
-    (@WaterId, N'NWSDB', N'system');");
-            }
-
-            int locCount = Convert.ToInt32(ExecuteScalar("SELECT COUNT(*) FROM dbo.Bill_Locations"));
-            if (locCount == 0)
-            {
-                ExecuteNonQuery(@"INSERT INTO dbo.Bill_Locations (LocationName, CreatedBy) VALUES (N'SLCG HQ', N'system'), (N'Rohana', N'system');");
             }
         }
 
@@ -287,7 +168,7 @@ ORDER BY OfficerName");
                 }
                 lblNoDesignatedCertifying.Visible = dtDesignated.Rows.Count == 0;
 
-                DataTable dt = QueryTable(@"
+                DataTable dt = BillDatabase.QuerySharedUsers(@"
 SELECT DISTINCT TOP 150
     LTRIM(RTRIM(
         ISNULL(NULLIF(LTRIM(RTRIM(Name_with_Initials)), ''), LTRIM(RTRIM(ISNULL(Initials,'') + ' ' + ISNULL(SurName,''))))
@@ -694,12 +575,13 @@ ORDER BY r.BillRegID DESC";
             else if (e.CommandName == "DeleteBill")
             {
                 if (!CanModify()) return;
-                ExecuteNonQuery("DELETE FROM dbo.Bill_Registrations WHERE BillRegID = @id",
+                ExecuteNonQuery("UPDATE dbo.Bill_Registrations SET IsActive = 0, ModifiedBy = @actor, ModifiedDate = GETDATE() WHERE BillRegID = @id",
+                    new SqlParameter("@actor", CurrentActor),
                     new SqlParameter("@id", billRegId));
                 if (hfEditBillRegId.Value == billRegId.ToString())
                     ClearBillForm();
                 BindBillsGrid();
-                ShowStatus("Registered bill deleted.", true);
+                ShowStatus("Registered bill deactivated; history retained.", true);
             }
         }
 
@@ -792,19 +674,11 @@ ORDER BY r.BillRegID DESC";
             if (!CanModify()) return;
 
             int id = Convert.ToInt32(gvLocations.DataKeys[e.RowIndex].Value);
-            int regCount = Convert.ToInt32(ExecuteScalar(
-                "SELECT COUNT(*) FROM dbo.Bill_Registrations WHERE LocationID = @id",
-                new SqlParameter("@id", id)));
-            if (regCount > 0)
-            {
-                ShowStatus("Cannot delete this Location because it is used by registered bills.", false);
-                return;
-            }
 
-            ExecuteNonQuery("DELETE FROM dbo.Bill_Locations WHERE LocationID = @id", new SqlParameter("@id", id));
+            ExecuteNonQuery("UPDATE dbo.Bill_Locations SET IsActive = 0 WHERE LocationID = @id", new SqlParameter("@id", id));
             LoadAllDropdowns();
             BindLocationsGrid();
-            ShowStatus("Location deleted.", true);
+            ShowStatus("Location deactivated; history retained.", true);
         }
 
         // ================= MANAGE BILL TYPES =================
@@ -896,21 +770,11 @@ ORDER BY r.BillRegID DESC";
             if (!CanModify()) return;
 
             int id = Convert.ToInt32(gvBillTypes.DataKeys[e.RowIndex].Value);
-            int subCount = Convert.ToInt32(ExecuteScalar("SELECT COUNT(*) FROM dbo.Bill_SubCategories WHERE BillTypeID = @id",
-                new SqlParameter("@id", id)));
-            int regCount = Convert.ToInt32(ExecuteScalar("SELECT COUNT(*) FROM dbo.Bill_Registrations WHERE BillTypeID = @id",
-                new SqlParameter("@id", id)));
 
-            if (subCount > 0 || regCount > 0)
-            {
-                ShowStatus("Cannot delete this Bill Type because it has linked sub categories or registered bills. Delete those first.", false);
-                return;
-            }
-
-            ExecuteNonQuery("DELETE FROM dbo.Bill_Types WHERE BillTypeID = @id", new SqlParameter("@id", id));
+            ExecuteNonQuery("UPDATE dbo.Bill_Types SET IsActive = 0 WHERE BillTypeID = @id", new SqlParameter("@id", id));
             LoadAllDropdowns();
             BindBillTypesGrid();
-            ShowStatus("Bill Type deleted.", true);
+            ShowStatus("Bill Type deactivated; history retained.", true);
         }
 
         // ================= MANAGE SUB CATEGORIES =================
@@ -1055,20 +919,12 @@ ORDER BY t.TypeName, s.SubCategoryName",
             if (!CanModify()) return;
 
             int subId = Convert.ToInt32(gvSubCategories.DataKeys[e.RowIndex].Values["SubCategoryID"]);
-            int regCount = Convert.ToInt32(ExecuteScalar(
-                "SELECT COUNT(*) FROM dbo.Bill_Registrations WHERE SubCategoryID = @id",
-                new SqlParameter("@id", subId)));
-            if (regCount > 0)
-            {
-                ShowStatus("Cannot delete this Sub Category because it is used by registered bills.", false);
-                return;
-            }
 
-            ExecuteNonQuery("DELETE FROM dbo.Bill_SubCategories WHERE SubCategoryID = @id",
+            ExecuteNonQuery("UPDATE dbo.Bill_SubCategories SET IsActive = 0 WHERE SubCategoryID = @id",
                 new SqlParameter("@id", subId));
             LoadSubCategoryDropdown();
             BindSubCategoriesGrid();
-            ShowStatus("Sub Category deleted.", true);
+            ShowStatus("Sub Category deactivated; history retained.", true);
         }
 
         // ================= HR DB LOOKUP & NON-HR CUSTOM USERS =================

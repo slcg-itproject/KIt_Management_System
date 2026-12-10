@@ -1,9 +1,11 @@
-# Software Requirements Specification (SRS)
+﻿# Software Requirements Specification (SRS)
 ## Bill Management System (`CG_Dashboard`)
 
-**Version:** 1.0  
-**Date:** 09 December 2026  
-**System:** Sri Lanka Coast Guard Organisational Management System (`CG_Dashboard`)  
+**Version:** 1.1
+
+Deployment update: bill records use the dedicated BillManagementDB connection; existing users and permissions remain in User_DB through CGDash. Saved payment batches are retained, registration/officer removal deactivates records, and bill changes are audited. Local sample bills remain test data.
+**Date:** 09 December 2026
+**System:** Sri Lanka Coast Guard Organisational Management System (`CG_Dashboard`)
 
 ---
 
@@ -61,7 +63,7 @@ In addition to page permissions:
    3. **Grant Bill Approval** (`Bill_Approval.aspx`)
    4. **Analysis / Dashboard** (`Bill_Analysis_Dashboard.aspx`)
    5. **Reports** (`Bill_Reports.aspx`)
-   6. **Set Bill Approval Authority** (`Bill_Officer_Setup.aspx` — last card)
+   6. **Set Bill Approval Authority** (`Bill_Officer_Setup.aspx` â€” last card)
 3. Displays an informative warning (`pnlNoLinks`) if the signed-in user has no permitted Bill Management pages.
 
 ### FR-2: Set Bill Approval Authority (`Bill_Officer_Setup.aspx`)
@@ -103,7 +105,7 @@ In addition to page permissions:
      - Loads all active registered Telephone bills for the selected Sub Category into an editable bulk grid showing `Phone Number`, `Account / Location`, `Max Usage Limit (Rs.)`, `Charges for Bill Period`, `Tax`, `Total Charges for Bill Period` ($\text{Charges} + \text{Tax}$), and editable `Total Payment` (defaulted to `Total Charges` client/server-side).
 3. **Attachments & Document Rotation**:
    - Supports uploading `.jpg`, `.jpeg`, `.png`, `.bmp`, `.gif`, `.webp`, and `.pdf` files saved to `~/Uploads/BillImages`.
-   - Supports `90°`, `180°`, and `270°` image rotation prior to or after saving (excluding `.webp` and `.pdf`).
+   - Supports `90Â°`, `180Â°`, and `270Â°` image rotation prior to or after saving (excluding `.webp` and `.pdf`).
 4. **Saved Batch Detail & Exports**:
    - View saved line items and attachment preview (`<img>` or PDF `<iframe>`), rotate saved images, export batch to **Excel (`.xlsx`)** via EPPlus, or export batch to **PDF** via iTextSharp.
 

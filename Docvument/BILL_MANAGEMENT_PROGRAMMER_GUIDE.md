@@ -1,9 +1,9 @@
-# Programmer's & Developer's Guide
+﻿# Programmer's & Developer's Guide
 ## Bill Management System (`CG_Dashboard`)
 
-**Target Framework:** .NET Framework 4.7.2 (ASP.NET Web Forms)  
-**Primary Database:** SQL Server (`User_DB` via `CGDash` connection string)  
-**HRMS Lookup Database:** SQL Server (`SLCG_HRMS` via `CGHRMS` connection string)  
+**Target Framework:** .NET Framework 4.7.2 (ASP.NET Web Forms)
+**Billing Database:** SQL Server (`BillManagementDB` via `BillManagement` connection string)
+**HRMS Lookup Database:** SQL Server (`SLCG_HRMS` via `CGHRMS` connection string)
 
 ---
 
@@ -11,33 +11,33 @@
 
 | File / Folder | Purpose |
 | :--- | :--- |
-| [CG_Dashboard.sln](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard.sln) | Visual Studio / MSBuild solution file |
-| [CG_Dashboard.csproj](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/CG_Dashboard.csproj) | Web Application project registering all Bill pages and dependencies |
-| [Bill_Management_Tables.sql](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard_SQL/Bill_Management_Tables.sql) | Idempotent DDL + seed script for all `dbo.Bill_*` tables |
-| [Bill_Management_Quick_Access.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Bill_Management_Quick_Access.aspx) | Speed Access Hub with permission-gated module cards |
-| [Bill_Officer_Setup.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Bill_Officer_Setup.aspx) | Assign/manage `Certifying` and `Approving` officers |
-| [Bill_Register.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Bill_Register.aspx) | Locations, Bill Types, Sub Categories & Bill Registrations CRUD |
-| [Bill_Payment.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Bill_Payment.aspx) | Single, `EDL`, `LECO`, and `TEL_BULK` payment entry, upload, Excel/PDF exports |
-| [Bill_Approval.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Bill_Approval.aspx) | Payment approval queue, attachment review, approve/reject enforcement |
-| [Bill_Analysis_Dashboard.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Bill_Analysis_Dashboard.aspx) | KPI tiles, SVG monthly trend chart, breakdown bars & exception grids |
-| [Bill_Reports.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Bill_Reports.aspx) | 5 parameterized reports with live search, Excel, PDF & Print export |
-| [Permission_Management.aspx.cs](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Permission_Management.aspx.cs) | Registers `Bill Management System` module, pages & default roles |
-| [AccessControlService.cs](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/SharedServices/AccessControlService.cs) | Central RBAC enforcement and Hub access aggregation |
-| [Site1.Master](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Site1.Master) / [Site1.Master.cs](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Site1.Master.cs) | Sidebar navigation (`billManagementMainMenu`) and link filtering |
-| [Home.aspx](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Home.aspx) / [Home.aspx.cs](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Home.aspx.cs) | Top-level Speed Access card (`pnlHomeBillSpeedAccess`) |
+| [CG_Dashboard.sln](../CG_Dashboard.sln) | Visual Studio / MSBuild solution file |
+| [CG_Dashboard.csproj](../CG_Dashboard/CG_Dashboard.csproj) | Web Application project registering all Bill pages and dependencies |
+| [Bill_Management_Tables.sql](../CG_Dashboard_SQL/Bill_Management_Tables.sql) | Idempotent DDL + seed script for all `dbo.Bill_*` tables |
+| [Bill_Management_Quick_Access.aspx](../CG_Dashboard/Bill_Management_Quick_Access.aspx) | Speed Access Hub with permission-gated module cards |
+| [Bill_Officer_Setup.aspx](../CG_Dashboard/Bill_Officer_Setup.aspx) | Assign/manage `Certifying` and `Approving` officers |
+| [Bill_Register.aspx](../CG_Dashboard/Bill_Register.aspx) | Locations, Bill Types, Sub Categories & Bill Registrations CRUD |
+| [Bill_Payment.aspx](../CG_Dashboard/Bill_Payment.aspx) | Single, `EDL`, `LECO`, and `TEL_BULK` payment entry, upload, Excel/PDF exports |
+| [Bill_Approval.aspx](../CG_Dashboard/Bill_Approval.aspx) | Payment approval queue, attachment review, approve/reject enforcement |
+| [Bill_Analysis_Dashboard.aspx](../CG_Dashboard/Bill_Analysis_Dashboard.aspx) | KPI tiles, SVG monthly trend chart, breakdown bars & exception grids |
+| [Bill_Reports.aspx](../CG_Dashboard/Bill_Reports.aspx) | 5 parameterized reports with live search, Excel, PDF & Print export |
+| [Permission_Management.aspx.cs](../CG_Dashboard/Permission_Management.aspx.cs) | Registers `Bill Management System` module, pages & default roles |
+| [AccessControlService.cs](../CG_Dashboard/SharedServices/AccessControlService.cs) | Central RBAC enforcement and Hub access aggregation |
+| [Site1.Master](../CG_Dashboard/Site1.Master) / [Site1.Master.cs](../CG_Dashboard/Site1.Master.cs) | Sidebar navigation (`billManagementMainMenu`) and link filtering |
+| [Home.aspx](../CG_Dashboard/Home.aspx) / [Home.aspx.cs](../CG_Dashboard/Home.aspx.cs) | Top-level Speed Access card (`pnlHomeBillSpeedAccess`) |
 
 ---
 
-## 2. Database Schema (`User_DB`)
+## 2. Database Schema (`BillManagementDB`)
 
-Schema creation is both scripted in `CG_Dashboard_SQL/Bill_Management_Tables.sql` and guarded idempotently in page initialization helpers (`EnsureSchemaAndSeed`, `EnsurePaymentTables`, `EnsureApprovalColumns`, `EnsureDesignatedOfficersTable`).
+Schema is deployed through CG_Dashboard_SQL/00_Create_BillManagementDB.sql and its additive audit migration. Application requests verify the schema without CREATE/ALTER permissions.
 
 ### 2.1 Classification & Registration Tables
-- **`dbo.Bill_Types`**: `BillTypeID` (PK), `TypeName` (UNIQUE), `IsActive`, `CreatedBy`, `CreatedDate`.  
+- **`dbo.Bill_Types`**: `BillTypeID` (PK), `TypeName` (UNIQUE), `IsActive`, `CreatedBy`, `CreatedDate`.
   Default seed: `Electricity`, `Telephone`, `Water`.
-- **`dbo.Bill_SubCategories`**: `SubCategoryID` (PK), `BillTypeID` (FK -> `Bill_Types`), `SubCategoryName`, `IsActive`, `CreatedBy`, `CreatedDate`, `UQ_Bill_SubCategories_Type_Name`.  
+- **`dbo.Bill_SubCategories`**: `SubCategoryID` (PK), `BillTypeID` (FK -> `Bill_Types`), `SubCategoryName`, `IsActive`, `CreatedBy`, `CreatedDate`, `UQ_Bill_SubCategories_Type_Name`.
   Default seed: `LECO`, `EDL`, `HARBOUR`, `Dialog TV`, `Pure TV`, `LSLT`, `NWSDB`.
-- **`dbo.Bill_Locations`**: `LocationID` (PK), `LocationName` (UNIQUE), `IsActive`, `CreatedBy`, `CreatedDate`.  
+- **`dbo.Bill_Locations`**: `LocationID` (PK), `LocationName` (UNIQUE), `IsActive`, `CreatedBy`, `CreatedDate`.
   Default seed: `SLCG HQ`, `Rohana`.
 - **`dbo.Bill_Registrations`**: `BillRegID` (PK), `LocationID` (FK -> `Bill_Locations`), `StationName`, `BillTypeID` (FK), `SubCategoryID` (FK), `AccountNumber`, `CertifyingOfficer`, `ConnectionName`, `BillingCycle`, `MaxUsageAmount` (`DECIMAL(18,2)`), `PhoneNumber`, `EndUser`, `Remarks`, `IsActive`, `CreatedBy`, `CreatedDate`, `ModifiedBy`, `ModifiedDate`.
 - **`dbo.Bill_Custom_Users`**: Stores custom external user/officer lookup entries (`CustomUserID`, `EntryType`, `FullName`, `DesignationOrRank`, `ReferenceNo`, `ContactNo`, `IsActive`).
@@ -68,7 +68,7 @@ Schema creation is both scripted in `CG_Dashboard_SQL/Bill_Management_Tables.sql
 
 ## 3. Page-by-Page Implementation Notes
 
-### 3.1 `Bill_Payment.aspx.cs` — Format & Calculation Rules
+### 3.1 `Bill_Payment.aspx.cs` â€” Format & Calculation Rules
 Format selection is determined dynamically by `GetActiveFormatType()`:
 - Single mode -> `STANDARD`
 - Multiple mode + Telephone bill type -> `TEL_BULK`
@@ -81,7 +81,7 @@ When adding or saving lines in `TryBuildLineRow` and `btnSavePayment_Click`:
 - `LECO` stores `PaymentDue = due`, `MonthlyCharges = monthlyCharges`, `PaymentsAmount = paid`.
 - `TEL_BULK` reads every checked or non-zero row from `gvTelephoneBulk`, computing `NetMonthlyCharge = Charges + Tax`, `PaymentDue = NetMonthlyCharge`, `PaymentsAmount = editable Total Payment`, `MeterReading = PhoneNumber`, and `Remarks = MaxLimit`.
 
-### 3.2 `Bill_Approval.aspx.cs` — Authority Enforcement
+### 3.2 `Bill_Approval.aspx.cs` â€” Authority Enforcement
 - `IsCurrentUserAuthorizedApprover(out string reason)` returns `true` only if:
   1. `AccessControlService.IsAdministratorForCurrentUser()` is `true`, **OR**
   2. `dbo.Bill_Designated_Officers` contains an active row (`IsActive = 1`, `OfficerRole = N'Approving'`) for `Session["NIC_Number"]`.
@@ -99,10 +99,10 @@ When adding or saving lines in `TryBuildLineRow` and `btnSavePayment_Click`:
 
 ### 4.1 Adding or Modifying Bill Pages in RBAC
 Whenever adding a new `.aspx` page to the Bill Management System:
-1. Add the page URL to `PageDepartmentMap` and `GetModuleFunctionalities("Bill Management System")` in [Permission_Management.aspx.cs](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Permission_Management.aspx.cs).
+1. Add the page URL to `PageDepartmentMap` and `GetModuleFunctionalities("Bill Management System")` in [Permission_Management.aspx.cs](../CG_Dashboard/Permission_Management.aspx.cs).
 2. Add the URL to the default roles in `SeedDefaultModuleRoles()` inside `Permission_Management.aspx.cs` as appropriate.
-3. Add a sidebar `<a runat="server" ...>` link inside `billManagementMainMenu` in [Site1.Master](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Site1.Master) and include it in `FilterSidebarLinks()` / `ConfigureBillMenuVisibility()` in [Site1.Master.cs](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/Site1.Master.cs).
-4. Include the URL in the `/Bill_Management_Quick_Access.aspx` aggregation block inside [AccessControlService.cs](file:///d:/Software_Development/External_Systems/CG_Dashboard/CG_Dashboard/SharedServices/AccessControlService.cs).
+3. Add a sidebar `<a runat="server" ...>` link inside `billManagementMainMenu` in [Site1.Master](../CG_Dashboard/Site1.Master) and include it in `FilterSidebarLinks()` / `ConfigureBillMenuVisibility()` in [Site1.Master.cs](../CG_Dashboard/Site1.Master.cs).
+4. Include the URL in the `/Bill_Management_Quick_Access.aspx` aggregation block inside [AccessControlService.cs](../CG_Dashboard/SharedServices/AccessControlService.cs).
 
 ### 4.2 CSS Specificity Rule (`slcg-theme.css`)
 `Site1.Master` loads `css/slcg-theme.css` **after** `<asp:ContentPlaceHolder ID="head">`. Because `slcg-theme.css` defines `body.slcg-app:not(.home-dashboard) .card-header`, all Bill page cards must use:
@@ -121,9 +121,10 @@ Uploaded invoices/receipts are saved to `CG_Dashboard/Uploads/BillImages/`. This
 ## 5. Build & Local Environment Setup
 
 ### 5.1 Database Connections (`CG_Dashboard/Web.config`)
-- `CGDash`: `User_DB` (authentication, roles, permissions, and all `dbo.Bill_*` tables).
+- `CGDash`: existing `User_DB` for shared authentication, roles, permissions and officer lookup only.
+- `BillManagement`: `BillManagementDB` for all `dbo.Bill_*` tables, using the restricted billing account.
 - `CGHRMS`: `SLCG_HRMS` (read-only lookup of `dbo.SLCG_Person` for station/end-user/officer lookup).
-- Apply `CG_Dashboard_SQL/Bill_Management_Tables.sql` to `User_DB` using `sqlcmd` or SSMS before first deployment (pages also auto-ensure schema if permissions allow DDL).
+- Deploy CG_Dashboard_SQL/00_Create_BillManagementDB.sql to the dedicated bill database. Do not apply bill schema to the shared user database.
 
 ### 5.2 Building with MSBuild
 ```powershell

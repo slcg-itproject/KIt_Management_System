@@ -9,7 +9,7 @@ namespace CG_Dashboard
 {
     public partial class Bill_Officer_Setup : Page
     {
-        private static string ConnStr => ConfigurationManager.ConnectionStrings["CGDash"].ConnectionString;
+        private static string ConnStr => BillDatabase.ConnectionString;
 
         private string CurrentActor => Convert.ToString(Session["Login_ID"] ?? Session["NIC_Number"] ?? "system");
 
@@ -28,7 +28,7 @@ namespace CG_Dashboard
                 return;
             }
 
-            EnsureDesignatedOfficersTable();
+            BillDatabase.EnsureSchema();
 
             if (!IsPostBack)
             {
@@ -42,35 +42,9 @@ namespace CG_Dashboard
             }
         }
 
-        private void EnsureDesignatedOfficersTable()
-        {
-            using (var con = new SqlConnection(ConnStr))
-            using (var cmd = new SqlCommand(@"
-IF OBJECT_ID('dbo.Bill_Designated_Officers', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Designated_Officers (
-        OfficerAssignID INT IDENTITY(1,1) PRIMARY KEY,
-        OfficerNIC NVARCHAR(50) NOT NULL,
-        OfficerRole NVARCHAR(50) NOT NULL,
-        OfficerName NVARCHAR(200) NOT NULL,
-        OfficialNo NVARCHAR(60) NULL,
-        RankRate NVARCHAR(80) NULL,
-        LoginID NVARCHAR(100) NULL,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_DesigOff_Active DEFAULT (1),
-        AssignedBy NVARCHAR(100) NULL,
-        AssignedDate DATETIME NOT NULL CONSTRAINT DF_Bill_DesigOff_Date DEFAULT (GETDATE()),
-        CONSTRAINT UQ_Bill_DesigOff_NIC_Role UNIQUE (OfficerNIC, OfficerRole)
-    );
-END;", con))
-            {
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
-        }
-
         private DataTable QueryTable(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -96,7 +70,7 @@ END;", con))
             ddlCandidateOfficers.Items.Clear();
             string term = (search ?? string.Empty).Trim();
 
-            DataTable dt = QueryTable(@"
+            DataTable dt = BillDatabase.QuerySharedUsers(@"
 SELECT TOP 100
     m.NIC_Number,
     LTRIM(RTRIM(ISNULL(m.Login_ID, ''))) AS Login_ID,
@@ -152,7 +126,7 @@ ORDER BY FullName",
                 return;
             }
 
-            DataTable dt = QueryTable(@"
+            DataTable dt = BillDatabase.QuerySharedUsers(@"
 SELECT TOP 1
     m.NIC_Number,
     LTRIM(RTRIM(ISNULL(m.Login_ID, ''))) AS Login_ID,
@@ -174,7 +148,7 @@ WHERE m.NIC_Number = @nic AND m.U_Status = 'Active'", new SqlParameter("@nic", n
 
             string[] rolesToAssign = roleSel == "Both" ? new[] { "Certifying", "Approving" } : new[] { roleSel };
 
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             {
                 con.Open();
                 foreach (string role in rolesToAssign)
@@ -244,7 +218,7 @@ ORDER BY OfficerRole, OfficerName",
             int id;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out id)) return;
 
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             {
                 con.Open();
                 if (e.CommandName == "ToggleOfficer")
@@ -258,12 +232,12 @@ ORDER BY OfficerRole, OfficerName",
                 }
                 else if (e.CommandName == "RemoveOfficer")
                 {
-                    using (var cmd = new SqlCommand("DELETE FROM dbo.Bill_Designated_Officers WHERE OfficerAssignID = @id", con))
+                    using (var cmd = new SqlCommand("UPDATE dbo.Bill_Designated_Officers SET IsActive = 0 WHERE OfficerAssignID = @id", con))
                     {
                         cmd.Parameters.AddWithValue("@id", id);
                         cmd.ExecuteNonQuery();
                     }
-                    ShowStatus("Officer assignment removed.", true);
+                    ShowStatus("Officer assignment deactivated; history retained.", true);
                 }
             }
 

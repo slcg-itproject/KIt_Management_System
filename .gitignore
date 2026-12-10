@@ -6,6 +6,8 @@
 *.sln.docstates
 
 # Build results & NuGet packages
+artifacts/
+**/ConnectionStrings.config
 bin/
 obj/
 packages/

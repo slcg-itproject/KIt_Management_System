@@ -259,6 +259,7 @@ BEGIN
         AllowAccess BIT NOT NULL DEFAULT 1,
         AllowActions BIT NOT NULL DEFAULT 0
     );
+END;
 IF OBJECT_ID('dbo.UserBarLocations', 'U') IS NULL
 BEGIN
     CREATE TABLE dbo.UserBarLocations
@@ -469,29 +470,12 @@ END";
                                 roleId = Convert.ToInt32(ins.ExecuteScalar());
                             }
                         }
-                        else
-                        {
-                            using (var upd = new SqlCommand(
-                                "UPDATE dbo.Roles SET ModuleName = @mod, Description = @desc, IsAdminRole = @adm, IsActive = 1 WHERE RoleID = @rid", conn))
-                            {
-                                upd.Parameters.AddWithValue("@mod", d.Module);
-                                upd.Parameters.AddWithValue("@desc", d.Desc);
-                                upd.Parameters.AddWithValue("@adm", d.IsAdmin);
-                                upd.Parameters.AddWithValue("@rid", roleId);
-                                upd.ExecuteNonQuery();
-                            }
-
-                            using (var delF = new SqlCommand("DELETE FROM dbo.ModuleRoleFunctionalities WHERE RoleID = @rid", conn))
-                            {
-                                delF.Parameters.AddWithValue("@rid", roleId);
-                                delF.ExecuteNonQuery();
-                            }
-                        }
+                        // Preserve existing role settings and custom permissions.
 
                         foreach (var f in d.Funcs)
                         {
                             using (var insF = new SqlCommand(
-                                "INSERT INTO dbo.ModuleRoleFunctionalities (RoleID, PageUrl, PageName, AllowAccess, AllowActions) VALUES (@rid, @url, @pname, @acc, @act)", conn))
+                                "IF NOT EXISTS (SELECT 1 FROM dbo.ModuleRoleFunctionalities WHERE RoleID=@rid AND PageUrl=@url) INSERT INTO dbo.ModuleRoleFunctionalities (RoleID, PageUrl, PageName, AllowAccess, AllowActions) VALUES (@rid, @url, @pname, @acc, @act)", conn))
                             {
                                 insF.Parameters.AddWithValue("@rid", roleId);
                                 insF.Parameters.AddWithValue("@url", f.Item1);

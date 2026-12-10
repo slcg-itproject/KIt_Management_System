@@ -16,7 +16,16 @@ namespace CG_Dashboard
 {
     public partial class Bill_Payment : Page
     {
-        private static string ConnStr => ConfigurationManager.ConnectionStrings["CGDash"].ConnectionString;
+        private static string ConnStr => BillDatabase.ConnectionString;
+
+        private Guid EntryToken
+        {
+            get
+            {
+                if (ViewState["BillEntryToken"] == null) ViewState["BillEntryToken"] = Guid.NewGuid();
+                return (Guid)ViewState["BillEntryToken"];
+            }
+        }
 
         private string CurrentActor => Convert.ToString(Session["Login_ID"] ?? Session["NIC_Number"] ?? "system");
 
@@ -47,10 +56,11 @@ namespace CG_Dashboard
                 return;
             }
 
-            EnsurePaymentTables();
+            BillDatabase.EnsureSchema();
 
             if (!IsPostBack)
             {
+                var initialEntryToken = EntryToken;
                 string station = BarDatabaseHelper.GetCurrentOperatorStation();
                 bool hasValidStation = !string.IsNullOrWhiteSpace(station) &&
                                        !station.Equals("Not Assigned", StringComparison.OrdinalIgnoreCase);
@@ -97,7 +107,7 @@ namespace CG_Dashboard
 
         private DataTable QueryTable(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -113,7 +123,7 @@ namespace CG_Dashboard
 
         private int ExecuteNonQuery(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -121,70 +131,6 @@ namespace CG_Dashboard
                 con.Open();
                 return cmd.ExecuteNonQuery();
             }
-        }
-
-        private void EnsurePaymentTables()
-        {
-            ExecuteNonQuery(@"
-IF OBJECT_ID('dbo.Bill_Payment_Headers', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Payment_Headers (
-        PaymentBatchID INT IDENTITY(1,1) PRIMARY KEY,
-        PaymentMode NVARCHAR(20) NOT NULL,
-        MasterInvoiceNo NVARCHAR(100) NULL,
-        InvoiceTitle NVARCHAR(250) NULL,
-        CategorySubtitle NVARCHAR(300) NULL,
-        BillTypeID INT NOT NULL CONSTRAINT FK_Bill_PayHdr_Type FOREIGN KEY REFERENCES dbo.Bill_Types(BillTypeID),
-        SubCategoryID INT NOT NULL CONSTRAINT FK_Bill_PayHdr_SubCat FOREIGN KEY REFERENCES dbo.Bill_SubCategories(SubCategoryID),
-        FormatType NVARCHAR(20) NOT NULL CONSTRAINT DF_Bill_PayHdr_Format DEFAULT ('STANDARD'),
-        BillPeriod NVARCHAR(100) NULL,
-        BillPeriodFrom DATE NULL,
-        BillPeriodTo DATE NULL,
-        PaymentDate DATE NOT NULL CONSTRAINT DF_Bill_PayHdr_PayDate DEFAULT (GETDATE()),
-        BillImagePath NVARCHAR(500) NULL,
-        ImageRotation INT NOT NULL CONSTRAINT DF_Bill_PayHdr_Rot DEFAULT (0),
-        TotalPaymentDue DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayHdr_Due DEFAULT (0),
-        TotalNetCharge DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayHdr_Net DEFAULT (0),
-        Remarks NVARCHAR(500) NULL,
-        CreatedBy NVARCHAR(100) NULL,
-        CreatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_PayHdr_Created DEFAULT (GETDATE())
-    );
-END;
-IF COL_LENGTH('dbo.Bill_Payment_Headers', 'BillPeriod') IS NULL
-    ALTER TABLE dbo.Bill_Payment_Headers ADD BillPeriod NVARCHAR(100) NULL;
-IF COL_LENGTH('dbo.Bill_Payment_Headers', 'BillPeriodFrom') IS NULL
-    ALTER TABLE dbo.Bill_Payment_Headers ADD BillPeriodFrom DATE NULL;
-IF COL_LENGTH('dbo.Bill_Payment_Headers', 'BillPeriodTo') IS NULL
-    ALTER TABLE dbo.Bill_Payment_Headers ADD BillPeriodTo DATE NULL;
-IF OBJECT_ID('dbo.Bill_Payment_Items', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Payment_Items (
-        PaymentItemID INT IDENTITY(1,1) PRIMARY KEY,
-        PaymentBatchID INT NOT NULL CONSTRAINT FK_Bill_PayItem_Hdr FOREIGN KEY REFERENCES dbo.Bill_Payment_Headers(PaymentBatchID) ON DELETE CASCADE,
-        BillRegID INT NOT NULL CONSTRAINT FK_Bill_PayItem_Reg FOREIGN KEY REFERENCES dbo.Bill_Registrations(BillRegID),
-        SerialNo INT NOT NULL,
-        RegionCode NVARCHAR(50) NULL,
-        LocationName NVARCHAR(150) NOT NULL,
-        ConnectionType NVARCHAR(80) NULL,
-        AccountNumber NVARCHAR(100) NOT NULL,
-        FromDate DATE NULL,
-        ToDate DATE NULL,
-        Units DECIMAL(18,2) NULL,
-        OpeningBalance DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Open DEFAULT (0),
-        ElectricityCharge DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Elec DEFAULT (0),
-        FAC DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_FAC DEFAULT (0),
-        TaxAmount DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Tax DEFAULT (0),
-        DrAdjustment DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Dr DEFAULT (0),
-        CrAdjustment DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Cr DEFAULT (0),
-        PaymentsAmount DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Pay DEFAULT (0),
-        PaymentDue DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Due DEFAULT (0),
-        NetMonthlyCharge DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Net DEFAULT (0),
-        BillMonth NVARCHAR(60) NULL,
-        MeterReading NVARCHAR(80) NULL,
-        MonthlyCharges DECIMAL(18,2) NOT NULL CONSTRAINT DF_Bill_PayItem_Mon DEFAULT (0),
-        Remarks NVARCHAR(300) NULL
-    );
-END;");
         }
 
         private void LoadBillTypes()
@@ -714,7 +660,7 @@ WHERE r.BillRegID = @id",
             if (!Directory.Exists(folderAbs))
                 Directory.CreateDirectory(folderAbs);
 
-            string fileName = "bill_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ext;
+            string fileName = "bill_" + Guid.NewGuid().ToString("N") + ext;
             string absPath = Path.Combine(folderAbs, fileName);
             fuBillImage.SaveAs(absPath);
 
@@ -865,6 +811,13 @@ WHERE r.BillRegID = @id",
                 }
             }
 
+            if (Convert.ToInt32(QueryTable("SELECT COUNT(*) AS Existing FROM dbo.Bill_Payment_Headers WHERE EntryToken=@token",
+                new SqlParameter("@token", EntryToken)).Rows[0]["Existing"]) > 0)
+            {
+                ShowStatus("This payment entry has already been saved. Refresh the page before entering another bill.", false);
+                return;
+            }
+
             string imagePath;
             int rotAngle;
             try
@@ -889,7 +842,7 @@ WHERE r.BillRegID = @id",
                 else totalNet += due;
             }
 
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             {
                 con.Open();
                 using (var tx = con.BeginTransaction())
@@ -899,11 +852,12 @@ WHERE r.BillRegID = @id",
                         int batchId;
                         using (var cmdHdr = new SqlCommand(@"
 INSERT INTO dbo.Bill_Payment_Headers
-(PaymentMode, MasterInvoiceNo, InvoiceTitle, CategorySubtitle, BillTypeID, SubCategoryID, FormatType, BillPeriod, BillPeriodFrom, BillPeriodTo, PaymentDate, BillImagePath, ImageRotation, TotalPaymentDue, TotalNetCharge, Remarks, CreatedBy)
+(EntryToken, PaymentMode, MasterInvoiceNo, InvoiceTitle, CategorySubtitle, BillTypeID, SubCategoryID, FormatType, BillPeriod, BillPeriodFrom, BillPeriodTo, PaymentDate, BillImagePath, ImageRotation, TotalPaymentDue, TotalNetCharge, Remarks, CreatedBy)
 VALUES
-(@mode, @inv, @title, @subTitle, @typeId, @subId, @fmt, @period, @pFrom, @pTo, @payDate, @imgPath, @rot, @totDue, @totNet, @rem, @actor);
+(@token, @mode, @inv, @title, @subTitle, @typeId, @subId, @fmt, @period, @pFrom, @pTo, @payDate, @imgPath, @rot, @totDue, @totNet, @rem, @actor);
 SELECT CAST(SCOPE_IDENTITY() AS INT);", con, tx))
                         {
+                            cmdHdr.Parameters.Add("@token", SqlDbType.UniqueIdentifier).Value = EntryToken;
                             cmdHdr.Parameters.AddWithValue("@mode", CurrentMode);
                             cmdHdr.Parameters.AddWithValue("@inv", string.IsNullOrWhiteSpace(masterInv) ? (object)DBNull.Value : masterInv);
                             string monthLabel = periodTo.ToString("MMMM yyyy").ToUpperInvariant();
@@ -970,6 +924,12 @@ VALUES
 
                         tx.Commit();
                     }
+                    catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+                    {
+                        tx.Rollback();
+                        ShowStatus("This payment entry has already been saved. Refresh before entering another bill.", false);
+                        return;
+                    }
                     catch
                     {
                         tx.Rollback();
@@ -1005,6 +965,7 @@ VALUES
 
         private void ResetEntryForm()
         {
+            ViewState["BillEntryToken"] = Guid.NewGuid();
             txtMasterInvoiceNo.Text = string.Empty;
             hfImageRotation.Value = "0";
             ClearLineInputsOnly();
@@ -1065,12 +1026,7 @@ ORDER BY h.PaymentBatchID DESC");
             else if (e.CommandName == "DeleteBatch")
             {
                 if (!CanModify()) return;
-                ExecuteNonQuery("DELETE FROM dbo.Bill_Payment_Headers WHERE PaymentBatchID = @id",
-                    new SqlParameter("@id", batchId));
-                if (hfDetailBatchId.Value == batchId.ToString())
-                    pnlBatchDetail.Visible = false;
-                BindPaymentBatches();
-                ShowStatus("Bill payment batch deleted.", true);
+                ShowStatus("Saved payment batches are retained for audit and cannot be deleted.", false);
             }
         }
 
@@ -1139,13 +1095,15 @@ FROM dbo.Bill_Payment_Items WHERE PaymentBatchID = @id ORDER BY SerialNo";
             if (pnlDetailImage.Visible)
             {
                 bool isPdf = imgPath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
-                string resolvedUrl = ResolveUrl(imgPath) + "?v=" + DateTime.Now.Ticks;
+                string resolvedUrl = ResolveUrl("~/Bill_Document.ashx?id=" + batchId) + "&v=" + DateTime.Now.Ticks;
                 lnkOpenSavedFile.Visible = true;
                 lnkOpenSavedFile.NavigateUrl = resolvedUrl;
                 imgSavedBill.Visible = !isPdf;
                 frmSavedPdf.Visible = isPdf;
-                btnRotateSavedLeft.Visible = !isPdf;
-                btnRotateSavedRight.Visible = !isPdf;
+                bool canRotate = !isPdf && !imgPath.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(Convert.ToString(hr["ApprovalStatus"]), "Approved", StringComparison.OrdinalIgnoreCase);
+                btnRotateSavedLeft.Visible = canRotate;
+                btnRotateSavedRight.Visible = canRotate;
                 if (isPdf)
                     frmSavedPdf.Attributes["src"] = resolvedUrl;
                 else
@@ -1176,13 +1134,18 @@ FROM dbo.Bill_Payment_Items WHERE PaymentBatchID = @id ORDER BY SerialNo";
             int batchId;
             if (!int.TryParse(hfDetailBatchId.Value, out batchId)) return;
 
-            DataTable dt = QueryTable("SELECT BillImagePath, ImageRotation FROM dbo.Bill_Payment_Headers WHERE PaymentBatchID = @id",
+            DataTable dt = QueryTable("SELECT BillImagePath, ImageRotation, ApprovalStatus FROM dbo.Bill_Payment_Headers WHERE PaymentBatchID = @id",
                 new SqlParameter("@id", batchId));
             if (dt.Rows.Count == 0) return;
 
+            if (string.Equals(Convert.ToString(dt.Rows[0]["ApprovalStatus"]), "Approved", StringComparison.OrdinalIgnoreCase))
+            {
+                ShowStatus("Approved supporting documents are retained unchanged.", false);
+                return;
+            }
             string relPath = Convert.ToString(dt.Rows[0]["BillImagePath"]);
             if (string.IsNullOrWhiteSpace(relPath)) return;
-            if (relPath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            if (relPath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || relPath.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
             {
                 ShowStatus("Rotation is only available for image files.", false);
                 return;
@@ -1634,6 +1597,9 @@ WHERE h.PaymentBatchID = @id", new SqlParameter("@id", batchId));
                                         else
                                             cb.AddTemplate(page, 1f, 0, 0, 1f, 0, 0);
                                     }
+                                    // Imported pages reference the reader until flushed.
+                                    // Write them while its source stream is still open.
+                                    writer.FreeReader(reader);
                                 }
                             }
                             else

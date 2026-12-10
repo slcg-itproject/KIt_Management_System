@@ -1,0 +1,90 @@
+BILL MANAGEMENT RELEASE
+
+Architecture
+CGDash -> 10.30.38.5 / User_DB: existing shared accounts, login and permissions.
+BillManagement -> 10.30.38.5 / BillManagementDB: bill records only, using the
+restricted BillManagementApp login and BillManagementRuntime database role.
+OfficersBar -> its existing OfficersBarDB on 10.30.38.5.
+CGHRMS -> the existing SLCG_HRMS connection at 10.30.38.205.
+This application still contains both Bar and Bill modules. Existing user accounts
+are reused; no users/passwords were copied, replaced, or reset. The shared legacy
+password format is retained for compatibility with the other applications.
+
+Data preservation
+The 3 local bill accounts and 3 local payment batches remain LOCAL TEST DATA.
+They are not included in this release or migrated into the production database.
+Production billing begins with default locations/categories and no sample bills.
+The database schema migration is additive. No script drops existing databases,
+tables, records, roles or user permissions. Saved payment batches cannot be
+deleted through the application. Account/officer removal deactivates records.
+All bill table changes are recorded in Bill_Audit_Log with actor and UTC time.
+Existing role definitions and custom grants are preserved during role seeding.
+
+Prerequisites on the IIS host
+- IIS with ASP.NET 4.x and .NET Framework 4.7.2 or a compatible installed runtime.
+- Application pool: .NET CLR v4.0, Integrated pipeline.
+- Network access to SQL Server 10.30.38.5 and personnel server 10.30.38.205.
+- A valid external ConnectionStrings.config supplied PRIVATELY. The release ZIP
+  contains a template only. Do not publish the private file in source control.
+- Read access to site files; Modify permission only on Uploads/BillImages for the
+  app-pool identity. Retain the entire existing Uploads folder on upgrades.
+- Protect the production site with the organization's existing HTTPS setup.
+
+Database preparation
+Already applied to the actual server for this release:
+1. BillManagementDB core schema, audit triggers and EntryToken unique index.
+2. Restricted BillManagementApp login mapped ONLY to BillManagementDB.
+3. Four new Bill role templates in the existing User_DB. Existing user grants and
+   passwords are unchanged; administrators assign Bill roles as appropriate.
+If repeating installation, use the SQL scripts with a database administrator:
+  cd sql
+  sqlcmd -S 10.30.38.5 -E -C -b -i 00_Create_BillManagementDB.sql
+  sqlcmd -S 10.30.38.5 -E -C -b -d User_DB -i 02_Add_Shared_Bill_Roles.sql
+Use your approved administrator authentication if Windows authentication is not
+available. Application requests do not create/alter database schema.
+
+Deployment
+1. Extract the ZIP to a staging directory. Verify its manifest.json file hashes.
+2. Back up the existing website and relevant databases. Stop the target IIS
+   application pool to avoid locked assemblies and inconsistent file updates.
+3. Obtain Production.ConnectionStrings.config through a trusted separate channel.
+   Its BillManagement password belongs to the already provisioned restricted
+   account. It is never included in the ZIP. Review shared connections before use.
+4. Run from the extracted release using your actual website and backup paths:
+   .\Install-BillRelease.ps1 -SitePath 'D:\Sites\CG_Dashboard' `
+     -PrivateConnections 'D:\Secure\Production.ConnectionStrings.config' `
+     -BackupPath 'D:\SiteBackups\CG_Dashboard-before-billing'
+   Choose a NEW backup directory. The installer validates connections, saves all
+   existing website files, overlays the release, and preserves existing uploads.
+   It does not delete unused files or change any database records.
+5. Restrict ConnectionStrings.config ACL to administrators and the app-pool
+   identity. Give the app pool Modify rights on Uploads/BillImages only. Restart
+   the pool. Do not run the public site with a database administrator bill login.
+6. Sign in using an existing active account. In User/Role Management, assign Bill
+   Operator/Approver/Viewer/Admin as needed. In Bill Officers Setup designate
+   certifying and approving officers; a page role alone is not approval authority.
+7. Verify the bill register, entry, approvals, dashboard, reports and existing Bar
+   pages. Confirm that invoice uploads/previews and PDF/Excel exports work using
+   a controlled acceptance bill. Keep that record or reject it; do not delete it.
+
+Verification completed before packaging
+Release compilation; authenticated shared-login and all seven bill pages; Bar
+hub access; anonymous document denial; dedicated SQL account permissions; bill
+entry/item/approval/deactivation; audit ownership and actor; duplicate-submission
+constraint; rollback of all database test writes. Published-build checks also
+validated Excel/PDF exports for all five report types, all four invoice formats,
+and authenticated supporting-document delivery. Fixed a PDF reader-lifetime bug
+found by these tests when an attached PDF is merged into the invoice export.
+The production bill database
+contains no test business records. Tests are available under tests/ in source.
+
+Rollback
+Stop the application pool. Restore website files and private configuration from
+the backup. Retain newer uploads separately. The database changes are additive,
+so do not drop BillManagementDB or delete records during rollback. Older builds
+used shared Bill_* tables; switching back does NOT move new bills there. Export
+and reconcile any bills entered after deployment before allowing old bill entry.
+
+Sharing
+Share the release ZIP and manifest. Do not share the whole development workspace:
+it contains private configuration, database backups and local test attachments.

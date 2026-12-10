@@ -563,11 +563,6 @@
                                         CssClass="btn btn-sm btn-outline-danger mr-1" CausesValidation="false" ToolTip="Download PDF">
                                         <i class="fas fa-file-pdf"></i> PDF
                                     </asp:LinkButton>
-                                    <asp:LinkButton ID="lnkDeleteBatch" runat="server" CommandName="DeleteBatch" CommandArgument='<%# Eval("PaymentBatchID") %>'
-                                        CssClass="btn btn-sm btn-outline-secondary" CausesValidation="false"
-                                        OnClientClick="return confirm('Delete this bill payment batch?');">
-                                        <i class="fas fa-trash"></i>
-                                    </asp:LinkButton>
                                 </ItemTemplate>
                             </asp:TemplateField>
                         </Columns>

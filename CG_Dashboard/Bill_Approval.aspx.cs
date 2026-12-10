@@ -10,7 +10,7 @@ namespace CG_Dashboard
 {
     public partial class Bill_Approval : Page
     {
-        private static string ConnStr => ConfigurationManager.ConnectionStrings["CGDash"].ConnectionString;
+        private static string ConnStr => BillDatabase.ConnectionString;
 
         private string CurrentActor => Convert.ToString(Session["Login_ID"] ?? Session["NIC_Number"] ?? "system");
 
@@ -29,7 +29,7 @@ namespace CG_Dashboard
                 return;
             }
 
-            EnsureApprovalColumns();
+            BillDatabase.EnsureSchema();
 
             if (!IsPostBack)
             {
@@ -44,43 +44,6 @@ namespace CG_Dashboard
 
                 LoadApprovingOfficersBanner();
                 BindQueue();
-            }
-        }
-
-        private void EnsureApprovalColumns()
-        {
-            using (var con = new SqlConnection(ConnStr))
-            using (var cmd = new SqlCommand(@"
-IF OBJECT_ID('dbo.Bill_Payment_Headers', 'U') IS NOT NULL
-BEGIN
-    IF COL_LENGTH('dbo.Bill_Payment_Headers', 'ApprovalStatus') IS NULL
-        ALTER TABLE dbo.Bill_Payment_Headers ADD ApprovalStatus NVARCHAR(30) NOT NULL CONSTRAINT DF_Bill_PayHdr_AppStatus DEFAULT (N'Pending');
-    IF COL_LENGTH('dbo.Bill_Payment_Headers', 'ApprovedBy') IS NULL
-        ALTER TABLE dbo.Bill_Payment_Headers ADD ApprovedBy NVARCHAR(100) NULL;
-    IF COL_LENGTH('dbo.Bill_Payment_Headers', 'ApprovedDate') IS NULL
-        ALTER TABLE dbo.Bill_Payment_Headers ADD ApprovedDate DATETIME NULL;
-    IF COL_LENGTH('dbo.Bill_Payment_Headers', 'ApprovalRemarks') IS NULL
-        ALTER TABLE dbo.Bill_Payment_Headers ADD ApprovalRemarks NVARCHAR(500) NULL;
-END;
-IF OBJECT_ID('dbo.Bill_Designated_Officers', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.Bill_Designated_Officers (
-        OfficerAssignID INT IDENTITY(1,1) PRIMARY KEY,
-        OfficerNIC NVARCHAR(25) NOT NULL,
-        OfficerRole NVARCHAR(30) NOT NULL,
-        OfficerName NVARCHAR(200) NOT NULL,
-        OfficialNo NVARCHAR(50) NULL,
-        RankRate NVARCHAR(100) NULL,
-        LoginID NVARCHAR(50) NULL,
-        IsActive BIT NOT NULL CONSTRAINT DF_Bill_DesigOff_Active DEFAULT (1),
-        AssignedBy NVARCHAR(100) NULL,
-        AssignedDate DATETIME NOT NULL CONSTRAINT DF_Bill_DesigOff_Date DEFAULT (GETDATE()),
-        CONSTRAINT UQ_Bill_DesigOff_NIC_Role UNIQUE (OfficerNIC, OfficerRole)
-    );
-END;", con))
-            {
-                con.Open();
-                cmd.ExecuteNonQuery();
             }
         }
 
@@ -159,7 +122,7 @@ ORDER BY OfficerName");
 
         private DataTable QueryTable(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -305,7 +268,7 @@ FROM dbo.Bill_Payment_Items WHERE PaymentBatchID = @id ORDER BY SerialNo";
             if (pnlReviewAttachment.Visible)
             {
                 bool isPdf = imgPath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
-                string resolvedUrl = ResolveUrl(imgPath) + "?v=" + DateTime.Now.Ticks;
+                string resolvedUrl = ResolveUrl("~/Bill_Document.ashx?id=" + batchId) + "&v=" + DateTime.Now.Ticks;
                 lnkReviewOpenFile.NavigateUrl = resolvedUrl;
                 imgReviewBill.Visible = !isPdf;
                 frmReviewPdf.Visible = isPdf;
@@ -381,7 +344,7 @@ FROM dbo.Bill_Payment_Items WHERE PaymentBatchID = @id ORDER BY SerialNo";
             if (!int.TryParse(hfReviewBatchId.Value, out batchId)) return;
 
             int updated = 0;
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(@"
 UPDATE dbo.Bill_Payment_Headers
 SET ApprovalStatus = @status,

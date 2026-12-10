@@ -285,7 +285,7 @@
                                         </asp:LinkButton>
                                         <asp:LinkButton ID="lnkDeleteBill" runat="server" CommandName="DeleteBill" CommandArgument='<%# Eval("BillRegID") %>'
                                             CssClass="btn btn-sm btn-outline-danger" CausesValidation="false"
-                                            OnClientClick="return confirm('Are you sure you want to delete this registered bill?');">
+                                            OnClientClick="return confirm('Deactivate this registered bill and retain its history?');">
                                             <i class="fas fa-trash"></i>
                                         </asp:LinkButton>
                                     </ItemTemplate>
@@ -335,7 +335,7 @@
                                                 <asp:TextBox ID="txtEditLocationName" runat="server" Text='<%# Bind("LocationName") %>' CssClass="form-control form-control-sm" MaxLength="150"></asp:TextBox>
                                             </EditItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" ButtonType="Button"
+                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" DeleteText="Deactivate" ButtonType="Button"
                                             ControlStyle-CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1" />
                                     </Columns>
                                 </asp:GridView>
@@ -376,7 +376,7 @@
                                                 <asp:TextBox ID="txtEditTypeName" runat="server" Text='<%# Bind("TypeName") %>' CssClass="form-control form-control-sm" MaxLength="100"></asp:TextBox>
                                             </EditItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" ButtonType="Button"
+                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" DeleteText="Deactivate" ButtonType="Button"
                                             ControlStyle-CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1" />
                                     </Columns>
                                 </asp:GridView>
@@ -433,7 +433,7 @@
                                                 <asp:TextBox ID="txtEditSubCatName" runat="server" Text='<%# Bind("SubCategoryName") %>' CssClass="form-control form-control-sm" MaxLength="150"></asp:TextBox>
                                             </EditItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" ButtonType="Button"
+                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" DeleteText="Deactivate" ButtonType="Button"
                                             ControlStyle-CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1" />
                                     </Columns>
                                 </asp:GridView>

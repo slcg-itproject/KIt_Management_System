@@ -16,7 +16,7 @@ namespace CG_Dashboard
 {
     public partial class Bill_Reports : Page
     {
-        private static string ConnStr => ConfigurationManager.ConnectionStrings["CGDash"].ConnectionString;
+        private static string ConnStr => BillDatabase.ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -64,7 +64,7 @@ namespace CG_Dashboard
 
         private DataTable QueryTable(string sql, params SqlParameter[] parameters)
         {
-            using (var con = new SqlConnection(ConnStr))
+            using (var con = BillDatabase.CreateConnection())
             using (var cmd = new SqlCommand(sql, con))
             {
                 if (parameters != null && parameters.Length > 0)
