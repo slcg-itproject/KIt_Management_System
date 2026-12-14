@@ -147,6 +147,8 @@
     <Content Include="AccessDenied.aspx" />
     <Content Include="Bill_Document.ashx" />
     <Compile Include="Bill_Document.ashx.cs"><DependentUpon>Bill_Document.ashx</DependentUpon></Compile>
+    <Content Include="Bill_HrSearch.ashx" />
+    <Compile Include="Bill_HrSearch.ashx.cs"><DependentUpon>Bill_HrSearch.ashx</DependentUpon></Compile>
     <Content Include="Bar_Item_Management.aspx" />
     <Content Include="Bar_POS_Sales.aspx" />
     <Content Include="Bar_Purchase_Management.aspx" />
@@ -161,6 +163,10 @@
     <Content Include="Bill_Payment.aspx" />
     <Content Include="Bill_Register.aspx" />
     <Content Include="Bill_Reports.aspx" />
+    <Content Include="Bill_Search.aspx" />
+    <Content Include="Kit_Management_Quick_Access.aspx" />
+    <Content Include="Kit_Oncharge.aspx" />
+    <Content Include="Kit_Register.aspx" />
     <Content Include="Officers_Bar_Quick_Access.aspx" />
     <Content Include="Bar_Settlement_Recovery.aspx" />
     <Content Include="Bar_Reports.aspx" />
@@ -2314,6 +2320,7 @@
     </Compile>
     <Compile Include="SharedServices\PermissionManager.cs" />
     <Compile Include="SharedServices\BillDatabase.cs" />
+    <Compile Include="SharedServices\KitDatabase.cs" />
     <Compile Include="SharedServices\AccessControlService.cs" />
     <Compile Include="SharedServices\BaseSecurePage.cs">
       <SubType>ASPXCodeBehind</SubType>
@@ -2400,6 +2407,13 @@
     <Compile Include="Bill_Reports.aspx.designer.cs">
       <DependentUpon>Bill_Reports.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Bill_Search.aspx.cs">
+      <DependentUpon>Bill_Search.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Bill_Search.aspx.designer.cs">
+      <DependentUpon>Bill_Search.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Bill_Payment.aspx.designer.cs">
       <DependentUpon>Bill_Payment.aspx</DependentUpon>
     </Compile>
@@ -2409,6 +2423,27 @@
     </Compile>
     <Compile Include="Bill_Register.aspx.designer.cs">
       <DependentUpon>Bill_Register.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Kit_Management_Quick_Access.aspx.cs">
+      <DependentUpon>Kit_Management_Quick_Access.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Kit_Management_Quick_Access.aspx.designer.cs">
+      <DependentUpon>Kit_Management_Quick_Access.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Kit_Oncharge.aspx.cs">
+      <DependentUpon>Kit_Oncharge.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Kit_Oncharge.aspx.designer.cs">
+      <DependentUpon>Kit_Oncharge.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Kit_Register.aspx.cs">
+      <DependentUpon>Kit_Register.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Kit_Register.aspx.designer.cs">
+      <DependentUpon>Kit_Register.aspx</DependentUpon>
     </Compile>
     <Compile Include="Officers_Bar_Quick_Access.aspx.cs">
       <DependentUpon>Officers_Bar_Quick_Access.aspx</DependentUpon>

@@ -27,8 +27,8 @@ END;
 DECLARE @BillTable sysname, @AuditSql nvarchar(max);
 DECLARE BillAuditTables CURSOR LOCAL FAST_FORWARD FOR
     SELECT name FROM sys.tables WHERE schema_id = SCHEMA_ID('dbo') AND name IN
-    ('Bill_Types','Bill_SubCategories','Bill_Locations','Bill_Registrations',
-     'Bill_Custom_Users','Bill_Designated_Officers','Bill_Payment_Headers','Bill_Payment_Items');
+    ('Bill_Types','Bill_SubCategories','Bill_Locations','Bill_Type_Locations','Bill_Registrations',
+     'Bill_Custom_Users','Bill_Designated_Officers','Bill_Approval_Config','Bill_Payment_Headers','Bill_Payment_Items','Bill_Payment_Approval_Steps');
 OPEN BillAuditTables;
 FETCH NEXT FROM BillAuditTables INTO @BillTable;
 WHILE @@FETCH_STATUS = 0
@@ -53,6 +53,17 @@ END;
 CLOSE BillAuditTables;
 DEALLOCATE BillAuditTables;
 
+REVOKE DELETE ON SCHEMA::dbo FROM BillManagementRuntime;
 GRANT SELECT, INSERT, UPDATE ON SCHEMA::dbo TO BillManagementRuntime;
-DENY DELETE ON SCHEMA::dbo TO BillManagementRuntime;
+GRANT DELETE ON dbo.Bill_Types TO BillManagementRuntime;
+GRANT DELETE ON dbo.Bill_SubCategories TO BillManagementRuntime;
+GRANT DELETE ON dbo.Bill_Locations TO BillManagementRuntime;
+GRANT DELETE ON dbo.Bill_Type_Locations TO BillManagementRuntime;
+DENY DELETE ON dbo.Bill_Registrations TO BillManagementRuntime;
+DENY DELETE ON dbo.Bill_Custom_Users TO BillManagementRuntime;
+DENY DELETE ON dbo.Bill_Designated_Officers TO BillManagementRuntime;
+DENY DELETE ON dbo.Bill_Approval_Config TO BillManagementRuntime;
+DENY DELETE ON dbo.Bill_Payment_Headers TO BillManagementRuntime;
+DENY DELETE ON dbo.Bill_Payment_Items TO BillManagementRuntime;
+DENY DELETE ON dbo.Bill_Payment_Approval_Steps TO BillManagementRuntime;
 DENY INSERT, UPDATE, DELETE ON dbo.Bill_Audit_Log TO BillManagementRuntime;

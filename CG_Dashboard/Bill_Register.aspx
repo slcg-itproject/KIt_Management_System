@@ -1,4 +1,4 @@
-<%@ Page Title="Register Bill - Bill Management System" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Bill_Register.aspx.cs" Inherits="CG_Dashboard.Bill_Register" %>
+<%@ Page Title="Register Bill - Bill Management System" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Bill_Register.aspx.cs" Inherits="CG_Dashboard.Bill_Register" MaintainScrollPositionOnPostback="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -66,6 +66,67 @@
             vertical-align: middle !important;
             font-size: 0.9rem;
         }
+        .bill-card-visible {
+            overflow: visible !important;
+        }
+        .bill-card-visible > .card-header {
+            border-radius: 12px 12px 0 0;
+        }
+        .bill-form .input-group .form-control {
+            width: 1% !important;
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+        }
+        .enduser-picker {
+            position: relative;
+        }
+        .enduser-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1060;
+            margin-top: 4px;
+            background: #ffffff;
+            border: 1px solid #c5d4e2;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(13, 59, 102, 0.14);
+            max-height: 260px;
+            overflow-y: auto;
+            display: none;
+        }
+        .enduser-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid #eef3f8;
+            padding: 0.55rem 0.75rem;
+            font-size: 0.88rem;
+            color: #1f3b57;
+            cursor: pointer;
+        }
+        .enduser-item:last-child {
+            border-bottom: 0;
+        }
+        .enduser-item:hover,
+        .enduser-item.active {
+            background: #eef6fc;
+            color: #0d3b66;
+        }
+        .enduser-item-custom {
+            background: #f8fbfe;
+            font-weight: 600;
+            color: #0d3b66;
+        }
+        .enduser-status {
+            padding: 0.55rem 0.75rem;
+            font-size: 0.84rem;
+            color: #5c7084;
+        }
         .bill-count-pill {
             background: #e3f2fd;
             color: #0d47a1;
@@ -83,13 +144,13 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 border-bottom pb-3">
             <div class="mb-2 mb-md-0">
                 <h3 class="text-primary mb-1">
-                    <i class="fas fa-file-medical mr-2 text-warning"></i>Register Bill
+                    <asp:Literal ID="litPageIcon" runat="server" Text="<i class='fas fa-file-medical mr-2 text-warning'></i>" /><asp:Literal ID="litPageTitle" runat="server" Text="Register Bill" />
                 </h3>
-                <small class="text-muted">Register utility &amp; service bills and search registered bills in real time</small>
+                <small class="text-muted"><asp:Literal ID="litPageSubtitle" runat="server" Text="Register utility &amp; service bills and search registered bills in real time" /></small>
             </div>
             <div class="d-flex flex-wrap align-items-center">
-                <asp:HyperLink ID="lnkOfficerSetup" runat="server" NavigateUrl="~/Bill_Officer_Setup.aspx" CssClass="btn btn-sm font-weight-bold text-white mr-2" Style="background-color: #4f46e5; border-color: #4f46e5;" Visible="false">
-                    <i class="fas fa-user-shield mr-1"></i> Set Bill Approval Authority
+                <asp:HyperLink ID="lnkRegisterBillPage" runat="server" NavigateUrl="~/Bill_Register.aspx" CssClass="btn btn-sm btn-outline-secondary font-weight-bold mr-2" Visible="false">
+                    <i class="fas fa-file-medical mr-1"></i> Register Bill
                 </asp:HyperLink>
                 <a href="Bill_Management_Quick_Access.aspx" class="btn btn-sm btn-outline-primary font-weight-bold mr-2">
                     <i class="fas fa-arrow-left mr-1"></i> Back to Bill Management
@@ -107,22 +168,9 @@
             <asp:Label ID="lblStatus" runat="server"></asp:Label>
         </asp:Panel>
 
-        <ul class="nav nav-tabs bill-tabs mb-3">
-            <li class="nav-item">
-                <asp:LinkButton ID="btnTabRegister" runat="server" CssClass="nav-link active" OnClick="btnTabRegister_Click" CausesValidation="false">
-                    <i class="fas fa-file-invoice mr-1"></i> Register Bill
-                </asp:LinkButton>
-            </li>
-            <li class="nav-item">
-                <asp:LinkButton ID="btnTabCategories" runat="server" CssClass="nav-link" OnClick="btnTabCategories_Click" CausesValidation="false">
-                    <i class="fas fa-sliders-h mr-1"></i> Manage Locations, Types &amp; Sub Categories
-                </asp:LinkButton>
-            </li>
-        </ul>
-
         <!-- TAB 1: REGISTER BILL -->
         <asp:Panel ID="pnlTabRegister" runat="server" Visible="true">
-            <div class="card bill-card shadow-sm mb-4">
+            <div class="card bill-card bill-card-visible shadow-sm mb-4">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
                     <h5 class="mb-0 bill-section-title">
                         <i class="fas fa-plus-circle mr-2 text-primary"></i>
@@ -133,12 +181,12 @@
                 <div class="card-body bill-form">
                     <div class="row">
                         <div class="col-md-3 mb-3">
-                            <label class="font-weight-bold small text-uppercase">Location <span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddlLocation" runat="server" CssClass="form-control"></asp:DropDownList>
-                        </div>
-                        <div class="col-md-3 mb-3">
                             <label class="font-weight-bold small text-uppercase">Bill Type <span class="text-danger">*</span></label>
                             <asp:DropDownList ID="ddlBillType" runat="server" CssClass="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlBillType_SelectedIndexChanged"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="font-weight-bold small text-uppercase">Location <span class="text-danger">*</span></label>
+                            <asp:DropDownList ID="ddlLocation" runat="server" CssClass="form-control"></asp:DropDownList>
                         </div>
                         <div class="col-md-3 mb-3">
                             <label class="font-weight-bold small text-uppercase">Sub Category <span class="text-danger">*</span></label>
@@ -183,25 +231,27 @@
                             <asp:TextBox ID="txtMaxUsageAmount" runat="server" CssClass="form-control" TextMode="Number" step="0.01" placeholder="e.g. 5000.00"></asp:TextBox>
                         </asp:Panel>
                     </div>
-                    <!-- HR DB PERSONNEL LOOKUP -->
-                    <div class="border rounded p-3 mb-3" style="background:#f8fbfe; border-color:#d5e2ec !important;">
-                        <label class="font-weight-bold small text-uppercase text-primary mb-2">Find Personnel from HR DB (SLCG_HRMS)</label>
-                        <div class="row align-items-center">
-                            <div class="col-md-5 mb-2 mb-md-0 d-flex">
-                                <asp:TextBox ID="txtHrSearch" runat="server" CssClass="form-control form-control-sm mr-2" MaxLength="100" placeholder="Search by Official No, Name, or NIC..."></asp:TextBox>
-                                <asp:Button ID="btnFindHrUser" runat="server" Text="Find in HR" CssClass="btn btn-sm btn-outline-primary font-weight-bold" OnClick="btnFindHrUser_Click" CausesValidation="false" />
-                            </div>
-                            <div class="col-md-7 d-flex">
-                                <asp:DropDownList ID="ddlHrMatches" runat="server" CssClass="form-control form-control-sm mr-2"></asp:DropDownList>
-                                <asp:Button ID="btnUseHrEndUser" runat="server" Text="Set End User" CssClass="btn btn-sm btn-primary font-weight-bold mr-1" OnClick="btnUseHrEndUser_Click" CausesValidation="false" />
-                                <asp:Button ID="btnUseHrOfficer" runat="server" Text="Set Officer" CssClass="btn btn-sm btn-outline-secondary font-weight-bold" OnClick="btnUseHrOfficer_Click" CausesValidation="false" />
-                            </div>
-                        </div>
-                    </div>
                     <div class="row">
                         <div class="col-md-5 mb-3">
-                            <label class="font-weight-bold small text-uppercase">End User (User or Location)</label>
-                            <asp:TextBox ID="txtEndUser" runat="server" CssClass="form-control" MaxLength="200" placeholder="Type End User / Location or pick from HR DB above"></asp:TextBox>
+                            <label class="font-weight-bold small text-uppercase">End User (Person or Location)</label>
+                            <div class="enduser-picker" id="endUserPicker">
+                                <div class="input-group">
+                                    <asp:TextBox ID="txtEndUser" runat="server" CssClass="form-control" MaxLength="200"
+                                        autocomplete="off" placeholder="Search HR DB (Name / Official No / NIC) or type any person / location..."></asp:TextBox>
+                                    <div class="input-group-append">
+                                        <button type="button" id="btnSearchEndUser" class="btn btn-outline-primary" title="Search HR DB" onclick="triggerEndUserSearch();">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                        <button type="button" id="btnClearEndUser" class="btn btn-outline-secondary" title="Clear End User" onclick="clearEndUserPicker();" style="display:none;">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="endUserDropdown" class="enduser-dropdown" role="listbox" aria-label="HR Personnel Suggestions"></div>
+                            </div>
+                            <small id="endUserHint" class="form-text text-muted">
+                                Type to search HR DB, or type any person name / location directly if not in HR DB.
+                            </small>
                         </div>
                         <div class="col-md-7 mb-3">
                             <label class="font-weight-bold small text-uppercase">Remarks / Description</label>
@@ -324,19 +374,44 @@
                                     OnRowCancelingEdit="gvLocations_RowCancelingEdit"
                                     OnRowUpdating="gvLocations_RowUpdating"
                                     OnRowDeleting="gvLocations_RowDeleting"
+                                    OnRowCommand="gvLocations_RowCommand"
                                     EmptyDataText="No locations found.">
                                     <Columns>
                                         <asp:BoundField DataField="LocationID" HeaderText="ID" ReadOnly="true" />
                                         <asp:TemplateField HeaderText="Location Name">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblLocationName" runat="server" Text='<%# Eval("LocationName") %>'></asp:Label>
+                                                <span runat="server" visible='<%# !Convert.ToBoolean(Eval("IsActive")) %>' class="badge badge-secondary bg-secondary text-white ml-1">Inactive</span>
                                             </ItemTemplate>
                                             <EditItemTemplate>
                                                 <asp:TextBox ID="txtEditLocationName" runat="server" Text='<%# Bind("LocationName") %>' CssClass="form-control form-control-sm" MaxLength="150"></asp:TextBox>
                                             </EditItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" DeleteText="Deactivate" ButtonType="Button"
-                                            ControlStyle-CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1" />
+                                        <asp:TemplateField HeaderText="Actions">
+                                            <ItemTemplate>
+                                                <div class="d-flex flex-wrap align-items-center">
+                                                    <asp:Button ID="btnEditLocation" runat="server" CommandName="Edit" Text="Edit"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1 mb-1" />
+                                                    <asp:Button ID="btnToggleLocation" runat="server" CommandName="ToggleActive"
+                                                        CommandArgument='<%# Eval("LocationID") %>'
+                                                        Text='<%# Convert.ToBoolean(Eval("IsActive")) ? "Deactivate" : "Activate" %>'
+                                                        CausesValidation="false"
+                                                        CssClass='<%# Convert.ToBoolean(Eval("IsActive")) ? "btn btn-xs btn-sm btn-outline-warning mr-1 mb-1" : "btn btn-xs btn-sm btn-outline-success mr-1 mb-1" %>'
+                                                        OnClientClick='<%# Convert.ToBoolean(Eval("IsActive")) ? "return confirmDeactivateMaster(\"location\");" : "return true;" %>' />
+                                                    <asp:Button ID="btnDeleteLocation" runat="server" CommandName="Delete" Text="Delete"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-danger mb-1"
+                                                        OnClientClick="return confirm('Permanently delete this location? This cannot be undone.');" />
+                                                </div>
+                                            </ItemTemplate>
+                                            <EditItemTemplate>
+                                                <div class="d-flex flex-wrap align-items-center">
+                                                    <asp:Button ID="btnUpdateLocation" runat="server" CommandName="Update" Text="Update"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-primary mr-1 mb-1" />
+                                                    <asp:Button ID="btnCancelLocation" runat="server" CommandName="Cancel" Text="Cancel"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-secondary mb-1" />
+                                                </div>
+                                            </EditItemTemplate>
+                                        </asp:TemplateField>
                                     </Columns>
                                 </asp:GridView>
                             </div>
@@ -365,19 +440,44 @@
                                     OnRowCancelingEdit="gvBillTypes_RowCancelingEdit"
                                     OnRowUpdating="gvBillTypes_RowUpdating"
                                     OnRowDeleting="gvBillTypes_RowDeleting"
+                                    OnRowCommand="gvBillTypes_RowCommand"
                                     EmptyDataText="No bill types found.">
                                     <Columns>
                                         <asp:BoundField DataField="BillTypeID" HeaderText="ID" ReadOnly="true" />
                                         <asp:TemplateField HeaderText="Bill Type">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblTypeName" runat="server" Text='<%# Eval("TypeName") %>'></asp:Label>
+                                                <span runat="server" visible='<%# !Convert.ToBoolean(Eval("IsActive")) %>' class="badge badge-secondary bg-secondary text-white ml-1">Inactive</span>
                                             </ItemTemplate>
                                             <EditItemTemplate>
                                                 <asp:TextBox ID="txtEditTypeName" runat="server" Text='<%# Bind("TypeName") %>' CssClass="form-control form-control-sm" MaxLength="100"></asp:TextBox>
                                             </EditItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" DeleteText="Deactivate" ButtonType="Button"
-                                            ControlStyle-CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1" />
+                                        <asp:TemplateField HeaderText="Actions">
+                                            <ItemTemplate>
+                                                <div class="d-flex flex-wrap align-items-center">
+                                                    <asp:Button ID="btnEditBillType" runat="server" CommandName="Edit" Text="Edit"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1 mb-1" />
+                                                    <asp:Button ID="btnToggleBillType" runat="server" CommandName="ToggleActive"
+                                                        CommandArgument='<%# Eval("BillTypeID") %>'
+                                                        Text='<%# Convert.ToBoolean(Eval("IsActive")) ? "Deactivate" : "Activate" %>'
+                                                        CausesValidation="false"
+                                                        CssClass='<%# Convert.ToBoolean(Eval("IsActive")) ? "btn btn-xs btn-sm btn-outline-warning mr-1 mb-1" : "btn btn-xs btn-sm btn-outline-success mr-1 mb-1" %>'
+                                                        OnClientClick='<%# Convert.ToBoolean(Eval("IsActive")) ? "return confirmDeactivateMaster(\"bill type\");" : "return true;" %>' />
+                                                    <asp:Button ID="btnDeleteBillType" runat="server" CommandName="Delete" Text="Delete"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-danger mb-1"
+                                                        OnClientClick="return confirm('Permanently delete this bill type? This cannot be undone.');" />
+                                                </div>
+                                            </ItemTemplate>
+                                            <EditItemTemplate>
+                                                <div class="d-flex flex-wrap align-items-center">
+                                                    <asp:Button ID="btnUpdateBillType" runat="server" CommandName="Update" Text="Update"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-primary mr-1 mb-1" />
+                                                    <asp:Button ID="btnCancelBillType" runat="server" CommandName="Cancel" Text="Cancel"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-secondary mb-1" />
+                                                </div>
+                                            </EditItemTemplate>
+                                        </asp:TemplateField>
                                     </Columns>
                                 </asp:GridView>
                             </div>
@@ -413,6 +513,7 @@
                                     OnRowCancelingEdit="gvSubCategories_RowCancelingEdit"
                                     OnRowUpdating="gvSubCategories_RowUpdating"
                                     OnRowDeleting="gvSubCategories_RowDeleting"
+                                    OnRowCommand="gvSubCategories_RowCommand"
                                     OnRowDataBound="gvSubCategories_RowDataBound"
                                     EmptyDataText="No sub categories found.">
                                     <Columns>
@@ -428,15 +529,119 @@
                                         <asp:TemplateField HeaderText="Sub Category">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblSubCatName" runat="server" Text='<%# Eval("SubCategoryName") %>'></asp:Label>
+                                                <span runat="server" visible='<%# !Convert.ToBoolean(Eval("IsActive")) %>' class="badge badge-secondary bg-secondary text-white ml-1">Inactive</span>
                                             </ItemTemplate>
                                             <EditItemTemplate>
                                                 <asp:TextBox ID="txtEditSubCatName" runat="server" Text='<%# Bind("SubCategoryName") %>' CssClass="form-control form-control-sm" MaxLength="150"></asp:TextBox>
                                             </EditItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:CommandField ShowEditButton="true" ShowDeleteButton="true" DeleteText="Deactivate" ButtonType="Button"
-                                            ControlStyle-CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1" />
+                                        <asp:TemplateField HeaderText="Actions">
+                                            <ItemTemplate>
+                                                <div class="d-flex flex-wrap align-items-center">
+                                                    <asp:Button ID="btnEditSubCat" runat="server" CommandName="Edit" Text="Edit"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-secondary mr-1 mb-1" />
+                                                    <asp:Button ID="btnToggleSubCat" runat="server" CommandName="ToggleActive"
+                                                        CommandArgument='<%# Eval("SubCategoryID") %>'
+                                                        Text='<%# Convert.ToBoolean(Eval("IsActive")) ? "Deactivate" : "Activate" %>'
+                                                        CausesValidation="false"
+                                                        CssClass='<%# Convert.ToBoolean(Eval("IsActive")) ? "btn btn-xs btn-sm btn-outline-warning mr-1 mb-1" : "btn btn-xs btn-sm btn-outline-success mr-1 mb-1" %>'
+                                                        OnClientClick='<%# Convert.ToBoolean(Eval("IsActive")) ? "return confirmDeactivateMaster(\"sub category\");" : "return true;" %>' />
+                                                    <asp:Button ID="btnDeleteSubCat" runat="server" CommandName="Delete" Text="Delete"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-danger mb-1"
+                                                        OnClientClick="return confirm('Permanently delete this sub category? This cannot be undone.');" />
+                                                </div>
+                                            </ItemTemplate>
+                                            <EditItemTemplate>
+                                                <div class="d-flex flex-wrap align-items-center">
+                                                    <asp:Button ID="btnUpdateSubCat" runat="server" CommandName="Update" Text="Update"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-primary mr-1 mb-1" />
+                                                    <asp:Button ID="btnCancelSubCat" runat="server" CommandName="Cancel" Text="Cancel"
+                                                        CausesValidation="false" CssClass="btn btn-xs btn-sm btn-outline-secondary mb-1" />
+                                                </div>
+                                            </EditItemTemplate>
+                                        </asp:TemplateField>
                                     </Columns>
                                 </asp:GridView>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ASSIGN LOCATIONS TO BILL TYPE (DUAL LISTBOX SHUTTLE) -->
+            <div class="card shadow-sm border-primary mb-4">
+                <div class="card-header py-2 d-flex justify-content-between align-items-center flex-wrap">
+                    <strong><i class="fas fa-exchange-alt mr-1"></i> Select Locations Required for Selected Bill Type</strong>
+                    <small>Move individual or all locations from Left (All Available Locations) to Right (Selected Locations for Bill Type)</small>
+                </div>
+                <div class="card-body bg-light">
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-4 col-lg-3">
+                            <label class="font-weight-bold small text-uppercase mb-1">Select Bill Type</label>
+                            <asp:DropDownList ID="ddlMapBillType" runat="server" CssClass="form-control form-control-sm" AutoPostBack="true"
+                                OnSelectedIndexChanged="ddlMapBillType_SelectedIndexChanged"></asp:DropDownList>
+                        </div>
+                        <div class="col-md-8 col-lg-9 pt-2 pt-md-4">
+                            <small class="text-muted">
+                                Locations moved to the right list are saved automatically and will appear in the <strong>Location</strong> dropdown when registering a bill for the selected Bill Type.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="row align-items-stretch">
+                        <!-- LEFT PANEL: ALL AVAILABLE LOCATIONS -->
+                        <div class="col-lg-5 mb-3 mb-lg-0">
+                            <div class="card h-100 border-secondary">
+                                <div class="card-header py-1 d-flex justify-content-between align-items-center">
+                                    <strong class="small"><i class="fas fa-map-marker-alt mr-1"></i> All Available Locations</strong>
+                                    <span class="badge" style="background:#ffffff; color:#0f4c6c;"><asp:Label ID="lblAvailableLocCount" runat="server" Text="0"></asp:Label> available</span>
+                                </div>
+                                <div class="p-2 bg-white border-bottom">
+                                    <asp:Panel ID="pnlLocSearchLeft" runat="server" DefaultButton="btnFilterLocLeft" CssClass="d-flex">
+                                        <asp:TextBox ID="txtLocSearchLeft" runat="server" CssClass="form-control form-control-sm mr-1" placeholder="Filter location name..."></asp:TextBox>
+                                        <asp:LinkButton ID="btnFilterLocLeft" runat="server" CssClass="btn btn-outline-primary btn-sm font-weight-bold mr-1" OnClick="btnFilterLocLeft_Click" CausesValidation="false" ToolTip="Filter Available Locations">
+                                            <i class="fas fa-filter"></i>
+                                        </asp:LinkButton>
+                                        <asp:LinkButton ID="btnClearLocFilterLeft" runat="server" CssClass="btn btn-outline-secondary btn-sm font-weight-bold" OnClick="btnClearLocFilterLeft_Click" CausesValidation="false" ToolTip="Show All Available Locations">
+                                            <i class="fas fa-times"></i>
+                                        </asp:LinkButton>
+                                    </asp:Panel>
+                                </div>
+                                <div class="card-body p-2">
+                                    <asp:ListBox ID="lbAvailableLocations" runat="server" SelectionMode="Multiple" Rows="12" CssClass="form-control form-control-sm w-100" style="width: 100%; max-width: 100%; min-height: 280px; font-size: 12.5px;"></asp:ListBox>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CENTER MOVE BUTTONS -->
+                        <div class="col-lg-2 d-flex flex-column justify-content-center align-items-stretch mb-3 mb-lg-0 px-lg-2">
+                            <asp:LinkButton ID="btnMoveLocToRight" runat="server" CssClass="btn btn-primary btn-sm font-weight-bold mb-2" OnClick="btnMoveLocToRight_Click" CausesValidation="false">
+                                Add Selected <i class="fas fa-angle-right ml-1"></i>
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnMoveAllLocToRight" runat="server" CssClass="btn btn-outline-primary btn-sm font-weight-bold mb-3" OnClick="btnMoveAllLocToRight_Click" CausesValidation="false">
+                                Select All <i class="fas fa-angle-double-right ml-1"></i>
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnMoveLocToLeft" runat="server" CssClass="btn btn-outline-danger btn-sm font-weight-bold mb-2" OnClick="btnMoveLocToLeft_Click" CausesValidation="false">
+                                <i class="fas fa-angle-left mr-1"></i> Remove Selected
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnMoveAllLocToLeft" runat="server" CssClass="btn btn-outline-secondary btn-sm font-weight-bold" OnClick="btnMoveAllLocToLeft_Click" CausesValidation="false">
+                                <i class="fas fa-angle-double-left mr-1"></i> Remove All
+                            </asp:LinkButton>
+                        </div>
+
+                        <!-- RIGHT PANEL: LOCATIONS FOR SELECTED BILL TYPE -->
+                        <div class="col-lg-5">
+                            <div class="card h-100 border-success">
+                                <div class="card-header py-1 d-flex justify-content-between align-items-center">
+                                    <strong class="small"><i class="fas fa-check-circle mr-1"></i> Selected Locations (<asp:Label ID="lblMapBillTypeName" runat="server" Text="-"></asp:Label>)</strong>
+                                    <span class="badge" style="background:#ffffff; color:#0f4c6c;"><asp:Label ID="lblAssignedLocCount" runat="server" Text="0"></asp:Label> selected</span>
+                                </div>
+                                <div class="p-2 bg-white border-bottom small text-muted">
+                                    Locations listed below will load in <strong>Register Bill</strong> under the selected Bill Type.
+                                </div>
+                                <div class="card-body p-2">
+                                    <asp:ListBox ID="lbAssignedLocations" runat="server" SelectionMode="Multiple" Rows="13" CssClass="form-control form-control-sm w-100" style="width: 100%; max-width: 100%; min-height: 280px; font-size: 12.5px;"></asp:ListBox>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -446,6 +651,10 @@
     </div>
 
     <script type="text/javascript">
+        function confirmDeactivateMaster(itemLabel) {
+            return confirm('Deactivate this ' + itemLabel + ' and retain its history?');
+        }
+
         function onFilterTypeChanged() {
             var ddlType = document.getElementById('<%= ddlFilterType.ClientID %>');
             var ddlSub = document.getElementById('<%= ddlFilterSubCategory.ClientID %>');
@@ -537,8 +746,228 @@
             onFilterTypeChanged();
         }
 
+        var endUserSearchTimer = null;
+        var endUserSearchSeq = 0;
+        var endUserActiveIndex = -1;
+
+        function getEndUserInput() {
+            return document.getElementById('<%= txtEndUser.ClientID %>');
+        }
+
+        function updateEndUserClearButton() {
+            var input = getEndUserInput();
+            var clearBtn = document.getElementById('btnClearEndUser');
+            if (!input || !clearBtn) return;
+            clearBtn.style.display = input.value.trim().length > 0 ? 'inline-block' : 'none';
+        }
+
+        function setEndUserHint(text, isHr) {
+            var hint = document.getElementById('endUserHint');
+            if (!hint) return;
+            hint.textContent = text;
+            hint.className = isHr ? 'form-text text-success font-weight-bold' : 'form-text text-muted';
+        }
+
+        function closeEndUserDropdown() {
+            var dd = document.getElementById('endUserDropdown');
+            if (dd) {
+                dd.style.display = 'none';
+                dd.innerHTML = '';
+            }
+            endUserActiveIndex = -1;
+        }
+
+        function selectEndUserValue(value, fromHr) {
+            var input = getEndUserInput();
+            if (input) {
+                input.value = value;
+                updateEndUserClearButton();
+            }
+            closeEndUserDropdown();
+            if (fromHr) {
+                setEndUserHint('Selected from HR DB. You can still edit or replace it anytime.', true);
+            } else {
+                setEndUserHint('Using custom person / location.', false);
+            }
+        }
+
+        function clearEndUserPicker() {
+            var input = getEndUserInput();
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            updateEndUserClearButton();
+            closeEndUserDropdown();
+            setEndUserHint('Type to search HR DB, or type any person name / location directly if not in HR DB.', false);
+        }
+
+        function renderEndUserDropdown(term, items, errorMsg) {
+            var dd = document.getElementById('endUserDropdown');
+            if (!dd) return;
+            dd.innerHTML = '';
+            endUserActiveIndex = -1;
+
+            if (errorMsg) {
+                var errDiv = document.createElement('div');
+                errDiv.className = 'enduser-status text-warning';
+                errDiv.innerHTML = '<i class="fas fa-exclamation-triangle mr-1"></i>' + escapeHtml(errorMsg);
+                dd.appendChild(errDiv);
+            } else if (!items || items.length === 0) {
+                var emptyDiv = document.createElement('div');
+                emptyDiv.className = 'enduser-status';
+                emptyDiv.innerHTML = '<i class="fas fa-info-circle mr-1"></i>No match in HR DB for "' + escapeHtml(term) + '".';
+                dd.appendChild(emptyDiv);
+            } else {
+                for (var i = 0; i < items.length; i++) {
+                    (function (name) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'enduser-item';
+                        btn.innerHTML = '<span><i class="fas fa-user text-primary mr-2"></i>' + escapeHtml(name) + '</span>' +
+                            '<span class="badge badge-light border">HR DB</span>';
+                        btn.addEventListener('click', function () {
+                            selectEndUserValue(name, true);
+                        });
+                        dd.appendChild(btn);
+                    })(items[i]);
+                }
+            }
+
+            if (term) {
+                var customBtn = document.createElement('button');
+                customBtn.type = 'button';
+                customBtn.className = 'enduser-item enduser-item-custom';
+                customBtn.innerHTML = '<span><i class="fas fa-plus-circle text-success mr-2"></i>Use "' + escapeHtml(term) + '" (custom person / location)</span>';
+                customBtn.addEventListener('click', function () {
+                    selectEndUserValue(term, false);
+                });
+                dd.appendChild(customBtn);
+            }
+
+            dd.style.display = 'block';
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function executeEndUserSearch(term) {
+            var dd = document.getElementById('endUserDropdown');
+            if (!dd) return;
+            var seq = ++endUserSearchSeq;
+
+            dd.innerHTML = '<div class="enduser-status"><i class="fas fa-spinner fa-spin mr-1 text-primary"></i>Searching HR DB...</div>';
+            dd.style.display = 'block';
+
+            fetch('<%= ResolveUrl("~/Bill_HrSearch.ashx") %>?q=' + encodeURIComponent(term), {
+                method: 'GET',
+                credentials: 'same-origin'
+            })
+            .then(function (resp) {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return resp.json();
+            })
+            .then(function (data) {
+                if (seq !== endUserSearchSeq) return;
+                renderEndUserDropdown(term, (data && data.items) || [], (data && !data.ok && data.error) ? data.error : null);
+            })
+            .catch(function () {
+                if (seq !== endUserSearchSeq) return;
+                renderEndUserDropdown(term, [], 'HR DB search unavailable — you can still use your typed text.');
+            });
+        }
+
+        function triggerEndUserSearch() {
+            var input = getEndUserInput();
+            if (!input) return;
+            var term = input.value.trim();
+            if (!term) {
+                input.focus();
+                closeEndUserDropdown();
+                return;
+            }
+            executeEndUserSearch(term);
+        }
+
+        function updateActiveEndUserItem(items) {
+            for (var i = 0; i < items.length; i++) {
+                if (i === endUserActiveIndex) {
+                    items[i].classList.add('active');
+                    if (items[i].scrollIntoView) items[i].scrollIntoView({ block: 'nearest' });
+                } else {
+                    items[i].classList.remove('active');
+                }
+            }
+        }
+
+        function initEndUserPicker() {
+            var input = getEndUserInput();
+            var picker = document.getElementById('endUserPicker');
+            if (!input || !picker) return;
+
+            updateEndUserClearButton();
+
+            input.addEventListener('input', function () {
+                updateEndUserClearButton();
+                setEndUserHint('Type to search HR DB, or type any person name / location directly if not in HR DB.', false);
+                var term = input.value.trim();
+                if (endUserSearchTimer) clearTimeout(endUserSearchTimer);
+                if (term.length < 2) {
+                    endUserSearchSeq++;
+                    closeEndUserDropdown();
+                    return;
+                }
+                endUserSearchTimer = setTimeout(function () {
+                    executeEndUserSearch(term);
+                }, 250);
+            });
+
+            input.addEventListener('keydown', function (e) {
+                var dd = document.getElementById('endUserDropdown');
+                if (!dd || dd.style.display !== 'block') {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        triggerEndUserSearch();
+                    }
+                    return;
+                }
+                var items = dd.querySelectorAll('.enduser-item');
+                if (e.key === 'ArrowDown' && items.length > 0) {
+                    e.preventDefault();
+                    endUserActiveIndex = (endUserActiveIndex + 1) % items.length;
+                    updateActiveEndUserItem(items);
+                } else if (e.key === 'ArrowUp' && items.length > 0) {
+                    e.preventDefault();
+                    endUserActiveIndex = (endUserActiveIndex <= 0 ? items.length - 1 : endUserActiveIndex - 1);
+                    updateActiveEndUserItem(items);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (endUserActiveIndex >= 0 && items[endUserActiveIndex]) {
+                        items[endUserActiveIndex].click();
+                    } else {
+                        closeEndUserDropdown();
+                    }
+                } else if (e.key === 'Escape') {
+                    closeEndUserDropdown();
+                }
+            });
+
+            document.addEventListener('click', function (ev) {
+                if (!picker.contains(ev.target)) {
+                    closeEndUserDropdown();
+                }
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             onFilterTypeChanged();
+            initEndUserPicker();
         });
     </script>
 </asp:Content>

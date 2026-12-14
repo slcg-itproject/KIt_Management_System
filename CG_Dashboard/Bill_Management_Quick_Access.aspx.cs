@@ -29,11 +29,13 @@ namespace CG_Dashboard
 
                 pnlBillOfficers.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bill_Officer_Setup.aspx");
                 pnlRegisterBill.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bill_Register.aspx");
+                pnlManageLocation.Visible = pnlRegisterBill.Visible;
                 pnlBillPayment.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bill_Payment.aspx");
                 pnlGrantBillApproval.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bill_Approval.aspx");
                 pnlAnalysisDashboard.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bill_Analysis_Dashboard.aspx");
                 pnlBillReports.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bill_Reports.aspx");
-                pnlNoLinks.Visible = !(pnlBillOfficers.Visible || pnlRegisterBill.Visible || pnlBillPayment.Visible || pnlGrantBillApproval.Visible || pnlAnalysisDashboard.Visible || pnlBillReports.Visible);
+                pnlSearchBill.Visible = PermissionManager.CanAccessUrlForCurrentUser("Bill_Search.aspx");
+                pnlNoLinks.Visible = !(pnlBillOfficers.Visible || pnlRegisterBill.Visible || pnlManageLocation.Visible || pnlBillPayment.Visible || pnlGrantBillApproval.Visible || pnlAnalysisDashboard.Visible || pnlBillReports.Visible || pnlSearchBill.Visible);
             }
         }
     }

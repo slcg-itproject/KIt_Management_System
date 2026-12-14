@@ -42,7 +42,7 @@ $body['Button1']='Sign In'
 $signedIn=Invoke-WebRequest "$BaseUrl/UserLogin.aspx" -Method Post -Body $body -WebSession $webSession -UseBasicParsing -TimeoutSec 60
 $body.Clear(); $account.Clear()
 Assert-Web ($signedIn.BaseResponse.ResponseUri.AbsolutePath.EndsWith('/Home.aspx')) 'Existing shared account signs in without a new billing account'
-foreach($page in @('Bill_Management_Quick_Access.aspx','Bill_Register.aspx','Bill_Payment.aspx','Bill_Approval.aspx','Bill_Officer_Setup.aspx','Bill_Analysis_Dashboard.aspx','Bill_Reports.aspx','Officers_Bar_Quick_Access.aspx')) {
+foreach($page in @('Bill_Management_Quick_Access.aspx','Bill_Register.aspx','Bill_Payment.aspx','Bill_Approval.aspx','Bill_Analysis_Dashboard.aspx','Bill_Reports.aspx','Bill_Search.aspx','Bill_Officer_Setup.aspx','Officers_Bar_Quick_Access.aspx')) {
     $response=Invoke-WebRequest "$BaseUrl/$page" -WebSession $webSession -UseBasicParsing -TimeoutSec 60
     Assert-Web ($response.StatusCode -eq 200 -and $response.BaseResponse.ResponseUri.AbsolutePath.EndsWith('/'+$page) -and $response.Content -notmatch 'Server Error in|Compilation Error|Parser Error') "Shared login opens $page"
 }

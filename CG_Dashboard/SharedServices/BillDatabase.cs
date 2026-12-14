@@ -70,13 +70,16 @@ namespace CG_Dashboard
                 if (schemaVerified) return;
                 using (var connection = CreateConnection())
                 using (var command = new SqlCommand(@"
-SELECT CASE WHEN COUNT(*) = 9
+SELECT CASE WHEN COUNT(*) = 12
     AND COL_LENGTH('dbo.Bill_Payment_Headers', 'EntryToken') IS NOT NULL
+    AND COL_LENGTH('dbo.Bill_Payment_Headers', 'CurrentApprovalLevel') IS NOT NULL
+    AND COL_LENGTH('dbo.Bill_Payment_Headers', 'TotalApprovalLevels') IS NOT NULL
+    AND COL_LENGTH('dbo.Bill_Designated_Officers', 'ApprovalLevel') IS NOT NULL
     AND EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.Bill_Payment_Headers') AND name='UX_Bill_Payment_EntryToken' AND is_unique=1)
     THEN 1 ELSE 0 END
 FROM sys.tables WHERE schema_id = SCHEMA_ID('dbo') AND name IN
-('Bill_Types','Bill_SubCategories','Bill_Locations','Bill_Registrations',
- 'Bill_Custom_Users','Bill_Designated_Officers','Bill_Payment_Headers','Bill_Payment_Items','Bill_Audit_Log')", connection))
+('Bill_Types','Bill_SubCategories','Bill_Locations','Bill_Type_Locations','Bill_Registrations',
+ 'Bill_Custom_Users','Bill_Designated_Officers','Bill_Approval_Config','Bill_Payment_Headers','Bill_Payment_Items','Bill_Payment_Approval_Steps','Bill_Audit_Log')", connection))
                 {
                     connection.Open();
                     if (Convert.ToInt32(command.ExecuteScalar()) != 1)

@@ -11,8 +11,11 @@ namespace CG_Dashboard
 {
     public partial class Bill_Approval
     {
+        protected global::System.Web.UI.WebControls.Label lblBillNotifBadge;
+        protected global::System.Web.UI.WebControls.Label lblBillNotifSummary;
+        protected global::System.Web.UI.WebControls.Repeater rptBillNotifItems;
+        protected global::System.Web.UI.WebControls.Panel pnlBillNotifEmpty;
         protected global::System.Web.UI.WebControls.Label lblCurrentStation;
-        protected global::System.Web.UI.WebControls.HyperLink lnkOfficerSetup;
         protected global::System.Web.UI.WebControls.Panel pnlStatus;
         protected global::System.Web.UI.WebControls.Label lblStatus;
         protected global::System.Web.UI.WebControls.Panel pnlApprovingOfficersBanner;
@@ -31,9 +34,14 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Image imgReviewBill;
         protected global::System.Web.UI.HtmlControls.HtmlIframe frmReviewPdf;
         protected global::System.Web.UI.WebControls.Panel pnlDecisionControls;
+        protected global::System.Web.UI.WebControls.Panel pnlApprovalSteps;
+        protected global::System.Web.UI.WebControls.GridView gvReviewApprovalSteps;
         protected global::System.Web.UI.WebControls.Label lblDecisionNotice;
         protected global::System.Web.UI.WebControls.TextBox txtApprovalRemarks;
         protected global::System.Web.UI.WebControls.Button btnApproveBatch;
         protected global::System.Web.UI.WebControls.Button btnRejectBatch;
+        protected global::System.Web.UI.WebControls.Label lblHistoryCount;
+        protected global::System.Web.UI.WebControls.DropDownList ddlHistoryFilter;
+        protected global::System.Web.UI.WebControls.GridView gvApprovalHistory;
     }
 }

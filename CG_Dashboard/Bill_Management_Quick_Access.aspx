@@ -35,6 +35,8 @@
         .speed-icon-approval { background: linear-gradient(135deg, #b45309, #f59e0b); color: #ffffff !important; }
         .speed-icon-dashboard { background: linear-gradient(135deg, #0369a1, #0ea5e9); color: #ffffff !important; }
         .speed-icon-reports { background: linear-gradient(135deg, #1e293b, #334155); color: #ffffff !important; }
+        .speed-icon-search { background: linear-gradient(135deg, #0f766e, #0ea5e9); color: #ffffff !important; }
+        .speed-icon-location { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff !important; }
     </style>
 </asp:Content>
 
@@ -167,6 +169,27 @@
                 </a>
             </asp:Panel>
 
+            <asp:Panel ID="pnlSearchBill" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
+                <a href="Bill_Search.aspx" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="speed-access-header">
+                            <span class="speed-access-icon speed-icon-search">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <div>
+                                <h5 class="card-title font-weight-bold mb-1">Search Bill</h5>
+                                <p class="card-text text-muted small mb-0">Search bills by location or bill number and inspect full payment and approval status.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #0e7490; border-color: #0e7490;">
+                                <i class="fas fa-arrow-right mr-1"></i> Open Search Bill
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </asp:Panel>
+
             <asp:Panel ID="pnlBillOfficers" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
                 <a href="Bill_Officer_Setup.aspx" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
                     <div class="card-body d-flex flex-column justify-content-between p-4">
@@ -182,6 +205,27 @@
                         <div>
                             <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #4f46e5; border-color: #4f46e5;">
                                 <i class="fas fa-arrow-right mr-1"></i> Open Set Bill Approval Authority
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlManageLocation" runat="server" Visible="false" CssClass="col-md-6 col-lg-4 mb-4">
+                <a href="Bill_Register.aspx?tab=locations" class="card speed-access-card shadow-sm h-100 text-decoration-none text-dark">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div class="speed-access-header">
+                            <span class="speed-access-icon speed-icon-location">
+                                <i class="fas fa-map-marked-alt"></i>
+                            </span>
+                            <div>
+                                <h5 class="card-title font-weight-bold mb-1">Manage Location</h5>
+                                <p class="card-text text-muted small mb-0">Manage bill locations, bill types, and sub categories.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="btn btn-block text-white font-weight-bold w-100" style="background-color: #059669; border-color: #059669;">
+                                <i class="fas fa-arrow-right mr-1"></i> Open Manage Location
                             </span>
                         </div>
                     </div>

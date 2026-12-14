@@ -103,6 +103,28 @@
             margin-left: 4px;
             vertical-align: middle;
         }
+        .badge-editable {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: 4px;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        .payment-highlight-field {
+            background-color: #ecfdf5 !important;
+            border: 2px solid #10b981 !important;
+            color: #064e3b !important;
+            font-weight: 700 !important;
+            box-shadow: 0 0 0 0.12rem rgba(16, 185, 129, 0.14);
+        }
+        .payment-highlight-field:focus {
+            background-color: #ffffff !important;
+            border-color: #059669 !important;
+            box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.28) !important;
+        }
         .img-preview-box {
             border: 1px dashed #9fb6ca;
             border-radius: 10px;
@@ -195,9 +217,10 @@
                     <i class="fas fa-plus-circle mr-2 text-primary"></i>
                     <asp:Label ID="lblEntryTitle" runat="server" Text="Select Registered Bill &amp; Enter Payment Details"></asp:Label>
                 </h5>
-                <div class="d-flex align-items-center small">
+                <div class="d-flex align-items-center small flex-wrap">
                     <span class="mr-3"><span style="display:inline-block;width:14px;height:14px;background:#e8f1f8;border:1px solid #8cb8dc;border-radius:3px;vertical-align:middle;margin-right:4px;"></span><strong>Auto-Generated / Filled</strong></span>
-                    <span><span style="display:inline-block;width:14px;height:14px;background:#ffffff;border:1px solid #b8c9d9;border-radius:3px;vertical-align:middle;margin-right:4px;"></span><strong>Manual Input</strong></span>
+                    <span class="mr-3"><span style="display:inline-block;width:14px;height:14px;background:#ffffff;border:1px solid #b8c9d9;border-radius:3px;vertical-align:middle;margin-right:4px;"></span><strong>Manual Input</strong></span>
+                    <span><span style="display:inline-block;width:14px;height:14px;background:#ecfdf5;border:2px solid #10b981;border-radius:3px;vertical-align:middle;margin-right:4px;"></span><strong>Editable Payment</strong></span>
                 </div>
             </div>
             <div class="card-body bill-form">
@@ -285,8 +308,8 @@
                             <asp:TextBox ID="txtEdlNetCharge" runat="server" CssClass="form-control auto-filled-field" Text="0.00"></asp:TextBox>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <label>Amount to Pay <span class="text-danger">*</span> <span class="badge-auto">MIN / EDITABLE</span></label>
-                            <asp:TextBox ID="txtEdlPaidAmount" runat="server" CssClass="form-control font-weight-bold" step="0.01" Text="0.00" oninput="markManualPaid(this); calcEdlTotals(false);"></asp:TextBox>
+                            <label>Amount to Pay <span class="text-danger">*</span> <span class="badge-editable">MIN / EDITABLE</span></label>
+                            <asp:TextBox ID="txtEdlPaidAmount" runat="server" CssClass="form-control font-weight-bold payment-highlight-field" step="0.01" Text="0.00" oninput="markManualPaid(this); calcEdlTotals(false);"></asp:TextBox>
                         </div>
                         <div class="col-md-3 mb-3">
                             <label>Remaining Balance <span class="badge-auto">AUTO</span></label>
@@ -321,8 +344,8 @@
                             <asp:TextBox ID="txtLecoMonthlyCharges" runat="server" CssClass="form-control font-weight-bold" step="0.01" Text="0.00" oninput="calcLecoOutstanding(true);"></asp:TextBox>
                         </div>
                         <div class="col-md-4 mb-3">
-                            <label>Amount to Pay <span class="text-danger">*</span> <span class="badge-auto">MIN / EDITABLE</span></label>
-                            <asp:TextBox ID="txtLecoPaidAmount" runat="server" CssClass="form-control font-weight-bold" step="0.01" Text="0.00" oninput="markManualPaid(this); calcLecoOutstanding(false);"></asp:TextBox>
+                            <label>Amount to Pay <span class="text-danger">*</span> <span class="badge-editable">MIN / EDITABLE</span></label>
+                            <asp:TextBox ID="txtLecoPaidAmount" runat="server" CssClass="form-control font-weight-bold payment-highlight-field" step="0.01" Text="0.00" oninput="markManualPaid(this); calcLecoOutstanding(false);"></asp:TextBox>
                         </div>
                         <div class="col-md-4 mb-3">
                             <label>Remaining Balance <span class="badge-auto">AUTO</span></label>
@@ -339,15 +362,15 @@
                             <asp:TextBox ID="txtStdOpeningBal" runat="server" CssClass="form-control font-weight-bold" step="0.01" Text="0.00" oninput="calcStdOutstanding(true);"></asp:TextBox>
                         </div>
                         <div class="col-md-2 mb-3">
-                            <label>Charges for Bill Period <span class="text-danger">*</span></label>
+                            <label>Charges for Bill Period with Tax <span class="text-danger">*</span></label>
                             <asp:TextBox ID="txtStdAmount" runat="server" CssClass="form-control font-weight-bold" step="0.01" Text="0.00" oninput="calcStdOutstanding(true);"></asp:TextBox>
                         </div>
                         <div class="col-md-2 mb-3">
-                            <label>Payment for Bill Period <span class="text-danger">*</span> <span class="badge-auto">EDITABLE</span></label>
-                            <asp:TextBox ID="txtStdPaidAmount" runat="server" CssClass="form-control font-weight-bold" step="0.01" Text="0.00" oninput="markManualPaid(this); calcStdOutstanding(false);"></asp:TextBox>
+                            <label>Payment for Bill Period <span class="text-danger">*</span> <span class="badge-editable">EDITABLE</span></label>
+                            <asp:TextBox ID="txtStdPaidAmount" runat="server" CssClass="form-control font-weight-bold payment-highlight-field" step="0.01" Text="0.00" oninput="markManualPaid(this); calcStdOutstanding(false);"></asp:TextBox>
                         </div>
                         <div class="col-md-2 mb-3">
-                            <label>Tax</label>
+                            <label>Charged for Bill Period without TAX</label>
                             <asp:TextBox ID="txtStdTax" runat="server" CssClass="form-control font-weight-bold" step="0.01" Text="0.00" oninput="calcStdOutstanding(false);"></asp:TextBox>
                         </div>
                         <div class="col-md-2 mb-3">
@@ -450,7 +473,7 @@
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Total Payment (EDITABLE)">
                                     <ItemTemplate>
-                                        <asp:TextBox ID="txtTelPayment" runat="server" Text="0.00" CssClass="form-control form-control-sm font-weight-bold text-right tel-pay"
+                                        <asp:TextBox ID="txtTelPayment" runat="server" Text="0.00" CssClass="form-control form-control-sm font-weight-bold text-right tel-pay payment-highlight-field"
                                             step="0.01" style="min-width:130px;" oninput="markManualPaid(this); calcTelBulkRow(this, false);"></asp:TextBox>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -676,7 +699,7 @@
 
             var paid = parseNum('<%= txtStdPaidAmount.ClientID %>');
             var tax = parseNum('<%= txtStdTax.ClientID %>');
-            var totalToPay = paid + tax;
+            var totalToPay = charges;
 
             var totEl = document.getElementById('<%= txtStdTotalToPay.ClientID %>');
             if (totEl) totEl.value = totalToPay.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -690,7 +713,7 @@
             if (maxEl && excessEl) {
                 var maxVal = parseFloat((maxEl.value || '').replace(/,/g, ''));
                 if (!isNaN(maxVal) && maxVal >= 0) {
-                    var compareVal = charges + tax;
+                    var compareVal = tax;
                     var excess = Math.max(0, compareVal - maxVal);
                     excessEl.value = excess.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                     if (excess > 0.005) {

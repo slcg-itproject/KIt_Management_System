@@ -36,6 +36,18 @@ BEGIN
     );
 END;
 
+IF OBJECT_ID('dbo.Bill_Type_Locations', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Bill_Type_Locations (
+        BillTypeLocationID INT IDENTITY(1,1) PRIMARY KEY,
+        BillTypeID INT NOT NULL CONSTRAINT FK_Bill_Type_Locations_Type FOREIGN KEY REFERENCES dbo.Bill_Types(BillTypeID) ON DELETE CASCADE,
+        LocationID INT NOT NULL CONSTRAINT FK_Bill_Type_Locations_Location FOREIGN KEY REFERENCES dbo.Bill_Locations(LocationID) ON DELETE CASCADE,
+        CreatedBy NVARCHAR(100) NULL,
+        CreatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_Type_Locations_CreatedDate DEFAULT (GETDATE()),
+        CONSTRAINT UQ_Bill_Type_Locations_Type_Loc UNIQUE (BillTypeID, LocationID)
+    );
+END;
+
 IF OBJECT_ID('dbo.Bill_Registrations', 'U') IS NULL
 BEGIN
     CREATE TABLE dbo.Bill_Registrations (
@@ -131,6 +143,40 @@ IF COL_LENGTH('dbo.Bill_Payment_Headers', 'ApprovedDate') IS NULL
     ALTER TABLE dbo.Bill_Payment_Headers ADD ApprovedDate DATETIME NULL;
 IF COL_LENGTH('dbo.Bill_Payment_Headers', 'ApprovalRemarks') IS NULL
     ALTER TABLE dbo.Bill_Payment_Headers ADD ApprovalRemarks NVARCHAR(500) NULL;
+IF COL_LENGTH('dbo.Bill_Payment_Headers', 'CurrentApprovalLevel') IS NULL
+    ALTER TABLE dbo.Bill_Payment_Headers ADD CurrentApprovalLevel INT NOT NULL CONSTRAINT DF_Bill_PayHdr_CurLevel DEFAULT (1);
+IF COL_LENGTH('dbo.Bill_Payment_Headers', 'TotalApprovalLevels') IS NULL
+    ALTER TABLE dbo.Bill_Payment_Headers ADD TotalApprovalLevels INT NOT NULL CONSTRAINT DF_Bill_PayHdr_TotLevels DEFAULT (1);
+
+IF OBJECT_ID('dbo.Bill_Approval_Config', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Bill_Approval_Config (
+        ConfigID INT NOT NULL CONSTRAINT PK_Bill_Approval_Config PRIMARY KEY,
+        TotalLevels INT NOT NULL CONSTRAINT DF_Bill_Approval_Config_Levels DEFAULT (1),
+        UpdatedBy NVARCHAR(100) NULL,
+        UpdatedDate DATETIME NOT NULL CONSTRAINT DF_Bill_Approval_Config_Updated DEFAULT (GETDATE()),
+        CONSTRAINT CK_Bill_Approval_Config_Singleton CHECK (ConfigID = 1),
+        CONSTRAINT CK_Bill_Approval_Config_Range CHECK (TotalLevels BETWEEN 1 AND 5)
+    );
+END;
+IF NOT EXISTS (SELECT 1 FROM dbo.Bill_Approval_Config WHERE ConfigID = 1)
+    INSERT INTO dbo.Bill_Approval_Config (ConfigID, TotalLevels, UpdatedBy) VALUES (1, 1, N'system');
+
+IF OBJECT_ID('dbo.Bill_Payment_Approval_Steps', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Bill_Payment_Approval_Steps (
+        ApprovalStepID INT IDENTITY(1,1) PRIMARY KEY,
+        PaymentBatchID INT NOT NULL CONSTRAINT FK_Bill_AppStep_Hdr FOREIGN KEY REFERENCES dbo.Bill_Payment_Headers(PaymentBatchID) ON DELETE CASCADE,
+        ApprovalLevel INT NOT NULL,
+        Decision NVARCHAR(30) NOT NULL,
+        DecidedByNIC NVARCHAR(50) NULL,
+        DecidedByName NVARCHAR(200) NULL,
+        DecidedByLogin NVARCHAR(100) NULL,
+        DecisionDate DATETIME NOT NULL CONSTRAINT DF_Bill_AppStep_Date DEFAULT (GETDATE()),
+        Remarks NVARCHAR(500) NULL,
+        CONSTRAINT UQ_Bill_AppStep_Batch_Level UNIQUE (PaymentBatchID, ApprovalLevel)
+    );
+END;
 
 IF OBJECT_ID('dbo.Bill_Designated_Officers', 'U') IS NULL
 BEGIN
@@ -143,11 +189,14 @@ BEGIN
         RankRate NVARCHAR(80) NULL,
         LoginID NVARCHAR(100) NULL,
         IsActive BIT NOT NULL CONSTRAINT DF_Bill_DesigOff_Active DEFAULT (1),
+        ApprovalLevel INT NOT NULL CONSTRAINT DF_Bill_DesigOff_Level DEFAULT (1),
         AssignedBy NVARCHAR(100) NULL,
         AssignedDate DATETIME NOT NULL CONSTRAINT DF_Bill_DesigOff_Date DEFAULT (GETDATE()),
         CONSTRAINT UQ_Bill_DesigOff_NIC_Role UNIQUE (OfficerNIC, OfficerRole)
     );
 END;
+IF COL_LENGTH('dbo.Bill_Designated_Officers', 'ApprovalLevel') IS NULL
+    ALTER TABLE dbo.Bill_Designated_Officers ADD ApprovalLevel INT NOT NULL CONSTRAINT DF_Bill_DesigOff_Level DEFAULT (1);
 
 IF OBJECT_ID('dbo.Bill_Payment_Items', 'U') IS NULL
 BEGIN

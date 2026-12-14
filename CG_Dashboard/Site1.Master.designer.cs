@@ -34,6 +34,9 @@ namespace CG_Dashboard
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNotifPwdRequests;
         protected global::System.Web.UI.WebControls.Label lblNotifPwdCount;
         protected global::System.Web.UI.WebControls.Label lblNotifPwdPreview;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkNotifBillApprovals;
+        protected global::System.Web.UI.WebControls.Label lblNotifBillCount;
+        protected global::System.Web.UI.WebControls.Label lblNotifBillPreview;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl liNewUser;
         protected global::System.Web.UI.WebControls.LinkButton LinkButton4;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl liLogout;
@@ -70,7 +73,13 @@ namespace CG_Dashboard
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillApproval;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillDashboard;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillReports;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillSearch;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillOfficerSetup;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkBillManageLocation;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl kitManagementMainMenu;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkKitQuickAccess;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkKitRegister;
+        protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkKitOncharge;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl itMainMenu;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkMemberManagement;
         protected global::System.Web.UI.HtmlControls.HtmlAnchor lnkManageUserRoles;

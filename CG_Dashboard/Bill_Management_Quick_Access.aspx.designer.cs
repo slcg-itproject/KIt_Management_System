@@ -19,5 +19,7 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.Panel pnlGrantBillApproval;
         protected global::System.Web.UI.WebControls.Panel pnlAnalysisDashboard;
         protected global::System.Web.UI.WebControls.Panel pnlBillReports;
+        protected global::System.Web.UI.WebControls.Panel pnlSearchBill;
+        protected global::System.Web.UI.WebControls.Panel pnlManageLocation;
     }
 }

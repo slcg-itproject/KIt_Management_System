@@ -141,23 +141,35 @@ namespace CG_Dashboard
                 return station.Trim();
             }
 
-            // Fallback: reload from SLCG_Person
+            if (ctx.Session["HRMS_StationLoaded"] is bool loaded && loaded)
+            {
+                return "SLCG ROHANA";
+            }
+
+            // Fallback: reload once per session from SLCG_Person with short connect timeout
             string nic = ctx.Session["NIC_Number"] as string;
+            ctx.Session["HRMS_StationLoaded"] = true;
             if (!string.IsNullOrEmpty(nic))
             {
                 try
                 {
                     string hrmsConnStr = ConfigurationManager.ConnectionStrings["CGHRMS"]?.ConnectionString;
-                    using (var conn = new SqlConnection(hrmsConnStr))
-                    using (var cmd = new SqlCommand("SELECT TOP 1 [Station] FROM [dbo].[SLCG_Person] WHERE [NATIONAL_ID] = @nic", conn))
+                    if (!string.IsNullOrWhiteSpace(hrmsConnStr))
                     {
-                        cmd.Parameters.AddWithValue("@nic", nic.Trim());
-                        conn.Open();
-                        var st = cmd.ExecuteScalar()?.ToString();
-                        if (!string.IsNullOrWhiteSpace(st))
+                        var cb = new SqlConnectionStringBuilder(hrmsConnStr);
+                        if (cb.ConnectTimeout > 3 || cb.ConnectTimeout == 15) cb.ConnectTimeout = 3;
+                        using (var conn = new SqlConnection(cb.ConnectionString))
+                        using (var cmd = new SqlCommand("SELECT TOP 1 [Station] FROM [dbo].[SLCG_Person] WHERE [NATIONAL_ID] = @nic", conn))
                         {
-                            ctx.Session["Station"] = st.Trim();
-                            return st.Trim();
+                            cmd.CommandTimeout = 3;
+                            cmd.Parameters.AddWithValue("@nic", nic.Trim());
+                            conn.Open();
+                            var st = cmd.ExecuteScalar()?.ToString();
+                            if (!string.IsNullOrWhiteSpace(st))
+                            {
+                                ctx.Session["Station"] = st.Trim();
+                                return st.Trim();
+                            }
                         }
                     }
                 }

@@ -11,12 +11,13 @@ namespace CG_Dashboard
 {
     public partial class Bill_Register
     {
+        protected global::System.Web.UI.WebControls.Literal litPageIcon;
+        protected global::System.Web.UI.WebControls.Literal litPageTitle;
+        protected global::System.Web.UI.WebControls.Literal litPageSubtitle;
+        protected global::System.Web.UI.WebControls.HyperLink lnkRegisterBillPage;
         protected global::System.Web.UI.WebControls.Label lblCurrentStation;
-        protected global::System.Web.UI.WebControls.HyperLink lnkOfficerSetup;
         protected global::System.Web.UI.WebControls.Panel pnlStatus;
         protected global::System.Web.UI.WebControls.Label lblStatus;
-        protected global::System.Web.UI.WebControls.LinkButton btnTabRegister;
-        protected global::System.Web.UI.WebControls.LinkButton btnTabCategories;
         protected global::System.Web.UI.WebControls.Panel pnlTabRegister;
         protected global::System.Web.UI.WebControls.Label lblFormTitle;
         protected global::System.Web.UI.WebControls.HiddenField hfEditBillRegId;
@@ -36,11 +37,6 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.TextBox txtMaxUsageAmount;
         protected global::System.Web.UI.WebControls.TextBox txtEndUser;
         protected global::System.Web.UI.WebControls.TextBox txtRemarks;
-        protected global::System.Web.UI.WebControls.TextBox txtHrSearch;
-        protected global::System.Web.UI.WebControls.Button btnFindHrUser;
-        protected global::System.Web.UI.WebControls.DropDownList ddlHrMatches;
-        protected global::System.Web.UI.WebControls.Button btnUseHrEndUser;
-        protected global::System.Web.UI.WebControls.Button btnUseHrOfficer;
         protected global::System.Web.UI.WebControls.Button btnSaveBill;
         protected global::System.Web.UI.WebControls.Button btnClearBill;
         protected global::System.Web.UI.WebControls.DropDownList ddlFilterLocation;
@@ -59,5 +55,19 @@ namespace CG_Dashboard
         protected global::System.Web.UI.WebControls.TextBox txtNewSubCategory;
         protected global::System.Web.UI.WebControls.Button btnAddSubCategory;
         protected global::System.Web.UI.WebControls.GridView gvSubCategories;
+        protected global::System.Web.UI.WebControls.DropDownList ddlMapBillType;
+        protected global::System.Web.UI.WebControls.Label lblAvailableLocCount;
+        protected global::System.Web.UI.WebControls.Panel pnlLocSearchLeft;
+        protected global::System.Web.UI.WebControls.TextBox txtLocSearchLeft;
+        protected global::System.Web.UI.WebControls.LinkButton btnFilterLocLeft;
+        protected global::System.Web.UI.WebControls.LinkButton btnClearLocFilterLeft;
+        protected global::System.Web.UI.WebControls.ListBox lbAvailableLocations;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveLocToRight;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveAllLocToRight;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveLocToLeft;
+        protected global::System.Web.UI.WebControls.LinkButton btnMoveAllLocToLeft;
+        protected global::System.Web.UI.WebControls.Label lblMapBillTypeName;
+        protected global::System.Web.UI.WebControls.Label lblAssignedLocCount;
+        protected global::System.Web.UI.WebControls.ListBox lbAssignedLocations;
     }
 }

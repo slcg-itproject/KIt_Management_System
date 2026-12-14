@@ -1,4 +1,4 @@
-<%@ Page Title="Grant Bill Approval - Bill Management System" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Bill_Approval.aspx.cs" Inherits="CG_Dashboard.Bill_Approval" %>
+<%@ Page Title="Grant Bill Approval - Bill Management System" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Bill_Approval.aspx.cs" Inherits="CG_Dashboard.Bill_Approval" MaintainScrollPositionOnPostback="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -46,6 +46,71 @@
             max-width: 100%;
             max-height: 360px;
         }
+        .bill-notif-wrap {
+            position: relative;
+        }
+        .bill-notif-btn {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid #c5d4e2;
+            border-radius: 8px;
+            color: #0d3b66;
+            padding: 0.35rem 0.65rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .bill-notif-btn:hover {
+            background: #f3f7fb;
+            color: #0d3b66;
+        }
+        .bill-notif-badge {
+            font-size: 0.7rem;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        .bill-notif-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 340px;
+            max-width: 400px;
+            z-index: 2050;
+            background: #ffffff;
+            border: 1px solid #c5d4e2;
+            border-radius: 12px;
+            box-shadow: 0 10px 28px rgba(13, 59, 102, 0.18);
+            overflow: hidden;
+        }
+        .bill-notif-header {
+            background: linear-gradient(135deg, #0d3b66 0%, #1b7fa8 100%);
+            color: #ffffff;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .bill-notif-list {
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .bill-notif-item {
+            display: block;
+            padding: 0.6rem 0.85rem;
+            border-bottom: 1px solid #eef3f8;
+            text-decoration: none !important;
+            color: #1f3b57;
+            background: #ffffff;
+        }
+        .bill-notif-item:last-child {
+            border-bottom: 0;
+        }
+        .bill-notif-item:hover {
+            background: #f3f7fb;
+            color: #0d3b66;
+        }
     </style>
 </asp:Content>
 
@@ -59,9 +124,43 @@
                 <small class="text-muted">Review, verify, approve, or reject submitted bill payments</small>
             </div>
             <div class="d-flex flex-wrap align-items-center">
-                <asp:HyperLink ID="lnkOfficerSetup" runat="server" NavigateUrl="~/Bill_Officer_Setup.aspx" CssClass="btn btn-sm font-weight-bold text-white mr-2" Style="background-color: #4f46e5; border-color: #4f46e5;" Visible="false">
-                    <i class="fas fa-user-shield mr-1"></i> Set Bill Approval Authority
-                </asp:HyperLink>
+                <div class="bill-notif-wrap mr-2" id="billNotifWrap">
+                    <button type="button" id="btnBillNotifBell" class="btn btn-sm bill-notif-btn shadow-sm"
+                        onclick="return toggleBillNotifMenu(event);" aria-haspopup="true" aria-expanded="false"
+                        title="Pending Bills to Approve / Certify">
+                        <i class="fas fa-bell text-warning"></i>
+                        <asp:Label ID="lblBillNotifBadge" runat="server" CssClass="badge badge-secondary badge-pill bill-notif-badge" Text="0"></asp:Label>
+                    </button>
+                    <div id="billNotifMenu" class="bill-notif-menu">
+                        <div class="bill-notif-header">
+                            <span><i class="fas fa-bell mr-1"></i> Pending Bills to Approve / Certify</span>
+                            <asp:Label ID="lblBillNotifSummary" runat="server" CssClass="badge badge-light text-dark"></asp:Label>
+                        </div>
+                        <div class="bill-notif-list">
+                            <asp:Repeater ID="rptBillNotifItems" runat="server" OnItemCommand="rptBillNotifItems_ItemCommand">
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="lnkReviewNotifBatch" runat="server" CausesValidation="false"
+                                        CommandName="ReviewBatch" CommandArgument='<%# Eval("PaymentBatchID") %>'
+                                        CssClass="bill-notif-item">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="font-weight-bold small">
+                                                #<%# Eval("PaymentBatchID") %> &middot; <%# Server.HtmlEncode(Convert.ToString(Eval("TypeName"))) %> (<%# Server.HtmlEncode(Convert.ToString(Eval("SubCategoryName"))) %>)
+                                            </span>
+                                            <span class="badge badge-warning text-dark"><%# Server.HtmlEncode(Convert.ToString(Eval("ApprovalStageDisplay"))) %></span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center small text-muted">
+                                            <span>Inv: <%# Server.HtmlEncode(Convert.ToString(Eval("MasterInvoiceNo"))) %> &middot; <%# Server.HtmlEncode(Convert.ToString(Eval("BillPeriodDisplay"))) %></span>
+                                            <strong class="text-primary">Rs. <%# Convert.ToDecimal(Eval("TotalPaymentDue")).ToString("N2") %></strong>
+                                        </div>
+                                    </asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:Repeater>
+                            <asp:Panel ID="pnlBillNotifEmpty" runat="server" Visible="false" CssClass="p-3 text-center text-muted small">
+                                <i class="fas fa-check-circle text-success mr-1"></i> No pending bills awaiting approval or certification.
+                            </asp:Panel>
+                        </div>
+                    </div>
+                </div>
                 <a href="Bill_Management_Quick_Access.aspx" class="btn btn-sm btn-outline-primary font-weight-bold mr-2">
                     <i class="fas fa-arrow-left mr-1"></i> Back to Bill Management
                 </a>
@@ -131,7 +230,7 @@
                             <asp:TemplateField HeaderText="Approval">
                                 <ItemTemplate>
                                     <span class='<%# GetStatusBadgeClass(Convert.ToString(Eval("ApprovalStatus"))) %>'>
-                                        <%# Server.HtmlEncode(Convert.ToString(Eval("ApprovalStatus"))) %>
+                                        <%# Server.HtmlEncode(Convert.ToString(Eval("ApprovalStageDisplay"))) %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -175,6 +274,30 @@
                     </div>
                 </asp:Panel>
 
+                <asp:Panel ID="pnlApprovalSteps" runat="server" CssClass="mb-3 border-top pt-3">
+                    <h6 class="font-weight-bold text-primary mb-2">
+                        <i class="fas fa-tasks mr-1"></i>Approval Level Progress
+                    </h6>
+                    <div class="table-responsive">
+                        <asp:GridView ID="gvReviewApprovalSteps" runat="server" AutoGenerateColumns="false"
+                            CssClass="table table-sm table-bordered bill-table mb-0">
+                            <Columns>
+                                <asp:BoundField DataField="LevelLabel" HeaderText="Level" />
+                                <asp:TemplateField HeaderText="Status">
+                                    <ItemTemplate>
+                                        <span class='<%# GetStatusBadgeClass(Convert.ToString(Eval("StepStatus"))) %>'>
+                                            <%# Server.HtmlEncode(Convert.ToString(Eval("StepStatus"))) %>
+                                        </span>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:BoundField DataField="OfficerDisplay" HeaderText="Officer / Assigned" />
+                                <asp:BoundField DataField="DecisionDateDisplay" HeaderText="Decision Date" />
+                                <asp:BoundField DataField="RemarksDisplay" HeaderText="Remarks" />
+                            </Columns>
+                        </asp:GridView>
+                    </div>
+                </asp:Panel>
+
                 <asp:Panel ID="pnlDecisionControls" runat="server" CssClass="border-top pt-3">
                     <asp:Label ID="lblDecisionNotice" runat="server" Visible="false" CssClass="small font-weight-bold text-danger d-block mb-2"></asp:Label>
                     <div class="row align-items-end">
@@ -192,15 +315,109 @@
                 </asp:Panel>
             </div>
         </asp:Panel>
+
+        <!-- BILL APPROVAL HISTORY -->
+        <div class="card bill-card shadow-sm mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap">
+                <div class="d-flex align-items-center mb-2 mb-md-0">
+                    <h5 class="mb-0 bill-section-title mr-2">
+                        <i class="fas fa-history mr-2 text-primary"></i>Bill Approval History
+                    </h5>
+                    <span class="badge badge-primary px-2 py-1"><asp:Label ID="lblHistoryCount" runat="server" Text="0"></asp:Label> record(s)</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center">
+                    <asp:DropDownList ID="ddlHistoryFilter" runat="server" CssClass="form-control form-control-sm mr-2" Style="width:160px;"
+                        AutoPostBack="true" OnSelectedIndexChanged="ddlHistoryFilter_SelectedIndexChanged">
+                        <asp:ListItem Text="All Decisions" Value="All" Selected="True" />
+                        <asp:ListItem Text="Final Approved Only" Value="Approved" />
+                        <asp:ListItem Text="In Progress (Partial Level)" Value="Pending" />
+                        <asp:ListItem Text="Rejected Only" Value="Rejected" />
+                    </asp:DropDownList>
+                    <input type="text" id="txtHistorySearch" class="form-control form-control-sm" style="width:240px;"
+                           placeholder="Search invoice, type, approver..." oninput="filterHistoryGrid();" />
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <asp:GridView ID="gvApprovalHistory" runat="server" AutoGenerateColumns="false" CssClass="table table-hover table-bordered bill-table mb-0"
+                        DataKeyNames="PaymentBatchID" OnRowCommand="gvApprovalHistory_RowCommand" OnRowDataBound="gvApprovalHistory_RowDataBound"
+                        EmptyDataText="No approved or rejected bill payments recorded yet.">
+                        <Columns>
+                            <asp:BoundField DataField="PaymentBatchID" HeaderText="ID" />
+                            <asp:BoundField DataField="PaymentMode" HeaderText="Mode" />
+                            <asp:BoundField DataField="MasterInvoiceNo" HeaderText="Invoice Number" />
+                            <asp:BoundField DataField="TypeName" HeaderText="Bill Type" />
+                            <asp:BoundField DataField="SubCategoryName" HeaderText="Sub Category" />
+                            <asp:BoundField DataField="BillPeriodDisplay" HeaderText="Bill Period" />
+                            <asp:BoundField DataField="ItemCount" HeaderText="Bills" />
+                            <asp:BoundField DataField="TotalNetCharge" HeaderText="Total Payment" DataFormatString="{0:N2}" />
+                            <asp:BoundField DataField="CreatedBy" HeaderText="Submitted By" />
+                            <asp:TemplateField HeaderText="Decision">
+                                <ItemTemplate>
+                                    <span class='<%# GetStatusBadgeClass(Convert.ToString(Eval("ApprovalStatus"))) %>'>
+                                        <%# Server.HtmlEncode(Convert.ToString(Eval("ApprovalStageDisplay"))) %>
+                                    </span>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField DataField="ApprovedByDisplay" HeaderText="Approved / Rejected By" />
+                            <asp:BoundField DataField="ApprovedDate" HeaderText="Decision Date" DataFormatString="{0:dd/MM/yyyy HH:mm}" />
+                            <asp:BoundField DataField="ApprovalRemarksDisplay" HeaderText="Remarks" />
+                            <asp:TemplateField HeaderText="Actions">
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="lnkViewHistory" runat="server" CommandName="ReviewBatch" CommandArgument='<%# Eval("PaymentBatchID") %>'
+                                        CssClass="btn btn-sm btn-outline-primary font-weight-bold" CausesValidation="false">
+                                        <i class="fas fa-eye"></i> View
+                                    </asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                    </asp:GridView>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script type="text/javascript">
+        function toggleBillNotifMenu(e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            var menu = document.getElementById('billNotifMenu');
+            var btn = document.getElementById('btnBillNotifBell');
+            if (!menu) return false;
+            var isOpen = menu.style.display === 'block';
+            menu.style.display = isOpen ? 'none' : 'block';
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            return false;
+        }
+
+        document.addEventListener('click', function (ev) {
+            var menu = document.getElementById('billNotifMenu');
+            var wrap = document.getElementById('billNotifWrap');
+            var btn = document.getElementById('btnBillNotifBell');
+            if (!menu || menu.style.display !== 'block') return;
+            if (wrap && !wrap.contains(ev.target)) {
+                menu.style.display = 'none';
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
         function filterApprovalGrid() {
             var input = document.getElementById('txtApprovalSearch');
             var gv = document.getElementById('<%= gvApprovalQueue.ClientID %>');
             if (!input || !gv) return;
             var q = input.value.trim().toLowerCase();
             var rows = gv.querySelectorAll('tbody tr[data-app-row="1"]');
+            for (var i = 0; i < rows.length; i++) {
+                var txt = (rows[i].getAttribute('data-search') || '').toLowerCase();
+                rows[i].style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';
+            }
+        }
+
+        function filterHistoryGrid() {
+            var input = document.getElementById('txtHistorySearch');
+            var gv = document.getElementById('<%= gvApprovalHistory.ClientID %>');
+            if (!input || !gv) return;
+            var q = input.value.trim().toLowerCase();
+            var rows = gv.querySelectorAll('tbody tr[data-hist-row="1"]');
             for (var i = 0; i < rows.length; i++) {
                 var txt = (rows[i].getAttribute('data-search') || '').toLowerCase();
                 rows[i].style.display = (!q || txt.indexOf(q) !== -1) ? '' : 'none';

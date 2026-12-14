@@ -130,6 +130,9 @@ namespace CG_Dashboard
         {
             if (string.IsNullOrWhiteSpace(nic)) return false;
 
+            if (AccessControlService.IsActiveForCurrentUser(nic))
+                return true;
+
             try
             {
                 using (var conn = new SqlConnection(ConnStr))
@@ -243,6 +246,12 @@ namespace CG_Dashboard
             if (string.IsNullOrWhiteSpace(nic)) return false;
             var cleaned = System.Text.RegularExpressions.Regex.Replace(nic.Trim().ToLowerInvariant(), "[^a-z0-9]", "");
             if (cleaned == "882403211v" || cleaned == "198211200870") return true;
+            var currentNic = HttpContext.Current?.Session?["NIC_Number"] as string;
+            if (!string.IsNullOrWhiteSpace(currentNic) &&
+                string.Equals(currentNic.Trim(), nic.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return AccessControlService.IsProtectedSuperAdminForCurrentUser();
+            }
             try
             {
                 using (var connection = new SqlConnection(ConnStr))

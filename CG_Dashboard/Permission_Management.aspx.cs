@@ -46,7 +46,13 @@ namespace CG_Dashboard
             { "Bill_Approval.aspx", "Bill Management System" },
             { "Bill_Analysis_Dashboard.aspx", "Bill Management System" },
             { "Bill_Reports.aspx", "Bill Management System" },
-            { "Bill_Officer_Setup.aspx", "Bill Management System" }
+            { "Bill_Search.aspx", "Bill Management System" },
+            { "Bill_Officer_Setup.aspx", "Bill Management System" },
+
+            // Kit Management System
+            { "Kit_Management_Quick_Access.aspx", "Kit Management System" },
+            { "Kit_Register.aspx", "Kit Management System" },
+            { "Kit_Oncharge.aspx", "Kit Management System" }
         };
 
         protected override void OnPreRender(EventArgs e)
@@ -300,7 +306,14 @@ END";
                 list.Add(new PageItem { PageName = "Grant Bill Approval", PageUrl = "/Bill_Approval.aspx", DepartmentName = moduleName });
                 list.Add(new PageItem { PageName = "Analysis / Dashboard", PageUrl = "/Bill_Analysis_Dashboard.aspx", DepartmentName = moduleName });
                 list.Add(new PageItem { PageName = "Reports", PageUrl = "/Bill_Reports.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Search Bill", PageUrl = "/Bill_Search.aspx", DepartmentName = moduleName });
                 list.Add(new PageItem { PageName = "Set Bill Approval Authority", PageUrl = "/Bill_Officer_Setup.aspx", DepartmentName = moduleName });
+            }
+            else if (string.Equals(moduleName, "Kit Management System", StringComparison.OrdinalIgnoreCase))
+            {
+                list.Add(new PageItem { PageName = "Kit Speed Access Hub", PageUrl = "/Kit_Management_Quick_Access.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Register Kit Item", PageUrl = "/Kit_Register.aspx", DepartmentName = moduleName });
+                list.Add(new PageItem { PageName = "Oncharge Item", PageUrl = "/Kit_Oncharge.aspx", DepartmentName = moduleName });
             }
             else if (string.Equals(moduleName, "User & Access Management", StringComparison.OrdinalIgnoreCase))
             {
@@ -398,6 +411,7 @@ END";
                             Tuple.Create("/Bill_Approval.aspx", "Grant Bill Approval", true, true),
                             Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, true),
                             Tuple.Create("/Bill_Reports.aspx", "Reports", true, true),
+                            Tuple.Create("/Bill_Search.aspx", "Search Bill", true, true),
                             Tuple.Create("/Bill_Officer_Setup.aspx", "Set Bill Approval Authority", true, true)
                         }
                     },
@@ -413,7 +427,8 @@ END";
                             Tuple.Create("/Bill_Register.aspx", "Register Bill", true, true),
                             Tuple.Create("/Bill_Payment.aspx", "Bill Payment", true, true),
                             Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, false),
-                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false)
+                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false),
+                            Tuple.Create("/Bill_Search.aspx", "Search Bill", true, false)
                         }
                     },
                     new
@@ -427,7 +442,8 @@ END";
                             Tuple.Create("/Bill_Management_Quick_Access.aspx", "Bill Speed Access Hub", true, false),
                             Tuple.Create("/Bill_Approval.aspx", "Grant Bill Approval", true, true),
                             Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, false),
-                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false)
+                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false),
+                            Tuple.Create("/Bill_Search.aspx", "Search Bill", true, false)
                         }
                     },
                     new
@@ -440,7 +456,8 @@ END";
                         {
                             Tuple.Create("/Bill_Management_Quick_Access.aspx", "Bill Speed Access Hub", true, false),
                             Tuple.Create("/Bill_Analysis_Dashboard.aspx", "Analysis / Dashboard", true, false),
-                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false)
+                            Tuple.Create("/Bill_Reports.aspx", "Reports", true, false),
+                            Tuple.Create("/Bill_Search.aspx", "Search Bill", true, false)
                         }
                     }
                 };
@@ -1253,6 +1270,7 @@ ELSE
                 case "Officers' Bar": return 10;
                 case "Senior Sailors' Bar": return 11;
                 case "Bill Management System": return 12;
+                case "Kit Management System": return 13;
                 default: return 99;
             }
         }

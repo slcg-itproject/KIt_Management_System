@@ -35,7 +35,7 @@ foreach($entry in $template.add){
 [System.IO.File]::WriteAllText((Join-Path $release 'ConnectionStrings.example.config'),$template.OuterXml,[System.Text.Encoding]::UTF8)
 $sqlDirectory=Join-Path $release 'sql'
 [void](New-Item -ItemType Directory -Path $sqlDirectory)
-foreach($file in @('00_Create_BillManagementDB.sql','00_Verify_BillManagementDB.sql','01_Bill_Isolation_And_Audit.sql','02_Add_Shared_Bill_Roles.sql','Bill_Management_Tables.sql')){
+foreach($file in @('00_Create_BillManagementDB.sql','00_Verify_BillManagementDB.sql','01_Bill_Isolation_And_Audit.sql','02_Add_Shared_Bill_Roles.sql','03_Allow_Bill_Master_Delete.sql','04_Bill_Type_Locations.sql','05_MultiLevel_Bill_Approval.sql','Bill_Management_Tables.sql')){
     Copy-Item -LiteralPath (Join-Path $repository "CG_Dashboard_SQL/$file") -Destination $sqlDirectory
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install-BillRelease.ps1') -Destination $release

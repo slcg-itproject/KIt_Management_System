@@ -555,7 +555,7 @@ WHERE r.BillRegID = @id",
                 decimal totalDue = openBal + charges;
                 decimal paid = ParseDec(txtStdPaidAmount.Text);
                 decimal tax = ParseDec(txtStdTax.Text);
-                decimal totalToPay = paid + tax;
+                decimal totalToPay = charges;
                 row["LocationName"] = loc;
                 row["AccountNumber"] = accNo;
                 row["BillMonth"] = (txtBillPeriodFrom.Text ?? "") + " - " + (txtBillPeriodTo.Text ?? "");
@@ -849,12 +849,20 @@ WHERE r.BillRegID = @id",
                 {
                     try
                     {
+                        int totalLevels = 1;
+                        using (var cmdCfg = new SqlCommand("SELECT TOP 1 TotalLevels FROM dbo.Bill_Approval_Config WHERE ConfigID = 1", con, tx))
+                        {
+                            object cfgObj = cmdCfg.ExecuteScalar();
+                            if (cfgObj != null && cfgObj != DBNull.Value)
+                                totalLevels = Math.Max(1, Convert.ToInt32(cfgObj));
+                        }
+
                         int batchId;
                         using (var cmdHdr = new SqlCommand(@"
 INSERT INTO dbo.Bill_Payment_Headers
-(EntryToken, PaymentMode, MasterInvoiceNo, InvoiceTitle, CategorySubtitle, BillTypeID, SubCategoryID, FormatType, BillPeriod, BillPeriodFrom, BillPeriodTo, PaymentDate, BillImagePath, ImageRotation, TotalPaymentDue, TotalNetCharge, Remarks, CreatedBy)
+(EntryToken, PaymentMode, MasterInvoiceNo, InvoiceTitle, CategorySubtitle, BillTypeID, SubCategoryID, FormatType, BillPeriod, BillPeriodFrom, BillPeriodTo, PaymentDate, BillImagePath, ImageRotation, TotalPaymentDue, TotalNetCharge, Remarks, CurrentApprovalLevel, TotalApprovalLevels, CreatedBy)
 VALUES
-(@token, @mode, @inv, @title, @subTitle, @typeId, @subId, @fmt, @period, @pFrom, @pTo, @payDate, @imgPath, @rot, @totDue, @totNet, @rem, @actor);
+(@token, @mode, @inv, @title, @subTitle, @typeId, @subId, @fmt, @period, @pFrom, @pTo, @payDate, @imgPath, @rot, @totDue, @totNet, @rem, 1, @totLevels, @actor);
 SELECT CAST(SCOPE_IDENTITY() AS INT);", con, tx))
                         {
                             cmdHdr.Parameters.Add("@token", SqlDbType.UniqueIdentifier).Value = EntryToken;
@@ -879,6 +887,7 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);", con, tx))
                             cmdHdr.Parameters.AddWithValue("@totDue", totalDue);
                             cmdHdr.Parameters.AddWithValue("@totNet", totalNet);
                             cmdHdr.Parameters.AddWithValue("@rem", DBNull.Value);
+                            cmdHdr.Parameters.AddWithValue("@totLevels", totalLevels);
                             cmdHdr.Parameters.AddWithValue("@actor", CurrentActor);
                             batchId = Convert.ToInt32(cmdHdr.ExecuteScalar());
                         }
@@ -1081,8 +1090,8 @@ FROM dbo.Bill_Payment_Items WHERE PaymentBatchID = @id ORDER BY SerialNo";
             {
                 itemSql = @"
 SELECT SerialNo AS [S/No], LocationName AS [Location], AccountNumber AS [Account No],
-       BillMonth AS [Bill Period], OpeningBalance AS [Opening Balance], MonthlyCharges AS [Charges for Bill Period],
-       PaymentsAmount AS [Payment for Bill Period], TaxAmount AS [Tax], NetMonthlyCharge AS [Total to Pay for Bill Period],
+       BillMonth AS [Bill Period], OpeningBalance AS [Opening Balance], MonthlyCharges AS [Charges for Bill Period with Tax],
+       PaymentsAmount AS [Payment for Bill Period], TaxAmount AS [Charged for Bill Period without TAX], NetMonthlyCharge AS [Total to Pay for Bill Period],
        (PaymentDue - PaymentsAmount) AS [Outstanding]
 FROM dbo.Bill_Payment_Items WHERE PaymentBatchID = @id ORDER BY SerialNo";
             }
@@ -1336,7 +1345,7 @@ WHERE h.PaymentBatchID = @id", new SqlParameter("@id", batchId));
                 }
                 else
                 {
-                    string[] headers = { "S/No", "Location", "Account No", "Bill Period", "Opening Balance", "Charges for Bill Period", "Payment for Bill Period", "Tax", "Total to Pay for Bill Period", "Outstanding" };
+                    string[] headers = { "S/No", "Location", "Account No", "Bill Period", "Opening Balance", "Charges for Bill Period with Tax", "Payment for Bill Period", "Charged for Bill Period without TAX", "Total to Pay for Bill Period", "Outstanding" };
                     int stdCols = headers.Length;
                     for (int c = 0; c < headers.Length; c++) ws.Cells[rIdx, c + 1].Value = headers[c];
                     StyleHeaderRow(ws, rIdx, stdCols);

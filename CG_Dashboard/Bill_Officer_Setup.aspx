@@ -1,4 +1,4 @@
-<%@ Page Title="Set Bill Approval Authority - Bill Management System" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Bill_Officer_Setup.aspx.cs" Inherits="CG_Dashboard.Bill_Officer_Setup" %>
+<%@ Page Title="Set Bill Approval Authority - Bill Management System" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Bill_Officer_Setup.aspx.cs" Inherits="CG_Dashboard.Bill_Officer_Setup" MaintainScrollPositionOnPostback="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <style>
@@ -42,6 +42,81 @@
             border: 1px solid #d5e2ec;
             background: #fff;
             padding: 0.9rem 1.15rem;
+        }
+        .assign-step-box {
+            border: 1px solid #e1ebf4;
+            border-radius: 10px;
+            background: #f9fbfd;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+        }
+        .assign-step-badge {
+            display: inline-block;
+            background: #0d3b66;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .role-choice-card {
+            display: block;
+            width: 100%;
+            text-align: left;
+            border: 2px solid #cfdbe6;
+            border-radius: 10px;
+            padding: 0.75rem 0.9rem;
+            background: #ffffff;
+            color: #1e293b;
+            transition: all 0.15s ease;
+            text-decoration: none !important;
+        }
+        .role-choice-card:hover {
+            border-color: #0d3b66;
+            background: #f3f8fd;
+            color: #0d3b66;
+        }
+        .role-choice-card.active {
+            border-color: #0d3b66;
+            background: #e8f2fc;
+            color: #0d3b66;
+            box-shadow: 0 0 0 2px rgba(13, 59, 102, 0.12);
+        }
+        .level-choice-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            text-align: left;
+            border: 2px solid #cfdbe6;
+            border-radius: 8px;
+            padding: 0.55rem 0.85rem;
+            margin-bottom: 0.5rem;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none !important;
+            transition: all 0.15s ease;
+        }
+        .level-choice-btn:last-child {
+            margin-bottom: 0;
+        }
+        .level-choice-btn:hover {
+            border-color: #0d3b66;
+            background: #f3f8fd;
+            color: #0d3b66;
+        }
+        .level-choice-btn.active {
+            border-color: #0d3b66;
+            background: #0d3b66;
+            color: #ffffff;
+        }
+        .level-choice-btn.active .badge {
+            background: #ffffff !important;
+            color: #0d3b66 !important;
         }
     </style>
 </asp:Content>
@@ -91,7 +166,7 @@
                 <div class="bill-kpi border-left border-warning" style="border-left-width: 4px !important;">
                     <div class="small font-weight-bold text-uppercase text-muted">Active Approving Officers</div>
                     <div class="h3 font-weight-bold text-warning mb-0"><asp:Label ID="lblApprovingCount" runat="server" Text="0" /></div>
-                    <small class="text-muted">Designated to grant or reject bill payment approvals</small>
+                    <small class="text-muted"><asp:Label ID="lblApprovalLevelBreakdown" runat="server" Text="Designated to grant or reject bill payment approvals" /></small>
                 </div>
             </div>
         </div>
@@ -106,30 +181,95 @@
                         </h5>
                     </div>
                     <div class="card-body bill-form">
-                        <div class="mb-3">
-                            <label class="font-weight-bold small text-uppercase">1. Search Active Officer (Name, Official No, Login ID, or NIC)</label>
-                            <div class="d-flex">
-                                <asp:TextBox ID="txtSearchOfficer" runat="server" CssClass="form-control mr-2" MaxLength="80" placeholder="Type name, Official No (e.g. 2860), or NIC..."></asp:TextBox>
-                                <asp:Button ID="btnSearchOfficer" runat="server" Text="Search" CssClass="btn btn-outline-primary font-weight-bold mr-1" OnClick="btnSearchOfficer_Click" CausesValidation="false" />
-                                <asp:Button ID="btnShowAllOfficers" runat="server" Text="All" CssClass="btn btn-outline-secondary font-weight-bold" OnClick="btnShowAllOfficers_Click" CausesValidation="false" />
+                        <!-- STEP 1: CHOOSE ROLE (CERTIFY OR APPROVE) -->
+                        <div class="assign-step-box">
+                            <div class="mb-2">
+                                <span class="assign-step-badge">STEP 1</span>
+                                <span class="font-weight-bold small text-uppercase text-dark">Select Officer Role <span class="text-danger">*</span></span>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-6 mb-2 mb-sm-0">
+                                    <asp:LinkButton ID="lnkSelectCertifying" runat="server" CausesValidation="false"
+                                        CssClass="role-choice-card" OnClick="lnkSelectCertifying_Click">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-stamp fa-lg text-primary mr-2"></i>
+                                            <div>
+                                                <div class="font-weight-bold">Certify Bill</div>
+                                                <small class="text-muted">Certifying Officer</small>
+                                            </div>
+                                        </div>
+                                    </asp:LinkButton>
+                                </div>
+                                <div class="col-sm-6">
+                                    <asp:LinkButton ID="lnkSelectApproving" runat="server" CausesValidation="false"
+                                        CssClass="role-choice-card" OnClick="lnkSelectApproving_Click">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-check-double fa-lg text-warning mr-2"></i>
+                                            <div>
+                                                <div class="font-weight-bold">Grant Approval</div>
+                                                <small class="text-muted">Approving Officer</small>
+                                            </div>
+                                        </div>
+                                    </asp:LinkButton>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="font-weight-bold small text-uppercase">2. Select Officer <span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddlCandidateOfficers" runat="server" CssClass="form-control"></asp:DropDownList>
-                        </div>
+                        <asp:Panel ID="pnlRolePrompt" runat="server" CssClass="alert alert-light border text-muted small mb-0">
+                            <i class="fas fa-hand-pointer mr-1 text-primary"></i>
+                            Select <strong>Certify Bill</strong> or <strong>Grant Approval</strong> above to proceed.
+                        </asp:Panel>
 
-                        <div class="mb-3">
-                            <label class="font-weight-bold small text-uppercase">3. Officer Role <span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddlOfficerRole" runat="server" CssClass="form-control">
-                                <asp:ListItem Text="Both (Certifying &amp; Grant Approval)" Value="Both" />
-                                <asp:ListItem Text="Certifying Officer (Certify Bill)" Value="Certifying" />
-                                <asp:ListItem Text="Approving Officer (Grant Bill Approval)" Value="Approving" />
-                            </asp:DropDownList>
-                        </div>
+                        <!-- STEP 2 (APPROVING ONLY): SELECT APPROVAL LEVEL -->
+                        <asp:Panel ID="pnlApprovalLevelSelect" runat="server" Visible="false" CssClass="assign-step-box">
+                            <div class="mb-2">
+                                <span class="assign-step-badge">STEP 2</span>
+                                <span class="font-weight-bold small text-uppercase text-dark">Select Approval Level <span class="text-danger">*</span></span>
+                            </div>
+                            <asp:Repeater ID="rptApprovalLevels" runat="server" OnItemCommand="rptApprovalLevels_ItemCommand">
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="lnkLevelChoice" runat="server" CausesValidation="false"
+                                        CommandName="SelectLevel" CommandArgument='<%# Eval("Level") %>'
+                                        CssClass='<%# Convert.ToBoolean(Eval("IsSelected")) ? "level-choice-btn active" : "level-choice-btn" %>'>
+                                        <span>
+                                            <i class='<%# Convert.ToBoolean(Eval("IsSelected")) ? "fas fa-check-circle mr-2" : "far fa-circle mr-2" %>'></i>
+                                            <%# Eval("DisplayText") %>
+                                        </span>
+                                        <span class="badge badge-light border"><%# Eval("ActiveCount") %> active</span>
+                                    </asp:LinkButton>
+                                </ItemTemplate>
+                            </asp:Repeater>
+                            <asp:Panel ID="pnlLevelPrompt" runat="server" CssClass="small text-muted mt-2 mb-0">
+                                <i class="fas fa-arrow-up mr-1 text-primary"></i>Choose an approval level above to allocate officers.
+                            </asp:Panel>
+                        </asp:Panel>
 
-                        <asp:Button ID="btnAssignOfficer" runat="server" Text="Assign Officer" CssClass="btn btn-primary font-weight-bold btn-block w-100" OnClick="btnAssignOfficer_Click" />
+                        <!-- STEP 2 / 3: ALLOCATE OFFICER -->
+                        <asp:Panel ID="pnlOfficerAllocate" runat="server" Visible="false" CssClass="assign-step-box mb-0">
+                            <div class="mb-2">
+                                <span class="assign-step-badge"><asp:Literal ID="litAllocateStepNo" runat="server" Text="STEP 2" /></span>
+                                <span class="font-weight-bold small text-uppercase text-dark">
+                                    <asp:Literal ID="litAllocateStepTitle" runat="server" Text="Allocate Officer" />
+                                    <span class="text-danger">*</span>
+                                </span>
+                            </div>
+
+                            <asp:Panel ID="pnlOfficerSearch" runat="server" DefaultButton="btnSearchOfficer" CssClass="mb-3">
+                                <label class="small font-weight-bold text-muted mb-1">Search Active Officer (Name, Official No, Login ID, or NIC)</label>
+                                <div class="d-flex">
+                                    <asp:TextBox ID="txtSearchOfficer" runat="server" CssClass="form-control mr-2" MaxLength="80" placeholder="Type name, Official No (e.g. 2860), or NIC..."></asp:TextBox>
+                                    <asp:Button ID="btnSearchOfficer" runat="server" Text="Search" CssClass="btn btn-outline-primary font-weight-bold mr-1" OnClick="btnSearchOfficer_Click" CausesValidation="false" />
+                                    <asp:Button ID="btnShowAllOfficers" runat="server" Text="All" CssClass="btn btn-outline-secondary font-weight-bold" OnClick="btnShowAllOfficers_Click" CausesValidation="false" />
+                                </div>
+                            </asp:Panel>
+
+                            <div class="mb-3">
+                                <label class="small font-weight-bold text-muted mb-1">Select Officer <span class="text-danger">*</span></label>
+                                <asp:DropDownList ID="ddlCandidateOfficers" runat="server" CssClass="form-control"></asp:DropDownList>
+                            </div>
+
+                            <asp:Button ID="btnAssignOfficer" runat="server" Text="Assign Officer" CssClass="btn btn-primary font-weight-bold btn-block w-100" OnClick="btnAssignOfficer_Click" />
+                        </asp:Panel>
                     </div>
                 </div>
             </div>
@@ -161,6 +301,13 @@
                                             <span class='<%# Convert.ToString(Eval("OfficerRole")) == "Approving" ? "badge badge-warning bg-warning text-dark" : "badge badge-primary bg-primary text-white" %>'>
                                                 <%# Convert.ToString(Eval("OfficerRole")) == "Approving" ? "Grant Approval" : "Certify Bill" %>
                                             </span>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Level">
+                                        <ItemTemplate>
+                                            <%# Convert.ToString(Eval("OfficerRole")) == "Approving"
+                                                ? ("<span class=\"badge badge-info bg-info text-white\">Level " + Eval("ApprovalLevel") + "</span>")
+                                                : "<span class=\"text-muted\">-</span>" %>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                     <asp:BoundField DataField="OfficialNo" HeaderText="Official No" />

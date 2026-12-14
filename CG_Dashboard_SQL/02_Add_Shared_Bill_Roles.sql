@@ -31,7 +31,7 @@ INSERT @Pages VALUES
 ('/Bill_Register.aspx','Register Bill'),('/Bill_Payment.aspx','Bill Payment'),
 ('/Bill_Approval.aspx','Grant Bill Approval'),
 ('/Bill_Analysis_Dashboard.aspx','Analysis / Dashboard'),('/Bill_Reports.aspx','Reports'),
-('/Bill_Officer_Setup.aspx','Set Bill Approval Authority');
+('/Bill_Search.aspx','Search Bill'),('/Bill_Officer_Setup.aspx','Set Bill Approval Authority');
 
 INSERT dbo.ModuleRoleFunctionalities(RoleID,PageUrl,PageName,AllowAccess,AllowActions)
 SELECT r.RoleID,p.PageUrl,p.PageName,1,
@@ -40,7 +40,7 @@ SELECT r.RoleID,p.PageUrl,p.PageName,1,
          (r.RoleName='Bill Approver' AND p.PageUrl='/Bill_Approval.aspx') THEN 1 ELSE 0 END
 FROM dbo.Roles r JOIN @Roles names ON names.RoleName=r.RoleName CROSS JOIN @Pages p
 WHERE (r.RoleName='Bill Admin' OR
-       p.PageUrl IN('/Bill_Management_Quick_Access.aspx','/Bill_Analysis_Dashboard.aspx','/Bill_Reports.aspx') OR
+       p.PageUrl IN('/Bill_Management_Quick_Access.aspx','/Bill_Analysis_Dashboard.aspx','/Bill_Reports.aspx','/Bill_Search.aspx') OR
        (r.RoleName='Bill Operator' AND p.PageUrl IN('/Bill_Register.aspx','/Bill_Payment.aspx')) OR
        (r.RoleName='Bill Approver' AND p.PageUrl='/Bill_Approval.aspx'))
 AND NOT EXISTS(SELECT 1 FROM dbo.ModuleRoleFunctionalities f WITH(UPDLOCK,HOLDLOCK) WHERE f.RoleID=r.RoleID AND f.PageUrl=p.PageUrl);

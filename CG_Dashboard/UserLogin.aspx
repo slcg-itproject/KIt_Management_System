@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4f7fa" />
-    <title>Sri Lanka Coast Guard | Organisational Management System</title>
+    <title>Sri Lanka Coast Guard | Bill Management System</title>
     <link rel="stylesheet" href="css/user-login.css?v=20261205c" />
     <script src="js/user-login.js?v=20261205c" defer></script>
     <style>
@@ -116,7 +116,7 @@
                 </span>
                 <div>
                     <strong>SRI LANKA COAST GUARD</strong>
-                    <span>ORGANISATIONAL MANAGEMENT SYSTEM</span>
+                    <span>BILL MANAGEMENT SYSTEM</span>
                 </div>
             </div>
             <a class="topbar-link" href="UserSignup.aspx">New User Registration</a>
@@ -164,7 +164,7 @@
         </main>
 
         <footer class="login-footer">
-            <span>SRI LANKA COAST GUARD &middot; ORGANISATIONAL MANAGEMENT SYSTEM</span>
+            <span>SRI LANKA COAST GUARD &middot; BILL MANAGEMENT SYSTEM</span>
             <span>v<%= typeof(CG_Dashboard.UserLogin).Assembly.GetName().Version.ToString() %></span>
         </footer>
 

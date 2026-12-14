@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -31,6 +32,14 @@ namespace CG_Dashboard
 
             BillDatabase.EnsureSchema();
 
+            string tab = (Request.QueryString["tab"] ?? string.Empty).Trim();
+            bool openLocationMode = string.Equals(tab, "locations", StringComparison.OrdinalIgnoreCase) ||
+                                    string.Equals(tab, "categories", StringComparison.OrdinalIgnoreCase);
+            if (openLocationMode)
+            {
+                Title = "Manage Location - Bill Management System";
+            }
+
             if (!IsPostBack)
             {
                 string station = BarDatabaseHelper.GetCurrentOperatorStation();
@@ -38,9 +47,19 @@ namespace CG_Dashboard
                                        !station.Equals("Not Assigned", StringComparison.OrdinalIgnoreCase);
                 lblCurrentStation.Text = hasValidStation ? station : "UNASSIGNED / INVALID";
 
-                SetActiveTab(registerTab: true);
+                if (openLocationMode)
+                {
+                    litPageIcon.Text = "<i class=\"fas fa-map-marked-alt mr-2 text-success\"></i>";
+                    litPageTitle.Text = "Manage Location";
+                    litPageSubtitle.Text = "Manage bill locations, bill types, and sub categories";
+                    lnkRegisterBillPage.Visible = true;
+                    SetActiveTab(registerTab: false);
+                }
+                else
+                {
+                    SetActiveTab(registerTab: true);
+                }
                 bool canSetupOfficers = PermissionManager.CanAccessUrlForCurrentUser("Bill_Officer_Setup.aspx");
-                lnkOfficerSetup.Visible = canSetupOfficers;
                 lnkInlineOfficerSetup.Visible = canSetupOfficers;
                 LoadAllDropdowns();
                 LoadCertifyingOfficerSuggestions();
@@ -79,27 +98,6 @@ namespace CG_Dashboard
         {
             pnlTabRegister.Visible = registerTab;
             pnlTabCategories.Visible = !registerTab;
-            btnTabRegister.CssClass = registerTab ? "nav-link active" : "nav-link";
-            btnTabCategories.CssClass = registerTab ? "nav-link" : "nav-link active";
-        }
-
-        protected void btnTabRegister_Click(object sender, EventArgs e)
-        {
-            HideStatus();
-            SetActiveTab(registerTab: true);
-            LoadAllDropdowns();
-            LoadCertifyingOfficerSuggestions();
-            BindBillsGrid();
-        }
-
-        protected void btnTabCategories_Click(object sender, EventArgs e)
-        {
-            HideStatus();
-            SetActiveTab(registerTab: false);
-            LoadAllDropdowns();
-            BindLocationsGrid();
-            BindBillTypesGrid();
-            BindSubCategoriesGrid();
         }
 
         private DataTable QueryTable(string sql, params SqlParameter[] parameters)
@@ -217,14 +215,6 @@ ORDER BY OfficerDisplay");
         private void LoadAllDropdowns()
         {
             DataTable dtLocations = GetActiveLocations();
-            string prevLoc = ddlLocation.SelectedValue;
-            ddlLocation.DataSource = dtLocations;
-            ddlLocation.DataTextField = "LocationName";
-            ddlLocation.DataValueField = "LocationID";
-            ddlLocation.DataBind();
-            ddlLocation.Items.Insert(0, new ListItem("-- Select Location --", ""));
-            if (!string.IsNullOrEmpty(prevLoc) && ddlLocation.Items.FindByValue(prevLoc) != null)
-                ddlLocation.SelectedValue = prevLoc;
 
             string prevFilterLoc = ddlFilterLocation.SelectedValue;
             ddlFilterLocation.DataSource = dtLocations;
@@ -245,6 +235,7 @@ ORDER BY OfficerDisplay");
             if (!string.IsNullOrEmpty(prevType) && ddlBillType.Items.FindByValue(prevType) != null)
                 ddlBillType.SelectedValue = prevType;
 
+            LoadLocationDropdownForSelectedType();
             LoadSubCategoryDropdown();
             ToggleMaxUsageVisibility();
 
@@ -283,6 +274,49 @@ ORDER BY OfficerDisplay");
             ddlSubCatFilterType.Items.Insert(0, new ListItem("-- All Bill Types --", ""));
             if (!string.IsNullOrEmpty(prevSubFilter) && ddlSubCatFilterType.Items.FindByValue(prevSubFilter) != null)
                 ddlSubCatFilterType.SelectedValue = prevSubFilter;
+
+            string prevMapType = ddlMapBillType.SelectedValue;
+            ddlMapBillType.DataSource = dtTypes;
+            ddlMapBillType.DataTextField = "TypeName";
+            ddlMapBillType.DataValueField = "BillTypeID";
+            ddlMapBillType.DataBind();
+            if (!string.IsNullOrEmpty(prevMapType) && ddlMapBillType.Items.FindByValue(prevMapType) != null)
+                ddlMapBillType.SelectedValue = prevMapType;
+
+            LoadBillTypeLocationShuttle();
+        }
+
+        private void LoadLocationDropdownForSelectedType()
+        {
+            string prevLoc = ddlLocation.SelectedValue;
+            ddlLocation.Items.Clear();
+
+            int typeId;
+            if (!int.TryParse(ddlBillType.SelectedValue, out typeId))
+            {
+                ddlLocation.Items.Insert(0, new ListItem("-- Select Location --", ""));
+                return;
+            }
+
+            DataTable dt = QueryTable(@"
+SELECT l.LocationID, l.LocationName
+FROM dbo.Bill_Type_Locations m
+INNER JOIN dbo.Bill_Locations l ON m.LocationID = l.LocationID
+WHERE m.BillTypeID = @typeId AND l.IsActive = 1
+ORDER BY l.LocationName",
+                new SqlParameter("@typeId", typeId));
+
+            ddlLocation.DataSource = dt;
+            ddlLocation.DataTextField = "LocationName";
+            ddlLocation.DataValueField = "LocationID";
+            ddlLocation.DataBind();
+
+            string placeholder = dt.Rows.Count > 0
+                ? "-- Select Location --"
+                : "-- No Locations Assigned (Configure in Tab 2) --";
+            ddlLocation.Items.Insert(0, new ListItem(placeholder, ""));
+            if (!string.IsNullOrEmpty(prevLoc) && ddlLocation.Items.FindByValue(prevLoc) != null)
+                ddlLocation.SelectedValue = prevLoc;
         }
 
         private void LoadSubCategoryDropdown()
@@ -320,6 +354,7 @@ ORDER BY OfficerDisplay");
 
         protected void ddlBillType_SelectedIndexChanged(object sender, EventArgs e)
         {
+            LoadLocationDropdownForSelectedType();
             LoadSubCategoryDropdown();
             ToggleMaxUsageVisibility();
         }
@@ -460,10 +495,11 @@ VALUES (@locId, @locName, @typeId, @subCatId, @acc, @officer, @phone, @endUser, 
             hfEditBillRegId.Value = string.Empty;
             lblFormTitle.Text = "Register New Bill";
             btnSaveBill.Text = "Register Bill";
-            if (ddlLocation.Items.Count > 0)
-                ddlLocation.SelectedIndex = 0;
             if (ddlBillType.Items.Count > 0)
                 ddlBillType.SelectedIndex = 0;
+            LoadLocationDropdownForSelectedType();
+            if (ddlLocation.Items.Count > 0)
+                ddlLocation.SelectedIndex = 0;
             LoadSubCategoryDropdown();
             txtAccountNumber.Text = string.Empty;
             if (ddlDesignatedCertifying.Items.Count > 0)
@@ -535,15 +571,26 @@ ORDER BY r.BillRegID DESC";
                 lblFormTitle.Text = "Edit Registered Bill #" + billRegId;
                 btnSaveBill.Text = "Update Bill";
 
-                string locVal = Convert.ToString(row["LocationID"]);
-                if (!string.IsNullOrEmpty(locVal) && ddlLocation.Items.FindByValue(locVal) != null)
-                    ddlLocation.SelectedValue = locVal;
-
                 string typeVal = Convert.ToString(row["BillTypeID"]);
                 if (ddlBillType.Items.FindByValue(typeVal) != null)
                     ddlBillType.SelectedValue = typeVal;
+                LoadLocationDropdownForSelectedType();
                 LoadSubCategoryDropdown();
                 ToggleMaxUsageVisibility();
+
+                string locVal = Convert.ToString(row["LocationID"]);
+                if (!string.IsNullOrEmpty(locVal))
+                {
+                    if (ddlLocation.Items.FindByValue(locVal) == null)
+                    {
+                        DataTable dtMissingLoc = QueryTable("SELECT TOP 1 LocationName FROM dbo.Bill_Locations WHERE LocationID = @id",
+                            new SqlParameter("@id", Convert.ToInt32(locVal)));
+                        if (dtMissingLoc.Rows.Count > 0)
+                            ddlLocation.Items.Add(new ListItem(Convert.ToString(dtMissingLoc.Rows[0]["LocationName"]), locVal));
+                    }
+                    if (ddlLocation.Items.FindByValue(locVal) != null)
+                        ddlLocation.SelectedValue = locVal;
+                }
 
                 string subVal = Convert.ToString(row["SubCategoryID"]);
                 if (ddlSubCategory.Items.FindByValue(subVal) != null)
@@ -585,11 +632,36 @@ ORDER BY r.BillRegID DESC";
             }
         }
 
+        private bool TryDeleteMasterRecord(string deleteSql, int id, string label)
+        {
+            try
+            {
+                ExecuteNonQuery(deleteSql, new SqlParameter("@id", id));
+                return true;
+            }
+            catch (SqlException ex)
+            {
+                if (ex.Number == 229)
+                {
+                    ShowStatus("Database delete permission is not enabled for this account. Run CG_Dashboard_SQL/03_Allow_Bill_Master_Delete.sql on BillManagementDB, or use Deactivate instead.", false);
+                }
+                else if (ex.Number == 547)
+                {
+                    ShowStatus("Cannot delete this " + label + " because it is referenced by existing records. Use Deactivate instead.", false);
+                }
+                else
+                {
+                    ShowStatus("Failed to delete " + label + ": " + ex.Message, false);
+                }
+                return false;
+            }
+        }
+
         // ================= MANAGE LOCATIONS =================
 
         private void BindLocationsGrid()
         {
-            gvLocations.DataSource = QueryTable("SELECT LocationID, LocationName FROM dbo.Bill_Locations ORDER BY LocationName");
+            gvLocations.DataSource = QueryTable("SELECT LocationID, LocationName, IsActive FROM dbo.Bill_Locations ORDER BY LocationName");
             gvLocations.DataBind();
         }
 
@@ -669,23 +741,50 @@ ORDER BY r.BillRegID DESC";
             ShowStatus("Location updated.", true);
         }
 
+        protected void gvLocations_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName != "ToggleActive") return;
+            if (!CanModify()) return;
+
+            int id;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out id)) return;
+
+            ExecuteNonQuery("UPDATE dbo.Bill_Locations SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END WHERE LocationID = @id",
+                new SqlParameter("@id", id));
+            LoadAllDropdowns();
+            BindLocationsGrid();
+            ShowStatus("Location status updated.", true);
+        }
+
         protected void gvLocations_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
             if (!CanModify()) return;
 
             int id = Convert.ToInt32(gvLocations.DataKeys[e.RowIndex].Value);
+            int regCount = Convert.ToInt32(ExecuteScalar(
+                "SELECT COUNT(*) FROM dbo.Bill_Registrations WHERE LocationID = @id",
+                new SqlParameter("@id", id)));
+            if (regCount > 0)
+            {
+                ShowStatus("Cannot delete this Location because it is used by registered bills. Use Deactivate instead.", false);
+                return;
+            }
 
-            ExecuteNonQuery("UPDATE dbo.Bill_Locations SET IsActive = 0 WHERE LocationID = @id", new SqlParameter("@id", id));
+            if (!TryDeleteMasterRecord("DELETE FROM dbo.Bill_Locations WHERE LocationID = @id", id, "Location"))
+                return;
+
+            if (gvLocations.EditIndex == e.RowIndex)
+                gvLocations.EditIndex = -1;
             LoadAllDropdowns();
             BindLocationsGrid();
-            ShowStatus("Location deactivated; history retained.", true);
+            ShowStatus("Location deleted.", true);
         }
 
         // ================= MANAGE BILL TYPES =================
 
         private void BindBillTypesGrid()
         {
-            gvBillTypes.DataSource = QueryTable("SELECT BillTypeID, TypeName FROM dbo.Bill_Types ORDER BY TypeName");
+            gvBillTypes.DataSource = QueryTable("SELECT BillTypeID, TypeName, IsActive FROM dbo.Bill_Types ORDER BY TypeName");
             gvBillTypes.DataBind();
         }
 
@@ -765,16 +864,52 @@ ORDER BY r.BillRegID DESC";
             ShowStatus("Bill Type updated.", true);
         }
 
+        protected void gvBillTypes_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName != "ToggleActive") return;
+            if (!CanModify()) return;
+
+            int id;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out id)) return;
+
+            ExecuteNonQuery("UPDATE dbo.Bill_Types SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END WHERE BillTypeID = @id",
+                new SqlParameter("@id", id));
+            LoadAllDropdowns();
+            BindBillTypesGrid();
+            BindSubCategoriesGrid();
+            ShowStatus("Bill Type status updated.", true);
+        }
+
         protected void gvBillTypes_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
             if (!CanModify()) return;
 
             int id = Convert.ToInt32(gvBillTypes.DataKeys[e.RowIndex].Value);
+            int subCount = Convert.ToInt32(ExecuteScalar(
+                "SELECT COUNT(*) FROM dbo.Bill_SubCategories WHERE BillTypeID = @id",
+                new SqlParameter("@id", id)));
+            int regCount = Convert.ToInt32(ExecuteScalar(
+                "SELECT COUNT(*) FROM dbo.Bill_Registrations WHERE BillTypeID = @id",
+                new SqlParameter("@id", id)));
+            int payCount = Convert.ToInt32(ExecuteScalar(
+                "SELECT COUNT(*) FROM dbo.Bill_Payment_Headers WHERE BillTypeID = @id",
+                new SqlParameter("@id", id)));
 
-            ExecuteNonQuery("UPDATE dbo.Bill_Types SET IsActive = 0 WHERE BillTypeID = @id", new SqlParameter("@id", id));
+            if (subCount > 0 || regCount > 0 || payCount > 0)
+            {
+                ShowStatus("Cannot delete this Bill Type because it has linked sub categories, registered bills, or payment records. Delete unused sub categories first or use Deactivate instead.", false);
+                return;
+            }
+
+            if (!TryDeleteMasterRecord("DELETE FROM dbo.Bill_Types WHERE BillTypeID = @id", id, "Bill Type"))
+                return;
+
+            if (gvBillTypes.EditIndex == e.RowIndex)
+                gvBillTypes.EditIndex = -1;
             LoadAllDropdowns();
             BindBillTypesGrid();
-            ShowStatus("Bill Type deactivated; history retained.", true);
+            BindSubCategoriesGrid();
+            ShowStatus("Bill Type deleted.", true);
         }
 
         // ================= MANAGE SUB CATEGORIES =================
@@ -784,7 +919,7 @@ ORDER BY r.BillRegID DESC";
             int filterTypeId;
             bool hasFilter = int.TryParse(ddlSubCatFilterType.SelectedValue, out filterTypeId);
             DataTable dt = QueryTable(@"
-SELECT s.SubCategoryID, s.BillTypeID, t.TypeName, s.SubCategoryName
+SELECT s.SubCategoryID, s.BillTypeID, t.TypeName, s.SubCategoryName, s.IsActive
 FROM dbo.Bill_SubCategories s
 INNER JOIN dbo.Bill_Types t ON s.BillTypeID = t.BillTypeID
 WHERE (@typeId IS NULL OR s.BillTypeID = @typeId)
@@ -914,95 +1049,210 @@ ORDER BY t.TypeName, s.SubCategoryName",
             ShowStatus("Sub Category updated.", true);
         }
 
+        protected void gvSubCategories_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName != "ToggleActive") return;
+            if (!CanModify()) return;
+
+            int subId;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out subId)) return;
+
+            ExecuteNonQuery("UPDATE dbo.Bill_SubCategories SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END WHERE SubCategoryID = @id",
+                new SqlParameter("@id", subId));
+            LoadAllDropdowns();
+            BindSubCategoriesGrid();
+            ShowStatus("Sub Category status updated.", true);
+        }
+
         protected void gvSubCategories_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
             if (!CanModify()) return;
 
             int subId = Convert.ToInt32(gvSubCategories.DataKeys[e.RowIndex].Values["SubCategoryID"]);
+            int regCount = Convert.ToInt32(ExecuteScalar(
+                "SELECT COUNT(*) FROM dbo.Bill_Registrations WHERE SubCategoryID = @id",
+                new SqlParameter("@id", subId)));
+            int payCount = Convert.ToInt32(ExecuteScalar(
+                "SELECT COUNT(*) FROM dbo.Bill_Payment_Headers WHERE SubCategoryID = @id",
+                new SqlParameter("@id", subId)));
 
-            ExecuteNonQuery("UPDATE dbo.Bill_SubCategories SET IsActive = 0 WHERE SubCategoryID = @id",
-                new SqlParameter("@id", subId));
-            LoadSubCategoryDropdown();
-            BindSubCategoriesGrid();
-            ShowStatus("Sub Category deactivated; history retained.", true);
-        }
-
-        // ================= HR DB LOOKUP & NON-HR CUSTOM USERS =================
-
-        protected void btnFindHrUser_Click(object sender, EventArgs e)
-        {
-            HideStatus();
-            ddlHrMatches.Items.Clear();
-            string term = (txtHrSearch.Text ?? string.Empty).Trim();
-            if (string.IsNullOrWhiteSpace(term))
+            if (regCount > 0 || payCount > 0)
             {
-                ShowStatus("Enter an Official No, Name, or NIC to search HR DB.", false);
+                ShowStatus("Cannot delete this Sub Category because it is used by registered bills or payment records. Use Deactivate instead.", false);
                 return;
             }
 
-            try
-            {
-                string hrmsConn = ConfigurationManager.ConnectionStrings["CGHRMS"]?.ConnectionString;
-                if (string.IsNullOrWhiteSpace(hrmsConn))
-                {
-                    ShowStatus("HR DB connection (CGHRMS) is not configured.", false);
-                    return;
-                }
+            if (!TryDeleteMasterRecord("DELETE FROM dbo.Bill_SubCategories WHERE SubCategoryID = @id", subId, "Sub Category"))
+                return;
 
-                using (var con = new SqlConnection(hrmsConn))
-                using (var cmd = new SqlCommand(@"
-SELECT TOP 25
-    LTRIM(RTRIM(
-        ISNULL(RANK_RATE, '') + ' ' + ISNULL(NAME_initial, '') + ' ' + ISNULL(NAME_surname, '') +
-        CASE WHEN NULLIF(LTRIM(RTRIM(OFFICIAL_NO_Navy)), '') IS NOT NULL THEN ' (' + LTRIM(RTRIM(OFFICIAL_NO_Navy)) + ')'
-             WHEN NULLIF(LTRIM(RTRIM(OCGN_SLCG_number)), '') IS NOT NULL THEN ' (' + LTRIM(RTRIM(OCGN_SLCG_number)) + ')'
-             ELSE '' END
-    )) AS DisplayName
-FROM dbo.SLCG_Person
-WHERE OFFICIAL_NO_Navy LIKE @q
-   OR OCGN_SLCG_number LIKE @q
-   OR NATIONAL_ID LIKE @q
-   OR NAME_initial LIKE @q
-   OR NAME_surname LIKE @q
-   OR FULL_NAME LIKE @q
-ORDER BY NAME_initial, NAME_surname", con))
+            if (gvSubCategories.EditIndex == e.RowIndex)
+                gvSubCategories.EditIndex = -1;
+            LoadAllDropdowns();
+            BindSubCategoriesGrid();
+            ShowStatus("Sub Category deleted.", true);
+        }
+
+        // ================= ASSIGN LOCATIONS TO BILL TYPE =================
+
+        private void LoadBillTypeLocationShuttle()
+        {
+            lbAvailableLocations.Items.Clear();
+            lbAssignedLocations.Items.Clear();
+
+            int typeId;
+            bool hasType = int.TryParse(ddlMapBillType.SelectedValue, out typeId);
+            lblMapBillTypeName.Text = hasType && ddlMapBillType.SelectedItem != null
+                ? ddlMapBillType.SelectedItem.Text
+                : "-";
+
+            btnMoveLocToRight.Enabled = hasType;
+            btnMoveAllLocToRight.Enabled = hasType;
+            btnMoveLocToLeft.Enabled = hasType;
+            btnMoveAllLocToLeft.Enabled = hasType;
+
+            if (!hasType)
+            {
+                lblAvailableLocCount.Text = "0";
+                lblAssignedLocCount.Text = "0";
+                return;
+            }
+
+            string searchTerm = (txtLocSearchLeft.Text ?? string.Empty).Trim();
+            DataTable dtAvailable = QueryTable(@"
+SELECT l.LocationID, l.LocationName
+FROM dbo.Bill_Locations l
+WHERE l.IsActive = 1
+  AND NOT EXISTS (
+      SELECT 1 FROM dbo.Bill_Type_Locations m
+      WHERE m.BillTypeID = @typeId AND m.LocationID = l.LocationID
+  )
+  AND (@q = N'' OR l.LocationName LIKE N'%' + @q + N'%')
+ORDER BY l.LocationName",
+                new SqlParameter("@typeId", typeId),
+                new SqlParameter("@q", searchTerm));
+
+            lbAvailableLocations.DataSource = dtAvailable;
+            lbAvailableLocations.DataTextField = "LocationName";
+            lbAvailableLocations.DataValueField = "LocationID";
+            lbAvailableLocations.DataBind();
+            lblAvailableLocCount.Text = dtAvailable.Rows.Count.ToString();
+
+            DataTable dtAssigned = QueryTable(@"
+SELECT l.LocationID, l.LocationName
+FROM dbo.Bill_Type_Locations m
+INNER JOIN dbo.Bill_Locations l ON m.LocationID = l.LocationID
+WHERE m.BillTypeID = @typeId AND l.IsActive = 1
+ORDER BY l.LocationName",
+                new SqlParameter("@typeId", typeId));
+
+            lbAssignedLocations.DataSource = dtAssigned;
+            lbAssignedLocations.DataTextField = "LocationName";
+            lbAssignedLocations.DataValueField = "LocationID";
+            lbAssignedLocations.DataBind();
+            lblAssignedLocCount.Text = dtAssigned.Rows.Count.ToString();
+        }
+
+        private List<int> GetLocationIdsFromListBox(ListBox box, bool selectedOnly)
+        {
+            var ids = new List<int>();
+            foreach (ListItem item in box.Items)
+            {
+                if (selectedOnly && !item.Selected) continue;
+                int id;
+                if (int.TryParse(item.Value, out id))
+                    ids.Add(id);
+            }
+            return ids;
+        }
+
+        private void UpdateBillTypeLocations(bool addMode, IList<int> locationIds)
+        {
+            if (!CanModify()) return;
+
+            int typeId;
+            if (!int.TryParse(ddlMapBillType.SelectedValue, out typeId))
+            {
+                ShowStatus("Please select a Bill Type first.", false);
+                return;
+            }
+
+            if (locationIds == null || locationIds.Count == 0)
+            {
+                ShowStatus(addMode ? "Select one or more locations from the left list to add." : "Select one or more locations from the right list to remove.", false);
+                return;
+            }
+
+            using (var con = BillDatabase.CreateConnection())
+            {
+                con.Open();
+                using (var tx = con.BeginTransaction())
                 {
-                    cmd.Parameters.AddWithValue("@q", "%" + term + "%");
-                    using (var da = new SqlDataAdapter(cmd))
+                    foreach (int locId in locationIds)
                     {
-                        var dt = new DataTable();
-                        da.Fill(dt);
-                        if (dt.Rows.Count == 0)
+                        string sql = addMode
+                            ? @"IF NOT EXISTS (SELECT 1 FROM dbo.Bill_Type_Locations WHERE BillTypeID = @typeId AND LocationID = @locId)
+                                    INSERT INTO dbo.Bill_Type_Locations (BillTypeID, LocationID, CreatedBy) VALUES (@typeId, @locId, @actor);"
+                            : "DELETE FROM dbo.Bill_Type_Locations WHERE BillTypeID = @typeId AND LocationID = @locId;";
+
+                        using (var cmd = new SqlCommand(sql, con, tx))
                         {
-                            ddlHrMatches.Items.Add(new ListItem("-- No HR match found --", ""));
-                            ShowStatus("No personnel found in HR DB for '" + term + "'. You can type the End User or Location directly as text.", false);
-                            return;
-                        }
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            string disp = Convert.ToString(row["DisplayName"]).Trim();
-                            if (!string.IsNullOrEmpty(disp))
-                                ddlHrMatches.Items.Add(new ListItem(disp, disp));
+                            cmd.Parameters.AddWithValue("@typeId", typeId);
+                            cmd.Parameters.AddWithValue("@locId", locId);
+                            if (addMode)
+                                cmd.Parameters.AddWithValue("@actor", CurrentActor);
+                            cmd.ExecuteNonQuery();
                         }
                     }
+                    tx.Commit();
                 }
             }
-            catch (Exception ex)
-            {
-                ShowStatus("HR DB lookup failed: " + ex.Message, false);
-            }
+
+            LoadBillTypeLocationShuttle();
+            LoadLocationDropdownForSelectedType();
+            string typeName = ddlMapBillType.SelectedItem != null ? ddlMapBillType.SelectedItem.Text : "Bill Type";
+            ShowStatus(string.Format("{0} location(s) {1} {2}.",
+                locationIds.Count,
+                addMode ? "assigned to" : "removed from",
+                typeName), true);
         }
 
-        protected void btnUseHrEndUser_Click(object sender, EventArgs e)
+        protected void ddlMapBillType_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (ddlHrMatches.SelectedItem != null && !string.IsNullOrWhiteSpace(ddlHrMatches.SelectedValue))
-                txtEndUser.Text = ddlHrMatches.SelectedValue;
+            HideStatus();
+            LoadBillTypeLocationShuttle();
         }
 
-        protected void btnUseHrOfficer_Click(object sender, EventArgs e)
+        protected void btnFilterLocLeft_Click(object sender, EventArgs e)
         {
-            if (ddlHrMatches.SelectedItem != null && !string.IsNullOrWhiteSpace(ddlHrMatches.SelectedValue))
-                txtCertifyingOfficer.Text = ddlHrMatches.SelectedValue;
+            HideStatus();
+            LoadBillTypeLocationShuttle();
+        }
+
+        protected void btnClearLocFilterLeft_Click(object sender, EventArgs e)
+        {
+            HideStatus();
+            txtLocSearchLeft.Text = string.Empty;
+            LoadBillTypeLocationShuttle();
+        }
+
+        protected void btnMoveLocToRight_Click(object sender, EventArgs e)
+        {
+            UpdateBillTypeLocations(true, GetLocationIdsFromListBox(lbAvailableLocations, true));
+        }
+
+        protected void btnMoveAllLocToRight_Click(object sender, EventArgs e)
+        {
+            UpdateBillTypeLocations(true, GetLocationIdsFromListBox(lbAvailableLocations, false));
+        }
+
+        protected void btnMoveLocToLeft_Click(object sender, EventArgs e)
+        {
+            UpdateBillTypeLocations(false, GetLocationIdsFromListBox(lbAssignedLocations, true));
+        }
+
+        protected void btnMoveAllLocToLeft_Click(object sender, EventArgs e)
+        {
+            UpdateBillTypeLocations(false, GetLocationIdsFromListBox(lbAssignedLocations, false));
         }
     }
 }

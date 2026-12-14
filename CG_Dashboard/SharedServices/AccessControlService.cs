@@ -27,6 +27,7 @@ namespace CG_Dashboard
             public DateTime LoadedUtc;
             public bool Active;
             public bool Administrator;
+            public bool ProtectedOfficial;
             public readonly Dictionary<string, Grant> Grants = new Dictionary<string, Grant>(StringComparer.OrdinalIgnoreCase);
         }
 
@@ -92,7 +93,7 @@ namespace CG_Dashboard
             if (string.IsNullOrWhiteSpace(nic)) return null;
             var cached = context.Session["SLCG_RbacSnapshot"] as Snapshot;
             if (cached != null && string.Equals(cached.Nic, nic, StringComparison.OrdinalIgnoreCase) &&
-                DateTime.UtcNow - cached.LoadedUtc < TimeSpan.FromSeconds(15)) return cached;
+                DateTime.UtcNow - cached.LoadedUtc < TimeSpan.FromSeconds(30)) return cached;
 
             var snapshot = new Snapshot { Nic = nic, LoadedUtc = DateTime.UtcNow };
             var foundMember = false;
@@ -109,11 +110,13 @@ namespace CG_Dashboard
                             foundMember = true;
                             snapshot.Active = string.Equals(Convert.ToString(reader[0]).Trim(), "Active", StringComparison.OrdinalIgnoreCase);
                             var role = Convert.ToString(reader[1]).Trim();
-                            snapshot.Administrator = IsAdminRole(role) ||
-                                PermissionManager.IsSuperAdminNic(nic) ||
+                            snapshot.ProtectedOfficial =
                                 string.Equals(Regex.Replace(nic, @"[^A-Za-z0-9]", ""), "882403211V", StringComparison.OrdinalIgnoreCase) ||
                                 string.Equals(Regex.Replace(nic, @"[^A-Za-z0-9]", ""), "198211200870", StringComparison.OrdinalIgnoreCase) ||
                                 IsProtectedOfficial(Convert.ToString(reader[2])) || IsProtectedOfficial(Convert.ToString(reader[3]));
+                            snapshot.Administrator = IsAdminRole(role) ||
+                                PermissionManager.IsSuperAdminNic(nic) ||
+                                snapshot.ProtectedOfficial;
                         }
                     }
                 }
@@ -170,6 +173,42 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
         public static bool IsAdministratorForCurrentUser()
         {
             try { var snapshot = Current(); return snapshot != null && snapshot.Active && snapshot.Administrator; }
+            catch { return false; }
+        }
+
+        public static bool IsActiveForCurrentUser(string nic)
+        {
+            try
+            {
+                var snapshot = Current();
+                if (snapshot != null && string.Equals(snapshot.Nic, (nic ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
+                    return snapshot.Active;
+                return false;
+            }
+            catch { return false; }
+        }
+
+        public static bool IsProtectedSuperAdminForCurrentUser()
+        {
+            try { var snapshot = Current(); return snapshot != null && snapshot.ProtectedOfficial; }
+            catch { return false; }
+        }
+
+        public static bool HasAnyBarGrantForCurrentUser()
+        {
+            try
+            {
+                var snapshot = Current();
+                if (snapshot == null || !snapshot.Active) return false;
+                if (snapshot.Administrator) return true;
+                foreach (var kvp in snapshot.Grants)
+                {
+                    if (kvp.Value != null && kvp.Value.Access &&
+                        kvp.Key.StartsWith("/Bar_", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                return false;
+            }
             catch { return false; }
         }
 
@@ -233,7 +272,17 @@ WHERE NIC_Number=@nic ORDER BY ISNULL(ModifiedDate,CreatedDate) DESC", connectio
                            HasAccess("/Bill_Approval.aspx") ||
                            HasAccess("/Bill_Analysis_Dashboard.aspx") ||
                            HasAccess("/Bill_Reports.aspx") ||
+                           HasAccess("/Bill_Search.aspx") ||
                            HasAccess("/Bill_Officer_Setup.aspx");
+                }
+                if (key.Equals("/Kit_Management_Quick_Access.aspx", StringComparison.OrdinalIgnoreCase))
+                {
+                    Grant hubGrant;
+                    if (snapshot.Grants.TryGetValue(key, out hubGrant) && hubGrant.Access)
+                        return true;
+                    return HasAccess("/Kit_Register.aspx") ||
+                           HasAccess("/Kit_Oncharge.aspx") ||
+                           BaselineFor(key).Access;
                 }
                 Grant grant;
                 if (snapshot.Grants.TryGetValue(key, out grant)) return grant.Access;
